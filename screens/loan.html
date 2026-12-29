@@ -1,0 +1,3396 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+<title>자금대여</title>
+    <base target="_top">
+<style>
+        :root {
+          --bg: var(--bg-page, #edf2f5);
+          --surface: var(--bg-card, #ffffff);
+          --surface-soft: var(--bg-panel, #f7fafc);
+          --line: var(--border-soft, #dbe6ec);
+          --line-strong: var(--border, #c8d6df);
+          --text: var(--text-strong, #17232d);
+          --muted: var(--text-muted, #647783);
+          --muted-soft: #83929c;
+          --blue: #2878a8;
+          --blue-dark: #1f5f84;
+          --green: #2e8b72;
+          --amber: #b7791f;
+          --rose: #c94a43;
+          --shadow: 0 10px 28px rgba(31, 47, 58, 0.08);
+        }
+
+        * { box-sizing: border-box; }
+        body {
+          margin: 0;
+          padding: 22px;
+          background: var(--bg);
+          color: var(--text);
+          font-family: 'IBM Plex Sans KR', -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", sans-serif;
+          letter-spacing: 0;
+        }
+        button, input { font: inherit; letter-spacing: 0; }
+
+        .app-shell { max-width: 1320px; margin: 0 auto; }
+        .topbar {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 18px;
+          margin-bottom: 18px;
+        }
+        .eyebrow {
+          margin: 0 0 6px;
+          color: var(--blue);
+          font-size: 12px;
+          font-weight: 800;
+          text-transform: uppercase;
+        }
+        .main-title { margin: 0; font-size: 28px; font-weight: 800; color: var(--text); }
+        .data-status { display: none; margin: 8px 0 0; color: var(--rose); font-size: 13px; font-weight: 700; }
+        .data-status.is-visible { display: block; }
+        .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+        .last-updated-control {
+          height: 42px;
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          padding: 0 11px;
+          border: 1px solid var(--line-strong);
+          border-radius: var(--radius-btn, 7px);
+          background: var(--surface);
+          color: var(--muted);
+          font-size: 11px;
+          font-weight: 800;
+        }
+        .last-updated-input {
+          height: 30px;
+          min-width: 136px;
+          border: 0;
+          border-radius: 0;
+          padding: 0;
+          color: var(--text);
+          background: transparent;
+          font-size: 13px;
+          font-weight: 800;
+          outline: none;
+        }
+        .last-updated-control:focus-within { border-color: var(--focus-ring, var(--blue)); box-shadow: 0 0 0 3px var(--focus-halo, transparent); }
+        .sheet-link {
+          display: inline-flex;
+          align-items: center;
+          height: 42px;
+          padding: 0 13px;
+          border: 1px solid var(--line-strong);
+          border-radius: var(--radius-btn, 7px);
+          color: var(--blue-dark);
+          background: var(--surface);
+          text-decoration: none;
+          font-size: 13px;
+          font-weight: 700;
+        }
+        .refresh-button {
+          height: 42px;
+          border: 0;
+          border-radius: var(--radius-btn, 7px);
+          padding: 0 15px;
+          color: var(--km-ink, #fff);
+          background: var(--km-yellow, var(--text));
+          cursor: pointer;
+          font-size: 13px;
+          font-weight: 800;
+        }
+        .refresh-button:hover { background: var(--km-yellow, #0f1a22); box-shadow: var(--shadow-card-hover, none); }
+        .refresh-button:disabled { cursor: not-allowed; background: #9aa9b2; }
+        .slack-settings-button {
+          height: 42px;
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          padding: 0 13px;
+          border: 1px solid var(--line-strong);
+          border-radius: var(--radius-btn, 7px);
+          color: var(--blue-dark);
+          background: var(--surface);
+          cursor: pointer;
+          font-size: 13px;
+          font-weight: 700;
+        }
+        .slack-settings-button:hover { border-color: var(--blue); }
+
+        .slack-card { border: 1px solid var(--line); border-radius: var(--radius-card, 8px); padding: 13px 14px; margin-bottom: 14px; background: var(--surface-soft); }
+        .slack-toggle-row { display: flex; align-items: center; gap: 10px; }
+        .slack-toggle-row input { width: 16px; height: 16px; }
+        .slack-toggle-main { font-weight: 800; }
+        .slack-toggle-sub { margin: 5px 0 0 26px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+        .slack-section-title { font-weight: 800; margin: 4px 0 8px; }
+        .slack-table { width: 100%; min-width: 0; border-collapse: collapse; }
+        .slack-table th, .slack-table td { padding: 5px 4px; text-align: left; vertical-align: middle; border-bottom: 0; white-space: normal; }
+        .slack-table th { color: var(--muted); font-size: 11px; font-weight: 800; background: transparent; }
+        .slack-input { width: 100%; height: 32px; padding: 0 8px; border: 1px solid var(--line-strong); border-radius: 6px; font: inherit; outline: none; background: #fff; color: var(--text); }
+        .slack-input:focus { border-color: var(--focus-ring, var(--blue)); box-shadow: 0 0 0 3px var(--focus-halo, transparent); }
+        .slack-del { width: 34px; text-align: center; }
+        .slack-icon-btn { width: 28px; height: 28px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--rose); cursor: pointer; font-size: 16px; line-height: 1; }
+        .slack-icon-btn:hover { border-color: var(--rose); }
+        .slack-add-btn { margin-top: 8px; border: 1px dashed var(--line-strong); border-radius: 6px; background: #fff; color: var(--blue-dark); cursor: pointer; padding: 8px 12px; font: inherit; font-weight: 700; }
+        .slack-add-btn:hover { border-color: var(--blue); }
+        .slack-hint { color: var(--muted); font-size: 11px; line-height: 1.55; margin-top: 8px; }
+        .slack-btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+        .slack-status { margin-top: 14px; padding: 10px 12px; border-radius: 7px; font-size: 12px; line-height: 1.6; white-space: pre-wrap; display: none; }
+        .slack-status.ok { display: block; background: #e7f3ee; color: #1f6b52; }
+        .slack-status.err { display: block; background: #fbeae8; color: #a3382f; }
+        .slack-status.info { display: block; background: #eef4f8; color: var(--blue-dark); }
+
+        .metric-grid {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 14px;
+          margin-bottom: 14px;
+          align-items: stretch;
+        }
+        .metric-card {
+          min-width: 0;
+          min-height: 120px;
+          padding: 16px 18px;
+          background: var(--surface);
+          border: 1px solid var(--line);
+          border-radius: var(--radius-card, 8px);
+          box-shadow: var(--shadow);
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          gap: 7px;
+        }
+        .metric-card.primary { border-top: 4px solid var(--km-yellow, var(--blue)); }
+        .metric-card.green { border-top: 4px solid var(--green); }
+        .metric-card.amber { border-top: 4px solid var(--amber); }
+        .metric-card.rose { border-top: 4px solid var(--rose); }
+        .metric-card.span-full { grid-column: 1 / -1; }
+        .metric-label { color: var(--muted); font-size: 13px; font-weight: 800; }
+        .metric-value { color: var(--text); font-size: 22px; font-weight: 800; line-height: 1.24; overflow-wrap: anywhere; }
+        .metric-sub { margin-top: 2px; padding-top: 0; color: var(--muted-soft); font-size: 12px; line-height: 1.4; }
+
+        .content-grid {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+          gap: 14px;
+          align-items: stretch;
+        }
+        .transport-section { grid-column: 1 / -1; }
+        .panel {
+          background: var(--surface);
+          border: 1px solid var(--line);
+          border-radius: var(--radius-card, 8px);
+          box-shadow: var(--shadow);
+          overflow: hidden;
+        }
+        .panel-header {
+          display: flex;
+          align-items: flex-start;
+          justify-content: space-between;
+          gap: 14px;
+          padding: 20px 20px 16px;
+          border-bottom: 1px solid var(--line);
+        }
+        .panel-title { margin: 0; font-size: 18px; font-weight: 800; color: var(--text); }
+        .panel-subtitle { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; min-width: 760px; }
+        th, td { padding: 14px 16px; text-align: left; border-bottom: 1px solid var(--border-soft, #e8eef2); vertical-align: middle; }
+        th {
+          background: var(--bg-panel, #f8fbfd);
+          color: var(--muted);
+          font-size: 12px;
+          font-weight: 800;
+          white-space: nowrap;
+        }
+        .expiring-table th,
+        .community-table th { text-align: center; }
+        td { color: var(--text-strong, #2a3842); font-size: 14px; }
+        .clickable { cursor: pointer; color: var(--blue-dark); font-weight: 800; text-decoration: none; }
+        .clickable:hover { text-decoration: underline; }
+        .numeric { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+        .empty-row td { color: var(--muted); text-align: center; padding: 34px 16px; }
+        .expiring-table { width: 100%; min-width: 620px; }
+        .expiring-table th, .expiring-table td { padding: 12px 16px; }
+        .expiring-row { cursor: pointer; }
+        .expiring-row:hover td { background: var(--bg-panel, #f8fbfd); }
+        .expiring-name { color: var(--blue-dark); font-weight: 800; }
+        .source-tag {
+          display: inline-block;
+          padding: 3px 10px;
+          border-radius: 999px;
+          font-size: 11px;
+          font-weight: 800;
+          white-space: nowrap;
+        }
+        .source-tag.community { color: var(--blue-dark); background: #e3eef6; }
+        .source-tag.transport { color: var(--green); background: #e0f0ea; }
+        .dday-badge {
+          display: inline-block;
+          min-width: 66px;
+          padding: 4px 10px;
+          border-radius: 999px;
+          font-size: 12px;
+          font-weight: 800;
+          text-align: center;
+          font-variant-numeric: tabular-nums;
+          white-space: nowrap;
+        }
+        .dday-badge.level-urgent { color: #fff; background: var(--rose); }
+        .dday-badge.level-soon { color: #8a5a00; background: #fbecd0; }
+        .dday-badge.level-normal { color: var(--blue-dark); background: #e3eef6; }
+        .expiring-panel-pill {
+          display: inline-flex;
+          align-items: center;
+          height: 32px;
+          padding: 0 13px;
+          border-radius: 999px;
+          background: #fbe9e7;
+          color: var(--rose);
+          font-size: 13px;
+          font-weight: 800;
+          white-space: nowrap;
+        }
+        .community-table {
+          width: 100%;
+          min-width: 540px;
+          table-layout: fixed;
+        }
+        .community-table th,
+        .community-table td {
+          padding: 11px 14px;
+        }
+        .community-table .col-borrower { width: 42%; }
+        .community-table .col-amount { width: 40%; }
+        .community-table .col-count { width: 18%; }
+        .community-row { cursor: pointer; }
+        .community-row:hover td { background: var(--bg-panel, #f8fbfd); }
+        .transport-panel-body {
+          padding: 20px 24px 26px;
+          background: linear-gradient(180deg, #ffffff 0%, #f7fafc 100%);
+        }
+        .matrix-toolbar {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          padding: 0 2px 12px;
+          color: var(--muted);
+          font-size: 12px;
+          font-weight: 800;
+        }
+        .matrix-toolbar-right { display: inline-flex; align-items: center; gap: 12px; }
+        .matrix-legend { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+        .matrix-segment {
+          position: relative;
+          display: inline-flex;
+          background: #eef3f6;
+          border: 1px solid var(--line-strong);
+          border-radius: 8px;
+          padding: 3px;
+        }
+        .matrix-seg-btn {
+          position: relative;
+          z-index: 1;
+          border: 0;
+          background: transparent;
+          cursor: pointer;
+          padding: 6px 16px;
+          font: inherit;
+          font-size: 12px;
+          font-weight: 800;
+          line-height: 1;
+          color: var(--muted);
+          white-space: nowrap;
+          transition: color 0.2s;
+        }
+        .matrix-seg-btn.active { color: var(--blue-dark); }
+        .matrix-seg-thumb {
+          position: absolute;
+          z-index: 0;
+          top: 3px;
+          bottom: 3px;
+          left: 3px;
+          width: calc(50% - 3px);
+          background: #fff;
+          border-radius: 6px;
+          box-shadow: 0 1px 4px rgba(31, 47, 58, 0.15);
+          transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .matrix-segment.count .matrix-seg-thumb { transform: translateX(100%); }
+        .legend-box { display: inline-block; width: 11px; height: 11px; border-radius: 2px; vertical-align: middle; }
+        .legend-box.repaid { background: #dff0e7; border: 1px solid #b6dcc8; }
+        .legend-box.none { background: #fff; border: 1px solid #c8d6df; }
+        .matrix-repaid-cell { background: #dff0e7 !important; box-shadow: inset 0 0 0 1px #b6dcc8; }
+        .matrix-repaid-cell .matrix-cell-button {
+          color: #1f7a5a;
+          font-weight: 800;
+          font-size: 10.5px;
+          line-height: 1.12;
+          white-space: normal;
+          justify-content: center;
+          text-align: center;
+          padding: 0 4px;
+        }
+        .amount-repaid { color: #1f7a5a; font-weight: 800; }
+        .matrix-scroll {
+          overflow-x: hidden;
+          overflow-y: auto;
+          max-height: 680px;
+          padding: 12px;
+          border: 1px solid var(--border, #d5e1e8);
+          border-radius: var(--radius-card, 8px);
+          background: var(--bg-card, #fff);
+        }
+        .matrix-table {
+          --matrix-cell-height: 42px;
+          --matrix-grid-line: #d1dde5;
+          --matrix-divider: #a8bdca;
+          --matrix-hover: #f3f9fc;
+          --matrix-hover-strong: #deedf4;
+          --matrix-focus: rgba(40, 120, 168, 0.42);
+          width: 100%;
+          min-width: 0;
+          border-collapse: collapse;
+          table-layout: fixed;
+          background: #fff;
+        }
+        .matrix-table tr {
+          height: var(--matrix-cell-height);
+        }
+        .matrix-table th,
+        .matrix-table td {
+          min-width: 0;
+          height: var(--matrix-cell-height);
+          padding: 0 6px;
+          border: 1px solid var(--matrix-grid-line);
+          text-align: right;
+          font-size: 12px;
+          line-height: 1.15;
+          font-variant-numeric: tabular-nums;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          transition: background-color 0.14s, box-shadow 0.14s, color 0.14s;
+        }
+        .matrix-table th {
+          background: #f3f6f8;
+          color: #17232d;
+          text-align: center;
+          font-weight: 800;
+        }
+        .matrix-table thead th {
+          position: sticky;
+          top: 0;
+          z-index: 5;
+        }
+        .matrix-table .matrix-row-head {
+          position: sticky;
+          left: 0;
+          z-index: 4;
+          width: 104px;
+          min-width: 0;
+        }
+        .matrix-table thead .matrix-corner {
+          left: 0;
+          z-index: 4;
+        }
+        .matrix-table .matrix-corner {
+          width: 104px;
+          min-width: 0;
+          background: linear-gradient(135deg, #edf4f8 0%, #f8fbfd 100%);
+          color: #17232d;
+          text-align: center;
+          font-weight: 900;
+          line-height: 1.25;
+          box-shadow: inset -3px 0 0 var(--matrix-divider), inset 0 -3px 0 var(--matrix-divider);
+        }
+        .matrix-table .matrix-col-head {
+          background: linear-gradient(180deg, #f8fbfd 0%, #eef4f8 100%);
+          color: #17232d;
+          text-align: center;
+          font-weight: 900;
+          box-shadow: inset 0 -3px 0 var(--matrix-divider);
+        }
+        .matrix-table .matrix-row-head {
+          background: linear-gradient(90deg, #f8fbfd 0%, #eef4f8 100%);
+          color: #17232d;
+          text-align: center;
+          font-weight: 900;
+          box-shadow: inset -3px 0 0 var(--matrix-divider);
+        }
+        .matrix-table .matrix-total-head {
+          width: 104px;
+          background: #edf3f7;
+          color: #17232d;
+          text-align: center;
+          font-weight: 900;
+        }
+        .matrix-table thead .matrix-total-head {
+          box-shadow: inset 0 -3px 0 var(--matrix-divider);
+        }
+        .matrix-table .matrix-diagonal {
+          background: #edf1f4;
+          color: transparent;
+          text-align: center;
+        }
+        .matrix-table .matrix-empty {
+          color: #a8b4bd;
+          background: #fff;
+          text-align: center;
+        }
+        .matrix-table .matrix-total-cell,
+        .matrix-table .matrix-grand-total {
+          background: #eef3f6;
+          color: #17232d;
+          font-weight: 900;
+          text-align: right;
+        }
+        .matrix-table .matrix-grand-total { font-size: 14px; }
+        .matrix-table thead th:last-child,
+        .matrix-table tbody td:last-child,
+        .matrix-table tfoot td:last-child {
+          position: sticky;
+          right: 0;
+          z-index: 4;
+        }
+        .matrix-table thead th:last-child { z-index: 6; }
+        .matrix-table tfoot th,
+        .matrix-table tfoot td {
+          position: sticky;
+          bottom: 0;
+          z-index: 5;
+          border-top: 1px solid var(--matrix-grid-line);
+          box-shadow: inset 0 3px 0 var(--matrix-divider);
+        }
+        .matrix-table tfoot th {
+          left: 0;
+          z-index: 6;
+          box-shadow: inset -3px 0 0 var(--matrix-divider), inset 0 3px 0 var(--matrix-divider);
+        }
+        .matrix-table thead th:last-child {
+          box-shadow: inset 3px 0 0 var(--matrix-divider), inset -3px 0 0 var(--matrix-divider), inset 0 -3px 0 var(--matrix-divider);
+        }
+        .matrix-table tbody td:last-child {
+          box-shadow: inset 3px 0 0 var(--matrix-divider), inset -3px 0 0 var(--matrix-divider);
+        }
+        .matrix-table tfoot td:last-child {
+          box-shadow: inset 3px 0 0 var(--matrix-divider), inset -3px 0 0 var(--matrix-divider), inset 0 3px 0 var(--matrix-divider);
+        }
+        .matrix-table tbody tr:hover th,
+        .matrix-table tbody tr:hover td {
+          background: var(--matrix-hover);
+        }
+        .matrix-table tbody tr:hover .matrix-diagonal {
+          background: #e8eef2;
+        }
+        .matrix-table .matrix-active-row,
+        .matrix-table .matrix-active-col {
+          background: var(--matrix-hover);
+        }
+        .matrix-table .matrix-row-head.matrix-active-row,
+        .matrix-table .matrix-col-head.matrix-active-col {
+          background: var(--matrix-hover-strong);
+          color: var(--blue-dark);
+        }
+        .matrix-table .matrix-total-cell.matrix-active-row,
+        .matrix-table .matrix-total-cell.matrix-active-col {
+          background: var(--matrix-hover-strong);
+          color: var(--blue-dark);
+        }
+        .matrix-table .matrix-diagonal.matrix-active-row,
+        .matrix-table .matrix-diagonal.matrix-active-col {
+          background: #edf3f6;
+        }
+        .matrix-table .matrix-active-cell {
+          background: #fff;
+          box-shadow: inset 0 0 0 2px var(--matrix-focus), inset 0 0 0 999px rgba(40, 120, 168, 0.035);
+        }
+        .matrix-table td.matrix-value-cell {
+          padding: 0;
+          background: #fff;
+          transition: box-shadow 0.16s, background-color 0.16s;
+        }
+        .matrix-table td.matrix-value-cell.matrix-active-row,
+        .matrix-table td.matrix-value-cell.matrix-active-col {
+          background: var(--matrix-hover);
+        }
+        .matrix-table td.matrix-value-cell.matrix-active-cell {
+          background: #fff;
+        }
+        .matrix-value-cell:hover {
+          box-shadow: inset 0 0 0 2px var(--matrix-focus);
+          background: var(--matrix-hover);
+        }
+        .matrix-cell-button {
+          width: 100%;
+          height: var(--matrix-cell-height);
+          min-height: 0;
+          display: flex;
+          align-items: center;
+          justify-content: flex-end;
+          border: 0;
+          border-radius: 0;
+          background: transparent;
+          color: #114f72;
+          cursor: pointer;
+          font-size: 12.5px;
+          line-height: 1.15;
+          font-weight: 900;
+          font-variant-numeric: tabular-nums;
+          text-align: right;
+          padding: 0 8px;
+          white-space: nowrap;
+          overflow: hidden;
+          overflow-wrap: anywhere;
+          text-overflow: ellipsis;
+        }
+        .matrix-cell-button:hover {
+          color: #0d405d;
+        }
+        .detail-button {
+          width: auto;
+          min-height: 42px;
+          border: 0;
+          border-radius: var(--radius-btn, 7px);
+          background: var(--km-yellow, var(--blue));
+          color: var(--km-ink, #fff);
+          cursor: pointer;
+          font-size: 14px;
+          font-weight: 800;
+        }
+        .detail-button:hover { background: var(--km-yellow, var(--blue-dark)); box-shadow: var(--shadow-card-hover, none); }
+        .detail-button:disabled { cursor: not-allowed; background: #aab8c0; }
+
+        .modal-overlay {
+          position: fixed;
+          inset: 0;
+          z-index: 1000;
+          display: none;
+          align-items: center;
+          justify-content: center;
+          padding: 22px;
+          background: rgba(12, 20, 27, 0.58);
+        }
+        .modal-content {
+          width: min(1360px, calc(100vw - 32px));
+          max-height: 92vh;
+          overflow-y: auto;
+          background: var(--surface);
+          border-radius: var(--radius-card, 8px);
+          box-shadow: 0 22px 70px rgba(0,0,0,0.24);
+        }
+        .modal-header {
+          position: sticky;
+          top: 0;
+          z-index: 20;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 16px;
+          padding: 22px 24px 18px;
+          background: rgba(255,255,255,0.96);
+          border-bottom: 1px solid var(--line);
+        }
+        .modal-title { margin: 0; font-size: 22px; font-weight: 800; color: var(--text); }
+        .modal-close {
+          width: 36px;
+          height: 36px;
+          border: 1px solid var(--line);
+          border-radius: var(--radius-btn, 7px);
+          background: var(--surface-soft);
+          color: var(--muted);
+          cursor: pointer;
+          font-size: 24px;
+          line-height: 30px;
+        }
+        .modal-body { padding: 18px 28px 28px; }
+        .modal-overview {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 10px;
+          margin-bottom: 16px;
+        }
+        .overview-item {
+          min-height: 74px;
+          padding: 13px 15px;
+          background: var(--surface-soft);
+          border: 1px solid var(--line);
+          border-radius: var(--radius-card, 8px);
+        }
+        .overview-label { color: var(--muted); font-size: 12px; font-weight: 800; }
+        .overview-value { margin-top: 7px; color: var(--text); font-size: 19px; font-weight: 900; line-height: 1.25; word-break: keep-all; }
+
+        .modal-grid {
+          --modal-top-panel-height: 540px;
+          display: grid;
+          grid-template-columns: minmax(360px, 0.9fr) minmax(420px, 1fr);
+          gap: 18px;
+          align-items: stretch;
+        }
+        .modal-overlay.transport-only .modal-overview,
+        .modal-overlay.transport-only .detail-box,
+        .modal-overlay.transport-only .modal-chart-wide {
+          display: none;
+        }
+        .modal-overlay.transport-only .modal-grid {
+          display: block;
+        }
+        .modal-overlay.transport-only .contract-panel {
+          height: min(70vh, 720px);
+        }
+        .chart-panel, .contract-panel, .detail-box {
+          background: var(--bg-card, #fbfdfe);
+          border: 1px solid var(--line);
+          border-radius: var(--radius-card, 8px);
+          padding: 16px;
+        }
+        .chart-title-row {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          margin-bottom: 8px;
+          min-height: 32px;
+        }
+        .chart-title-row h4 { margin: 0; font-size: 15px; font-weight: 900; line-height: 1.35; color: var(--text); }
+        .chart-title-actions {
+          display: inline-flex;
+          align-items: center;
+          align-self: center;
+          gap: 8px;
+        }
+        .chart-reset-button {
+          height: 28px;
+          min-height: 28px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          border: 0;
+          border-radius: 6px;
+          padding: 0 12px;
+          color: #fff;
+          background: var(--blue);
+          cursor: pointer;
+          font-size: 12px;
+          font-weight: 900;
+          line-height: 1;
+          white-space: nowrap;
+        }
+        .chart-reset-button.is-on {
+          background: var(--green);
+          color: #fff;
+          box-shadow: 0 0 0 2px rgba(46, 139, 114, 0.14);
+        }
+        .chart-reset-button.is-off {
+          background: var(--rose);
+          color: #fff;
+          box-shadow: 0 0 0 2px rgba(201, 74, 67, 0.14);
+        }
+        .chart-reset-button.is-off:hover { background: #a83b35; }
+        .chart-reset-button:disabled {
+          color: #fff;
+          cursor: default;
+          opacity: 1;
+        }
+        .chart-total {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          height: 28px;
+          min-height: 28px;
+          padding: 0 8px;
+          border: 1px solid var(--line);
+          border-radius: 6px;
+          color: var(--muted);
+          background: #fff;
+          font-size: 12px;
+          font-weight: 900;
+          white-space: nowrap;
+        }
+        .line-chart-svg { width: 100%; height: 420px; display: block; }
+        .chart-grid-line { stroke: #dce7ed; stroke-width: 1; }
+        .chart-axis { stroke: #9fb1bd; stroke-width: 1.2; }
+        .chart-line { fill: none; stroke: var(--blue); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+        .chart-line-past { stroke: #aab8c0; stroke-width: 2.6; stroke-dasharray: 5 4; }
+        .chart-boundary-line { stroke: var(--rose); stroke-width: 1.4; stroke-dasharray: 4 4; opacity: 0.55; }
+        .chart-point { fill: #fff; stroke: var(--blue); stroke-width: 3.2; cursor: pointer; }
+        .chart-point:hover { fill: var(--blue); }
+        .chart-point-past { stroke: #aab8c0; }
+        .chart-point-current { stroke: var(--amber); fill: var(--amber); }
+        .chart-defer-note { fill: var(--rose); font-size: 18px; font-weight: 900; }
+        .chart-crosshair { stroke: var(--rose); stroke-width: 1.6; stroke-dasharray: 4 3; pointer-events: none; }
+        .chart-tooltip .tip-month { font-size: 12px; opacity: 0.9; }
+        .chart-tooltip .tip-amount { font-size: 13.5px; font-weight: 800; margin-top: 2px; }
+        .chart-tooltip {
+          position: fixed;
+          z-index: 1100;
+          background: #17232d;
+          color: #fff;
+          padding: 6px 10px;
+          border-radius: 6px;
+          font-size: 12px;
+          font-weight: 800;
+          pointer-events: none;
+          white-space: nowrap;
+          box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+        }
+        .chart-message {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          min-height: 200px;
+          color: var(--muted);
+          font-size: 15px;
+          font-weight: 800;
+          letter-spacing: 0.01em;
+        }
+        .chart-axis-label { fill: var(--muted); font-size: 12px; }
+        .chart-value-label { fill: var(--text); font-size: 12px; font-weight: 900; }
+        .chart-empty { margin: 0; padding: 18px 0; color: var(--muted); font-size: 14px; }
+
+        .contract-panel {
+          height: var(--modal-top-panel-height);
+          padding: 0;
+          overflow: hidden;
+          background: #fff;
+          display: flex;
+          flex-direction: column;
+        }
+        .modal-chart-wide { margin-top: 14px; }
+        .contract-title-row {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          padding: 15px 16px 12px;
+          border-bottom: 1px solid var(--line);
+        }
+        .contract-title-row h4 { margin: 0; color: var(--text); font-size: 15px; font-weight: 900; }
+        .contract-count { color: var(--muted); font-size: 12px; font-weight: 900; white-space: nowrap; }
+        .contract-list {
+          display: grid;
+          align-content: start;
+          grid-auto-rows: min-content;
+          gap: 8px;
+          flex: 1;
+          min-height: 0;
+          height: auto;
+          overflow-y: auto;
+          padding: 12px;
+          background: #fff;
+        }
+        .contract-row {
+          width: 100%;
+          display: grid;
+          grid-template-columns: auto auto auto minmax(20px, 1fr) auto;
+          gap: 8px;
+          align-items: center;
+          min-height: 58px;
+          padding: 12px 14px;
+          border: 1px solid var(--border, #dbe6ec);
+          border-radius: var(--radius-card, 8px);
+          background: var(--bg-card, #fff);
+          color: var(--text);
+          cursor: pointer;
+          text-align: left;
+        }
+        .contract-row:hover, .contract-row.selected {
+          border-color: var(--blue);
+          background: #f3f9fc;
+          box-shadow: inset 4px 0 0 var(--blue);
+        }
+        .contract-row-static {
+          cursor: default;
+        }
+        .contract-row-static:hover {
+          border-color: var(--border, #dbe6ec);
+          background: #fff;
+          box-shadow: none;
+        }
+        .contract-kind {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          min-width: 40px;
+          min-height: 24px;
+          padding: 0 9px;
+          border: 1px solid #cfe0e9;
+          border-radius: 999px;
+          background: #e8f2f8;
+          color: var(--blue-dark);
+          font-size: 11px;
+          font-weight: 900;
+          line-height: 1;
+          white-space: nowrap;
+        }
+        .contract-kind.short {
+          border-color: #f0d9a8;
+          background: #fbecd0;
+          color: #8a5a00;
+        }
+        .contract-title { color: var(--muted); font-size: 13px; font-weight: 900; line-height: 1.3; white-space: nowrap; }
+        .contract-amount { color: var(--blue-dark); font-size: 15px; font-weight: 900; line-height: 1.3; text-align: left; white-space: nowrap; font-variant-numeric: tabular-nums; }
+        .contract-due { grid-column: 5; justify-self: end; color: var(--muted); font-size: 13px; font-weight: 900; line-height: 1.3; text-align: right; white-space: nowrap; }
+        .contract-note { grid-column: 1 / -1; margin-top: 4px; color: var(--muted); font-size: 12px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+        .contract-note.repaid { color: var(--rose); font-weight: 800; }
+
+        .detail-box {
+          height: var(--modal-top-panel-height);
+          position: static;
+          overflow-y: auto;
+          padding: 22px;
+          background: var(--bg-card, #fff);
+          border-color: var(--border, #c9d8e1);
+        }
+        .detail-box h4 { margin: 0 0 18px; font-size: 18px; font-weight: 900; color: var(--text); }
+        .detail-highlight-grid {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 10px;
+          margin: -2px 0 18px;
+        }
+        .detail-highlight-item {
+          padding: 14px 16px;
+          border: 1px solid var(--border, #d5e1e8);
+          border-left: 4px solid var(--blue);
+          border-radius: var(--radius-card, 8px);
+          background: var(--bg-card, #fff);
+        }
+        .detail-highlight-item.full { grid-column: 1 / -1; }
+        .detail-highlight-label { color: var(--muted); font-size: 11px; font-weight: 900; }
+        .detail-highlight-value { margin-top: 6px; color: var(--text); font-size: 16px; font-weight: 900; line-height: 1.3; overflow-wrap: anywhere; }
+        .detail-highlight-note { display: block; margin-top: 2px; color: var(--blue-dark); font-size: 12px; font-weight: 900; }
+        .skeleton-block {
+          color: transparent !important;
+          min-height: 1em;
+          border-radius: 6px;
+          background: linear-gradient(90deg, #edf3f6 25%, #f8fbfd 37%, #edf3f6 63%);
+          background-size: 400% 100%;
+          animation: shimmer 1.2s ease-in-out infinite;
+        }
+        .skeleton-row span {
+          display: inline-block;
+          height: 14px;
+          width: 80%;
+          border-radius: 6px;
+          background: linear-gradient(90deg, #edf3f6 25%, #f8fbfd 37%, #edf3f6 63%);
+          background-size: 400% 100%;
+          animation: shimmer 1.2s ease-in-out infinite;
+        }
+        @keyframes shimmer {
+          0% { background-position: 100% 0; }
+          100% { background-position: 0 0; }
+        }
+
+        @media (max-width: 1180px) {
+          .content-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 980px) {
+          body { padding: 14px; }
+          .topbar { align-items: flex-start; flex-direction: column; }
+          .header-actions { justify-content: flex-start; }
+          .metric-grid, .content-grid, .modal-grid { grid-template-columns: 1fr; }
+          .modal-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+          .contract-panel, .detail-box { height: auto; }
+          .contract-list { height: auto; max-height: 360px; }
+          .panel-header { flex-direction: column; }
+          .last-updated-control { width: 100%; }
+          .last-updated-input { flex: 1; min-width: 0; }
+        }
+        @media (max-width: 640px) {
+          .modal-overlay { padding: 10px; }
+          .modal-body { padding: 16px; }
+          .modal-header { padding: 16px; }
+          .modal-overview { grid-template-columns: 1fr; }
+          .contract-row { grid-template-columns: 1fr; gap: 5px; }
+          .contract-due { grid-column: auto; justify-self: start; text-align: left; }
+          .metric-value { font-size: 22px; }
+          .line-chart-svg { height: 260px; }
+        }
+</style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block" rel="stylesheet">
+<style>
+
+:root{
+  --km-yellow:#FEE500; --km-ink:#191919; --focus-ring:#191919; --focus-halo:rgba(254,229,0,.45);
+  --card-hover-border:#ecd46d; --card-hover-shadow:rgba(254,229,0,.22);
+  --bg-page:#f5f6f8; --bg-card:#ffffff; --bg-panel:#f5f7fa;
+  --text-strong:#1f2937; --text-muted:#64748b; --border:#dfe5ee; --border-soft:#e7ebf1;
+  --radius-card:12px; --radius-btn:10px;
+  --shadow-card:0 1px 2px rgba(15,23,42,.04),0 6px 18px rgba(15,23,42,.06);
+  --shadow-card-hover:0 10px 26px rgba(254,229,0,.22);
+}
+
+.km-font{ font-family:'IBM Plex Sans KR',-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","맑은 고딕",sans-serif; }
+.km-icon{ font-family:'Material Symbols Rounded'; font-weight:normal; font-style:normal; line-height:1; letter-spacing:normal; text-transform:none; white-space:nowrap; direction:ltr; -webkit-font-smoothing:antialiased; font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; vertical-align:middle; }
+
+.km-loader{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:15px; padding:32px; }
+.km-spinner{ width:50px; height:50px; border:4px solid #f3f3f3; border-top:4px solid var(--km-yellow); border-radius:50%; animation:km-spin 1s linear infinite; }
+.km-loader .km-text{ color:#666; font-size:14px; font-weight:500; }
+@keyframes km-spin{ to{ transform:rotate(360deg); } }
+
+.km-toast{ visibility:hidden; min-width:250px; max-width:80vw; background:#333; color:#fff; text-align:center; border-radius:8px; padding:12px 16px; position:fixed; z-index:99999; left:50%; bottom:30px; transform:translateX(-50%); font-size:14px; opacity:0; transition:opacity .3s,bottom .3s; box-shadow:var(--shadow-card); }
+.km-toast.show{ visibility:visible; opacity:1; bottom:50px; }
+.km-toast.km-toast--error{ background:#b91c1c; }
+.km-toast.km-toast--ok{ background:#15803d; }
+
+.km-btn{ display:inline-flex; align-items:center; gap:6px; font:inherit; font-weight:700; border-radius:var(--radius-btn); border:1px solid var(--border); background:var(--bg-card); color:var(--text-strong); padding:8px 14px; cursor:pointer; transition:background .15s,border-color .15s,box-shadow .15s; }
+.km-btn:hover{ background:var(--bg-panel); }
+.km-btn--primary{ background:var(--km-yellow); border-color:var(--km-yellow); color:var(--km-ink); }
+.km-btn--primary:hover{ box-shadow:var(--shadow-card-hover); }
+.km-btn--ghost{ background:transparent; border-color:transparent; }
+.km-btn--ghost:hover{ background:var(--bg-panel); }
+.km-btn:disabled{ opacity:.55; cursor:default; }
+
+.km-focus:focus-visible,.km-scope :focus-visible{ outline:2px solid var(--focus-ring); outline-offset:2px; border-radius:6px; }
+
+mark,.km-mark{ background:var(--km-yellow); color:var(--km-ink); border-radius:3px; padding:0 1px; }
+
+.km-count{ color:var(--text-muted); font-size:13px; font-weight:600; }
+.km-empty{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; padding:40px 16px; color:var(--text-muted); text-align:center; }
+.km-empty .km-empty__title{ font-weight:700; color:var(--text-strong); }
+.km-retry{ display:flex; flex-direction:column; align-items:center; gap:12px; padding:28px 16px; color:var(--text-muted); text-align:center; }
+@media (prefers-reduced-motion: reduce){ .km-spinner{ animation-duration:2s; } .km-toast{ transition:none; } }
+
+.s1-search-wrap{ display:flex; align-items:center; gap:10px; }
+#s1-search{ min-width:200px; padding:8px 12px; border:1px solid var(--border,#dfe5ee); border-radius:var(--radius-btn,10px); font:inherit; font-size:14px; background:var(--bg-card,#fff); color:var(--text-strong,#1f2937); }
+#s1-search:focus{ outline:none; border-color:var(--focus-ring,#191919); box-shadow:0 0 0 3px var(--focus-halo,rgba(254,229,0,.45)); }
+#s1-table-body .community-row.is-search-active td{ background:#fff9cc; }
+</style>
+</head>
+<body class="km-font">
+    <div id="dashboard" class="app-shell is-loading">
+        <header class="topbar">
+            <div>
+                <p class="eyebrow">Treasury Dashboard</p>
+                <h1 class="main-title">통합 자금 대여 현황</h1>
+                <p id="data-status" class="data-status"></p>
+            </div>
+            <div class="header-actions">
+                <label class="last-updated-control" for="last-updated-input">
+                    <span>Last updated</span>
+                    <input id="last-updated-input" class="last-updated-input" type="date">
+                </label>
+                <a class="sheet-link" href="#dummy-sheet" target="_blank" rel="noopener noreferrer">원본 시트 ↗</a>
+                <button id="slack-settings-btn" class="slack-settings-button" type="button">🔔 슬랙 알림 설정</button>
+                <button id="refresh-btn" class="refresh-button">데이터 새로고침</button>
+            </div>
+        </header>
+
+        <section class="metric-grid" aria-label="핵심 지표">
+            <article class="metric-card primary">
+                <div class="metric-label">통합 대여금액 (계)</div>
+                <div id="total-amount-kpi" class="metric-value skeleton-block">&nbsp;</div>
+                <div id="total-amount-sub" class="metric-sub skeleton-block">&nbsp;</div>
+            </article>
+            <article class="metric-card amber">
+                <div class="metric-label">이번 달 상환 예정</div>
+                <div id="current-month-kpi" class="metric-value skeleton-block">&nbsp;</div>
+                <div class="metric-sub">F 법인 및 단기대여금 제외</div>
+            </article>
+            <article class="metric-card rose">
+                <div class="metric-label">향후 3개월 내 만기</div>
+                <div id="expiring-kpi" class="metric-value skeleton-block">&nbsp;</div>
+                <div id="expiring-kpi-sub" class="metric-sub skeleton-block">&nbsp;</div>
+            </article>
+        </section>
+
+        <main class="content-grid">
+            <section class="panel" id="expiring-panel">
+                <div class="panel-header">
+                    <div>
+                        <h2 class="panel-title">향후 3개월 내 만기 예정</h2>
+                        <p class="panel-subtitle">오늘부터 3개월 이내 만기가 도래하는 공동체·운수사 대여 건입니다.</p>
+                    </div>
+                    <span id="expiring-count" class="expiring-panel-pill skeleton-block">&nbsp;</span>
+                </div>
+                <div class="table-wrap">
+                    <table class="expiring-table">
+                        <thead>
+                            <tr>
+                                <th>구분</th>
+                                <th>대주 → 차주</th>
+                                <th class="numeric">대여금액 (계)</th>
+                                <th>만기일</th>
+                                <th class="numeric">남은 기간</th>
+                            </tr>
+                        </thead>
+                        <tbody id="expiring-table-body">
+                            <tr class="skeleton-row"><td><span></span></td><td><span></span></td><td><span></span></td><td><span></span></td><td><span></span></td></tr>
+                            <tr class="skeleton-row"><td><span></span></td><td><span></span></td><td><span></span></td><td><span></span></td><td><span></span></td></tr>
+                            <tr class="skeleton-row"><td><span></span></td><td><span></span></td><td><span></span></td><td><span></span></td><td><span></span></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h2 class="panel-title">공동체 대여 현황</h2>
+                        <p class="panel-subtitle">공동체별 대여금과 대여 건수를 확인합니다.</p>
+                    </div>
+                    <div class="s1-search-wrap">
+                        <input id="s1-search" class="km-focus" type="text" placeholder="차주 검색  ( / )" aria-label="공동체 차주 검색" aria-controls="s1-table-body">
+                        <span id="s1-search-count" class="km-count" aria-live="polite"></span>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table class="community-table">
+                        <colgroup>
+                            <col class="col-borrower">
+                            <col class="col-amount">
+                            <col class="col-count">
+                        </colgroup>
+                        <thead>
+                            <tr>
+                                <th>차주</th>
+                                <th class="numeric">대여금액 (계)</th>
+                                <th class="numeric">대여 건수</th>
+                            </tr>
+                        </thead>
+                        <tbody id="s1-table-body">
+                            <tr class="skeleton-row"><td><span></span></td><td><span></span></td><td><span></span></td></tr>
+                            <tr class="skeleton-row"><td><span></span></td><td><span></span></td><td><span></span></td></tr>
+                            <tr class="skeleton-row"><td><span></span></td><td><span></span></td><td><span></span></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="panel transport-section">
+                <div class="panel-header">
+                    <div>
+                        <h2 class="panel-title">B 법인 - 운수사 및 운수사 간 대여 현황</h2>
+                        <p class="panel-subtitle">대주와 차주 관계를 백만원 단위 매트릭스로 표시합니다.</p>
+                    </div>
+                    <button id="s2-timeline-btn" class="detail-button" disabled>상세 보기</button>
+                </div>
+                <div class="transport-panel-body">
+                    <div class="matrix-toolbar">
+                        <span class="matrix-legend">단위: 백만원 · <span class="legend-box repaid"></span> 상환완료(0원) · <span class="legend-box none"></span> 대여 없음</span>
+                        <div class="matrix-toolbar-right">
+                            <span id="s2-total-count" class="skeleton-block">&nbsp;</span>
+                            <div class="matrix-segment" id="matrix-segment">
+                                <button class="matrix-seg-btn active" type="button" data-mode="amount">금액 보기</button>
+                                <button class="matrix-seg-btn" type="button" data-mode="count">건별 보기</button>
+                                <span class="matrix-seg-thumb" aria-hidden="true"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="matrix-scroll">
+                        <table id="transport-matrix" class="matrix-table">
+                            <tbody>
+                                <tr class="skeleton-row"><td><span></span></td><td><span></span></td><td><span></span></td></tr>
+                                <tr class="skeleton-row"><td><span></span></td><td><span></span></td><td><span></span></td></tr>
+                                <tr class="skeleton-row"><td><span></span></td><td><span></span></td><td><span></span></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="detail-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title" class="modal-title">상세 현황</h3>
+                <button id="modal-close-btn" class="modal-close" aria-label="닫기">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="modal-overview" class="modal-overview"></div>
+                <div class="modal-grid">
+                    <section class="contract-panel">
+                        <div class="contract-title-row">
+                            <h4>대여 목록</h4>
+                            <span id="contract-list-count" class="contract-count"></span>
+                        </div>
+                        <div id="contract-list" class="contract-list"></div>
+                    </section>
+                    <aside id="timeline-detail-box" class="detail-box"></aside>
+                </div>
+                <section id="monthly-chart-section" class="chart-panel modal-chart-wide">
+                    <div class="chart-title-row">
+                        <h4>월별 상환 추이 (실적 + 예정)</h4>
+                        <div class="chart-title-actions">
+                            <button id="monthly-chart-reset" class="chart-reset-button is-on" type="button" disabled>전체 보기 ON</button>
+                            <span id="monthly-chart-total" class="chart-total"></span>
+                        </div>
+                    </div>
+                    <div id="monthly-chart"></div>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <div id="slack-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="slack-modal-title">
+        <div class="modal-content" style="width: min(640px, calc(100vw - 32px));">
+            <div class="modal-header">
+                <h3 id="slack-modal-title" class="modal-title">🔔 슬랙 알림 설정</h3>
+                <button id="slack-modal-close" class="modal-close" aria-label="닫기">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p class="panel-subtitle" style="margin-top:0;">향후 3개월 이내 만기를 점검하고, 3개월·1개월 구간에 새로 진입할 때 Slack으로 알립니다.</p>
+                <div class="slack-card">
+                    <div class="slack-toggle-row">
+                        <input type="checkbox" id="slack-enabled">
+                        <label for="slack-enabled" class="slack-toggle-main">자동 알림 사용 (매일 오전 10시 점검)</label>
+                    </div>
+                    <div class="slack-toggle-sub" id="slack-schedule-sub">3개월·1개월 구간에 새로 진입한 건이 있으면 단계별로 자동 발송합니다.</div>
+                </div>
+                <div class="slack-section-title">수신 대상 (읽기전용)</div>
+                <table class="slack-table">
+                    <thead>
+                        <tr>
+                            <th style="width:50%">LDAP ID (사번)</th>
+                            <th style="width:50%">Slack Member ID</th>
+                        </tr>
+                    </thead>
+                    <tbody id="slack-rows"></tbody>
+                </table>
+                <p class="slack-hint">수신 대상은 <b>행성 조직도 → 관리자 메뉴 → 알림 대상</b>에서만 수정합니다. (충돌 방지를 위해 여기서는 편집할 수 없습니다)</p>
+                <div class="slack-btn-row">
+                    <button class="refresh-button" id="slack-save-btn" type="button">저장</button>
+                    <button class="slack-settings-button" id="slack-test-btn" type="button">테스트 발송</button>
+                    <button class="slack-settings-button" id="slack-run-btn" type="button">지금 점검·발송</button>
+                </div>
+                <div id="slack-status" class="slack-status"></div>
+            </div>
+        </div>
+    </div>
+
+<script>
+(function() {
+  var Real = Date, start = Real.UTC(2026, 7, 19, 0, 30), opened = Real.now();
+  function now() {
+    return start + (Real.now() - opened);
+  }
+  window.Date = new Proxy(Real, {
+    construct: function(t, a) {
+      return a.length ? new (Function.prototype.bind.apply(t, [ null ].concat(a))) : new Real(now());
+    },
+    apply: function() {
+      return new Real(now()).toString();
+    },
+    get: function(t, k) {
+      return k === 'now' ? now : t[k];
+    }
+  });
+})();
+</script>
+<script>
+window.__DUMMY__ = {
+  getDashboardData: {
+    generatedAt: "2026-08-19 07:40",
+    fromCache: false,
+    section1: {
+      fullDetails: [ {
+        lender: "카카오모빌리티",
+        borrower: "A 법인",
+        amount: 12e9,
+        endDate: "2027-05-31",
+        interestRate: 4.6,
+        notes: "장기 · 운영자금",
+        remaining: 3e9,
+        sourceType: "community",
+        repaid: false,
+        paidToDate: 0,
+        monthlySchedule: [ {
+          label: "2026-09",
+          amount: 1e9
+        }, {
+          label: "2026-10",
+          amount: 1e9
+        }, {
+          label: "2026-11",
+          amount: 1e9
+        } ]
+      }, {
+        lender: "카카오모빌리티",
+        borrower: "B 법인",
+        amount: 34e8,
+        endDate: "2027-04-30",
+        interestRate: 4.9,
+        notes: "단기 · 운영자금",
+        remaining: 12e8,
+        sourceType: "community",
+        repaid: false,
+        paidToDate: 0,
+        monthlySchedule: [ {
+          label: "2026-09",
+          amount: 4e8
+        }, {
+          label: "2026-10",
+          amount: 4e8
+        }, {
+          label: "2026-11",
+          amount: 4e8
+        } ]
+      }, {
+        lender: "카카오모빌리티",
+        borrower: "C 법인",
+        amount: 85e8,
+        endDate: "2028-01-14",
+        interestRate: 4.8,
+        notes: "장기 · 시설자금",
+        remaining: 17e8,
+        sourceType: "community",
+        repaid: false,
+        paidToDate: 0,
+        monthlySchedule: [ {
+          label: "2026-09",
+          amount: 85e7
+        }, {
+          label: "2026-10",
+          amount: 85e7
+        } ]
+      }, {
+        lender: "카카오모빌리티",
+        borrower: "D 법인",
+        amount: 22e8,
+        endDate: "2026-10-31",
+        interestRate: 5.1,
+        notes: "단기 · 운영자금",
+        remaining: 22e8,
+        sourceType: "community",
+        repaid: false,
+        paidToDate: 0,
+        monthlySchedule: [ {
+          label: "2026-09",
+          amount: 11e8
+        }, {
+          label: "2026-10",
+          amount: 11e8
+        } ]
+      }, {
+        lender: "카카오모빌리티",
+        borrower: "E 법인",
+        amount: 9e8,
+        endDate: "2026-09-30",
+        interestRate: 5.3,
+        notes: "단기 · 운영자금",
+        remaining: 9e8,
+        sourceType: "community",
+        repaid: false,
+        paidToDate: 0,
+        monthlySchedule: [ {
+          label: "2026-09",
+          amount: 9e8
+        } ]
+      }, {
+        lender: "카카오모빌리티",
+        borrower: "F 법인",
+        amount: 41e8,
+        endDate: "2029-03-31",
+        interestRate: 4.2,
+        notes: "장기 · 해외 자회사",
+        remaining: 0,
+        sourceType: "community",
+        repaid: false,
+        paidToDate: 0,
+        monthlySchedule: []
+      } ],
+      totalAmountValue: 311e8,
+      totalCount: 6
+    },
+    section2: {
+      fullDetails: [ {
+        lender: "운수3",
+        borrower: "운수1",
+        amount: 31e7,
+        endDate: "2026-11-30",
+        interestRate: 4.7,
+        notes: "운수사 간 운영자금",
+        remaining: 31e7,
+        sourceType: "transport",
+        repaid: false,
+        paidToDate: 0,
+        monthlySchedule: []
+      }, {
+        lender: "운수1",
+        borrower: "운수2",
+        amount: 42e7,
+        endDate: "2026-09-30",
+        interestRate: 4.7,
+        notes: "운수사 간 운영자금",
+        remaining: 42e7,
+        sourceType: "transport",
+        repaid: false,
+        paidToDate: 0,
+        monthlySchedule: []
+      }, {
+        lender: "운수6",
+        borrower: "운수2",
+        amount: 22e7,
+        endDate: "2027-02-28",
+        interestRate: 4.7,
+        notes: "운수사 간 운영자금",
+        remaining: 22e7,
+        sourceType: "transport",
+        repaid: false,
+        paidToDate: 0,
+        monthlySchedule: []
+      }, {
+        lender: "운수2",
+        borrower: "운수4",
+        amount: 26e7,
+        endDate: "2026-12-31",
+        interestRate: 4.7,
+        notes: "운수사 간 운영자금",
+        remaining: 26e7,
+        sourceType: "transport",
+        repaid: false,
+        paidToDate: 0,
+        monthlySchedule: []
+      }, {
+        lender: "운수5",
+        borrower: "운수3",
+        amount: 14e7,
+        endDate: "2027-06-30",
+        interestRate: 4.7,
+        notes: "운수사 간 운영자금",
+        remaining: 14e7,
+        sourceType: "transport",
+        repaid: false,
+        paidToDate: 0,
+        monthlySchedule: []
+      }, {
+        lender: "운수3",
+        borrower: "운수6",
+        amount: 95e6,
+        endDate: "2026-10-15",
+        interestRate: 4.7,
+        notes: "운수사 간 운영자금",
+        remaining: 95e6,
+        sourceType: "transport",
+        repaid: false,
+        paidToDate: 0,
+        monthlySchedule: []
+      }, {
+        lender: "운수1",
+        borrower: "운수7",
+        amount: 18e7,
+        endDate: "2027-01-31",
+        interestRate: 4.7,
+        notes: "운수사 간 운영자금",
+        remaining: 18e7,
+        sourceType: "transport",
+        repaid: false,
+        paidToDate: 0,
+        monthlySchedule: []
+      }, {
+        lender: "운수7",
+        borrower: "운수5",
+        amount: 75e6,
+        endDate: "2026-09-15",
+        interestRate: 4.7,
+        notes: "운수사 간 운영자금",
+        remaining: 75e6,
+        sourceType: "transport",
+        repaid: false,
+        paidToDate: 0,
+        monthlySchedule: []
+      } ],
+      totalAmountValue: 17e8,
+      totalCount: 8
+    }
+  },
+  getSlackNotifyConfig: {
+    targets: [ {
+      name: "행성지원팀 리드",
+      id: "U0DUMMY1",
+      enabled: true
+    }, {
+      name: "자금팀 담당",
+      id: "U0DUMMY2",
+      enabled: true
+    } ],
+    lastRunAt: "2026-08-01 09:00",
+    enabled: true
+  },
+  saveSlackNotifyConfig: {
+    ok: true
+  },
+  sendTestSlackAlert: {
+    sent: true,
+    reason: ""
+  },
+  runExpiringCheckNow: {
+    sent: true,
+    totalCount: 2,
+    threeMonthNewCount: 2,
+    oneMonthNewCount: 1,
+    newCount: 2,
+    repaidNewCount: 0
+  }
+};
+</script>
+
+<script>
+(function() {
+  var D = window.__DUMMY__ || {};
+  function later(fn, v) {
+    setTimeout(function() {
+      try {
+        fn(v);
+      } catch (e) {
+        console.error(e);
+      }
+    }, 180);
+  }
+  function chain() {
+    var ok = null, fail = null;
+    var api = new Proxy({}, {
+      get: function(t, k) {
+        if (k === 'withSuccessHandler') return function(f) {
+          ok = f;
+          return api;
+        };
+        if (k === 'withFailureHandler') return function(f) {
+          fail = f;
+          return api;
+        };
+        if (k === 'withUserObject') return function() {
+          return api;
+        };
+        return function() {
+          var args = Array.prototype.slice.call(arguments);
+          var v = typeof D[k] === 'function' ? D[k].apply(null, args) : D[k];
+          if (v === undefined) v = null;
+          if (ok) later(ok, v);
+          return api;
+        };
+      }
+    });
+    return api;
+  }
+  window.google = window.google || {};
+  window.google.script = {
+    run: chain(),
+    host: {
+      close: function() {},
+      setHeight: function() {},
+      editor: {
+        focus: function() {}
+      }
+    },
+    url: {
+      getLocation: function(cb) {
+        later(cb, {
+          parameter: {},
+          hash: ''
+        });
+      }
+    },
+    history: {
+      push: function() {},
+      replace: function() {},
+      setChangeHandler: function() {}
+    }
+  };
+  document.addEventListener('click', function(e) {
+    var a = e.target.closest('a[href^="#dummy-"]');
+    if (!a) return;
+    e.preventDefault();
+    alert('예시 화면입니다.\n실제로는 이 버튼이 연결된 원본 문서를 새 탭으로 엽니다.\n공개용이라 원본 링크는 뺐습니다.');
+  }, true);
+})();
+</script>
+<script>
+(function(g) {
+  'use strict';
+  function escapeHtml(s) {
+    if (s == null) return '';
+    return String(s).replace(/[&<>"']/g, function(c) {
+      return {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[c];
+    });
+  }
+  function debounce(fn, ms) {
+    ms = ms == null ? 120 : ms;
+    var t;
+    return function() {
+      var a = arguments, c = this;
+      clearTimeout(t);
+      t = setTimeout(function() {
+        fn.apply(c, a);
+      }, ms);
+    };
+  }
+  var __toastEl = null, __toastTimer = null;
+  function showToast(msg, type) {
+    if (!__toastEl) {
+      __toastEl = document.createElement('div');
+      __toastEl.className = 'km-toast';
+      __toastEl.setAttribute('role', 'status');
+      __toastEl.setAttribute('aria-live', 'polite');
+      document.body.appendChild(__toastEl);
+    }
+    __toastEl.textContent = msg;
+    __toastEl.className = 'km-toast show' + (type === 'error' ? ' km-toast--error' : type === 'ok' ? ' km-toast--ok' : '');
+    if (__toastTimer) clearTimeout(__toastTimer);
+    __toastTimer = setTimeout(function() {
+      __toastEl.className = __toastEl.className.replace('show', '').trim();
+    }, 3e3);
+  }
+  function renderRetry(el, msg, onRetry) {
+    if (!el) return;
+    el.innerHTML = '';
+    var box = document.createElement('div');
+    box.className = 'km-retry';
+    var p = document.createElement('div');
+    p.textContent = msg || '불러오지 못했습니다.';
+    box.appendChild(p);
+    var btn = document.createElement('button');
+    btn.className = 'km-btn km-btn--primary km-focus';
+    btn.type = 'button';
+    btn.textContent = '다시 시도';
+    btn.onclick = function() {
+      el.innerHTML = '<div class="km-loader"><div class="km-spinner"></div><div class="km-text">다시 불러오는 중...</div></div>';
+      onRetry();
+    };
+    box.appendChild(btn);
+    el.appendChild(box);
+  }
+  function callServer(method, args, opts) {
+    opts = opts || {};
+    var settled = false, watchdog;
+    function settle() {
+      if (settled) return false;
+      settled = true;
+      if (watchdog) clearTimeout(watchdog);
+      return true;
+    }
+    function onOk(res) {
+      if (!settle()) return;
+      if (opts.onOk) opts.onOk(res);
+    }
+    function onFail(err) {
+      if (!settle()) return;
+      if (opts.retryTargetEl) renderRetry(opts.retryTargetEl, err && err.message || '불러오지 못했습니다.', function() {
+        callServer(method, args, opts);
+      });
+      if (opts.onFail) opts.onFail(err);
+    }
+    watchdog = setTimeout(function() {
+      onFail(new Error('요청 시간이 초과되었습니다. 네트워크를 확인한 뒤 다시 시도해 주세요.'));
+    }, opts.timeoutMs || 2e4);
+    try {
+      var r = google.script.run.withSuccessHandler(onOk).withFailureHandler(onFail);
+      r[method].apply(r, args || []);
+    } catch (e) {
+      onFail(e);
+    }
+  }
+  function appendHighlightedText(el, text, term) {
+    var raw = text == null ? '' : String(text);
+    var t = (term || '').toLowerCase();
+    var idx = t ? raw.toLowerCase().indexOf(t) : -1;
+    if (idx === -1) {
+      el.appendChild(document.createTextNode(raw));
+      return;
+    }
+    el.appendChild(document.createTextNode(raw.slice(0, idx)));
+    var m = document.createElement('mark');
+    m.textContent = raw.slice(idx, idx + t.length);
+    el.appendChild(m);
+    el.appendChild(document.createTextNode(raw.slice(idx + t.length)));
+  }
+  function getSearchMatchRank(hay, term) {
+    if (!term) return 3;
+    hay = (hay || '').toLowerCase();
+    term = ('' + term).toLowerCase();
+    if (hay === term) return 0;
+    if (hay.indexOf(term) === 0) return 1;
+    if (hay.indexOf(term) !== -1) return 2;
+    return 3;
+  }
+  function bindSearchHotkey(openFn) {
+    document.addEventListener('keydown', function(e) {
+      var a = document.activeElement, typing = a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT' || a.isContentEditable);
+      var cmdK = (e.metaKey || e.ctrlKey) && (e.key === 'k' || e.key === 'K');
+      var slash = e.key === '/' && !typing && !e.metaKey && !e.ctrlKey && !e.altKey;
+      if (!cmdK && !slash) return;
+      e.preventDefault();
+      if (typeof openFn === 'function') openFn();
+    }, true);
+  }
+  function attachListKeyboardNav(inputEl, ctx) {
+    if (!inputEl) return;
+    inputEl.addEventListener('keydown', function(e) {
+      var n = ctx.count();
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (!n) return;
+        var i = ctx.getActive();
+        i = e.key === 'ArrowDown' ? i + 1 : i - 1;
+        if (i < 0) i = 0;
+        if (i >= n) i = n - 1;
+        ctx.setActive(i);
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        var a = ctx.getActive();
+        ctx.onEnter(a >= 0 ? a : 0);
+      }
+    });
+  }
+  g.KM = {
+    escapeHtml: escapeHtml,
+    debounce: debounce,
+    showToast: showToast,
+    callServer: callServer,
+    renderRetry: renderRetry,
+    appendHighlightedText: appendHighlightedText,
+    getSearchMatchRank: getSearchMatchRank,
+    bindSearchHotkey: bindSearchHotkey,
+    attachListKeyboardNav: attachListKeyboardNav
+  };
+})(window);
+</script>
+<script>
+(function() {
+  var APP_VERSION = 'dashboard-v73-embedded-stability-ux';
+  var LAST_UPDATED_STORAGE_KEY = 'treasuryDashboard:lastUpdatedDate';
+  var TRANSPORT_PARTY_ORDER = [ 'B 법인', '운수1', '운수2', '운수3', '운수4', '운수5', '운수6', '운수7' ];
+  var state = {
+    data: null,
+    query: '',
+    generatedAt: null,
+    fromCache: false,
+    lastUpdatedDate: '',
+    modalItems: [],
+    modalShowChart: false,
+    fetchTimer: null,
+    booted: false,
+    matrixMode: 'amount',
+    transportData: null,
+    searchResults: [],
+    searchActiveIndex: -1,
+    lastFocusedElement: null
+  };
+  function $(id) {
+    return document.getElementById(id);
+  }
+  function toNumber(value) {
+    var parsed;
+    if (typeof value === 'number') return isNaN(value) ? 0 : value;
+    if (value === null || value === undefined || value === '') return 0;
+    parsed = parseFloat(String(value).replace(/[^0-9.-]+/g, ''));
+    return isNaN(parsed) ? 0 : parsed;
+  }
+  function formatKrw(amount) {
+    return toNumber(amount).toLocaleString('ko-KR') + '원';
+  }
+  function formatKrwWithSpace(amount) {
+    return toNumber(amount).toLocaleString('ko-KR') + ' 원';
+  }
+  function formatDisplayAmount(amount) {
+    return formatKrw(amount);
+  }
+  function setAmountValue(el, amount) {
+    if (!el) return;
+    el.textContent = formatDisplayAmount(amount);
+  }
+  function setAmount(id, amount) {
+    var el = $(id);
+    if (!el) return;
+    el.className = String(el.className || '').replace(/\bskeleton-block\b/g, '');
+    setAmountValue(el, amount);
+  }
+  function formatCompactKrw(amount) {
+    return formatDisplayAmount(amount);
+  }
+  function formatMatrixCellAmount(amount) {
+    var num = toNumber(amount);
+    if (num <= 0) return '-';
+    return Math.round(num / 1e6).toLocaleString('ko-KR') + ' 백만원';
+  }
+  function validDate(value) {
+    var date;
+    if (!value) return null;
+    date = new Date(value);
+    return isNaN(date.getTime()) ? null : date;
+  }
+  function formatDate(item, dateKey, textKey) {
+    var date;
+    if (item && item[textKey]) return item[textKey];
+    date = validDate(item ? item[dateKey] : null);
+    return date ? date.toLocaleDateString('ko-KR') : 'N/A';
+  }
+  function formatDotDate(item, dateKey, textKey) {
+    var text = item && item[textKey] ? String(item[textKey]) : '';
+    var match = text.match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);
+    var date;
+    if (match) return match[1] + '.' + pad2(match[2]) + '.' + pad2(match[3]);
+    date = validDate(item ? item[dateKey] : null);
+    return date ? date.getFullYear() + '.' + pad2(date.getMonth() + 1) + '.' + pad2(date.getDate()) : 'N/A';
+  }
+  function formatYmd(value) {
+    var d = validDate(value);
+    return d ? d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) : 'N/A';
+  }
+  function formatChartMonthLabel(label) {
+    var match = String(label || '').match(/(\d{4})\D*(\d{1,2})/);
+    if (!match) return String(label || '');
+    return match[1] + '.' + pad2(match[2]);
+  }
+  function abbreviateParty(name) {
+    var s = String(name === null || name === undefined ? '' : name);
+    s = s.replace(/카카오\s*모빌리티/g, 'KM');
+    s = s.replace(/㈜/g, '').replace(/\(주\)/g, '').replace(/주식회사/g, '');
+    return s.replace(/\s+/g, ' ').trim();
+  }
+  function abbreviateData(data) {
+    var keys = [ 'section1', 'section2' ];
+    var i, details, j, it;
+    for (i = 0; i < keys.length; i++) {
+      details = getArray((data[keys[i]] || {}).fullDetails);
+      for (j = 0; j < details.length; j++) {
+        it = details[j] || {};
+        if (it.lender) it.lender = abbreviateParty(it.lender);
+        if (it.borrower) it.borrower = abbreviateParty(it.borrower);
+      }
+    }
+  }
+  function getDdayText(endDateValue) {
+    var endDate = validDate(endDateValue);
+    var today;
+    var diffDays;
+    if (!endDate) return null;
+    today = new Date;
+    today.setHours(0, 0, 0, 0);
+    endDate.setHours(0, 0, 0, 0);
+    diffDays = Math.ceil((endDate.getTime() - today.getTime()) / (1e3 * 60 * 60 * 24));
+    if (diffDays > 0) return {
+      text: 'D-' + diffDays,
+      color: 'var(--blue-dark)'
+    };
+    if (diffDays === 0) return {
+      text: 'D-DAY',
+      color: 'var(--rose)'
+    };
+    return {
+      text: '만기일 ' + Math.abs(diffDays).toLocaleString('ko-KR') + '일 경과',
+      color: 'var(--muted)'
+    };
+  }
+  function formatDateTime(value) {
+    var date = validDate(value);
+    return date ? date.toLocaleString('ko-KR', {
+      dateStyle: 'medium',
+      timeStyle: 'short'
+    }) : '업데이트 시간 없음';
+  }
+  function pad2(value) {
+    value = String(value);
+    return value.length < 2 ? '0' + value : value;
+  }
+  function toDateInputValue(date) {
+    return date.getFullYear() + '-' + pad2(date.getMonth() + 1) + '-' + pad2(date.getDate());
+  }
+  function getPreviousMonthEndValue() {
+    var today = new Date;
+    return toDateInputValue(new Date(today.getFullYear(), today.getMonth(), 0));
+  }
+  function formatLastUpdatedDate(value) {
+    var match = String(value || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    return match ? match[1] + '.' + match[2] + '.' + match[3] : '날짜 미지정';
+  }
+  function readStoredLastUpdatedDate() {
+    var value;
+    try {
+      value = localStorage.getItem(LAST_UPDATED_STORAGE_KEY);
+      return /^\d{4}-\d{2}-\d{2}$/.test(value || '') ? value : '';
+    } catch (e) {
+      return '';
+    }
+  }
+  function storeLastUpdatedDate(value) {
+    try {
+      localStorage.setItem(LAST_UPDATED_STORAGE_KEY, value);
+    } catch (e) {}
+  }
+  function updateStatus(message) {
+    var statusEl = $('data-status');
+    var text = String(message || '');
+    if (!statusEl) return;
+    if (text.indexOf('오류:') === 0) {
+      statusEl.textContent = text;
+      statusEl.className = 'data-status is-visible';
+    } else {
+      statusEl.textContent = '';
+      statusEl.className = 'data-status';
+    }
+  }
+  function clearNode(node) {
+    if (!node) return;
+    while (node.firstChild) node.removeChild(node.firstChild);
+  }
+  function setText(id, value) {
+    var el = $(id);
+    if (!el) return;
+    el.className = String(el.className || '').replace(/\bskeleton-block\b/g, '');
+    el.textContent = value;
+  }
+  function getArray(value) {
+    return Object.prototype.toString.call(value) === '[object Array]' ? value : [];
+  }
+  function getContractDueTime(item) {
+    var date = validDate((item || {}).endDate);
+    return date ? date.getTime() : Infinity;
+  }
+  function compareContractByAmount(a, b) {
+    return toNumber((b || {}).amount) - toNumber((a || {}).amount);
+  }
+  function compareContractByDueDate(a, b) {
+    var diff = getContractDueTime(a) - getContractDueTime(b);
+    if (diff !== 0) return diff;
+    diff = compareContractByAmount(a, b);
+    if (diff !== 0) return diff;
+    return String((a || {}).startDate || '').localeCompare(String((b || {}).startDate || ''), 'ko-KR');
+  }
+  function isCommunityContractList(items) {
+    var i;
+    items = getArray(items);
+    if (!items.length) return false;
+    for (i = 0; i < items.length; i++) {
+      if ((items[i] || {}).sourceType !== 'community') return false;
+    }
+    return true;
+  }
+  function orderDetailItems(items) {
+    var ordered = getArray(items).slice();
+    ordered.sort(isCommunityContractList(ordered) ? compareContractByDueDate : compareContractByAmount);
+    return ordered;
+  }
+  function initializeLastUpdatedInput() {
+    var input = $('last-updated-input');
+    if (!input) return;
+    state.lastUpdatedDate = readStoredLastUpdatedDate() || getPreviousMonthEndValue();
+    input.value = state.lastUpdatedDate;
+    input.onchange = function() {
+      state.lastUpdatedDate = input.value || getPreviousMonthEndValue();
+      input.value = state.lastUpdatedDate;
+      storeLastUpdatedDate(state.lastUpdatedDate);
+      updateStatus(state.data ? '렌더링 완료' : '데이터를 불러오는 중입니다.');
+    };
+  }
+  function aggregateMonthlyBuckets(data) {
+    var buckets = [];
+    var keys = {};
+    var i, j, item, schedule, bucket, key, index;
+    data = getArray(data);
+    for (i = 0; i < data.length; i++) {
+      item = data[i] || {};
+      schedule = getArray(item.monthlySchedule);
+      for (j = 0; j < schedule.length; j++) {
+        bucket = schedule[j] || {};
+        key = String(bucket.label || '');
+        if (!key) continue;
+        if (keys[key] === undefined) {
+          keys[key] = buckets.length;
+          buckets.push({
+            label: key,
+            amount: 0,
+            isPast: bucket.isPast === true,
+            isCurrent: bucket.isCurrent === true
+          });
+        }
+        index = keys[key];
+        buckets[index].amount += toNumber(bucket.amount);
+      }
+    }
+    return buckets;
+  }
+  function niceCeil_(v) {
+    if (!(v > 0)) return 1;
+    var exp = Math.floor(Math.log(v) / Math.LN10);
+    var base = Math.pow(10, exp);
+    var n = v / base;
+    var nice = n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10;
+    return nice * base;
+  }
+  function getCurrentMonthRecovery(data) {
+    var sum = 0;
+    var i, j, schedule, bucket;
+    data = getArray(data);
+    for (i = 0; i < data.length; i++) {
+      schedule = getArray((data[i] || {}).monthlySchedule);
+      for (j = 0; j < schedule.length; j++) {
+        bucket = schedule[j] || {};
+        if (bucket.isCurrent === true) {
+          sum += toNumber(bucket.amount);
+          break;
+        }
+      }
+    }
+    return sum;
+  }
+  function startOfToday() {
+    var today = new Date;
+    today.setHours(0, 0, 0, 0);
+    return today;
+  }
+  function getDaysUntil(endDateValue) {
+    var endDate = validDate(endDateValue);
+    if (!endDate) return null;
+    endDate.setHours(0, 0, 0, 0);
+    return Math.ceil((endDate.getTime() - startOfToday().getTime()) / (1e3 * 60 * 60 * 24));
+  }
+  function getExpiringLoans(data, months) {
+    var today = startOfToday();
+    var limit = new Date(today.getFullYear(), today.getMonth() + months, today.getDate());
+    var limitDays = Math.round((limit.getTime() - today.getTime()) / (1e3 * 60 * 60 * 24));
+    var sources = [].concat(getArray((data.section1 || {}).fullDetails), getArray((data.section2 || {}).fullDetails));
+    var result = [];
+    var i, item, days;
+    for (i = 0; i < sources.length; i++) {
+      item = sources[i] || {};
+      days = getDaysUntil(item.endDate);
+      if (days === null || days < 0) continue;
+      if (days <= limitDays) result.push(item);
+    }
+    result.sort(function(a, b) {
+      var da = getDaysUntil(a.endDate);
+      var db = getDaysUntil(b.endDate);
+      return (da === null ? Infinity : da) - (db === null ? Infinity : db);
+    });
+    return result;
+  }
+  function getDdayLevel(endDateValue) {
+    var days = getDaysUntil(endDateValue);
+    if (days === null) return 'level-normal';
+    if (days <= 30) return 'level-urgent';
+    if (days <= 60) return 'level-soon';
+    return 'level-normal';
+  }
+  function renderKpis(data) {
+    var section1 = data.section1 || {};
+    var section2 = data.section2 || {};
+    var communityData = getArray(section1.fullDetails);
+    var communityTotal = toNumber(section1.totalAmountValue);
+    var transportTotal = toNumber(section2.totalAmountValue);
+    setAmount('total-amount-kpi', communityTotal + transportTotal);
+    setText('total-amount-sub', '공동체 ' + formatDisplayAmount(communityTotal) + ' · 운수사 ' + formatDisplayAmount(transportTotal));
+    setAmount('current-month-kpi', getCurrentMonthRecovery(communityData));
+    renderExpiringKpi(data);
+  }
+  function renderExpiringKpi(data) {
+    var items = getExpiringLoans(data, 3);
+    var total = 0;
+    var i, nearest, nearestText;
+    for (i = 0; i < items.length; i++) total += toNumber(items[i].amount);
+    setText('expiring-kpi', items.length.toLocaleString('ko-KR') + ' 건');
+    if (!items.length) {
+      setText('expiring-kpi-sub', '향후 3개월 내 만기 예정 없음');
+      if ($('expiring-kpi-sub')) $('expiring-kpi-sub').title = '';
+      return;
+    }
+    nearest = getDdayText(items[0].endDate);
+    nearestText = nearest ? nearest.text : 'N/A';
+    setText('expiring-kpi-sub', '합계 ' + formatDisplayAmount(total) + ' · 최단 ' + nearestText);
+  }
+  function renderExpiringPanel(data) {
+    var tbody = $('expiring-table-body');
+    var countEl = $('expiring-count');
+    var items = getExpiringLoans(data, 3);
+    var i, item, row, cellSource, tag, cellName, cellAmount, cellEnd, cellDday, dday, badge;
+    if (!tbody) return;
+    clearNode(tbody);
+    if (countEl) {
+      countEl.className = String(countEl.className || '').replace(/\bskeleton-block\b/g, '');
+      countEl.textContent = items.length.toLocaleString('ko-KR') + '건';
+    }
+    if (!items.length) {
+      appendEmptyRow(tbody, 5, '향후 3개월 내 만기 예정인 대여 건이 없습니다.');
+      return;
+    }
+    for (i = 0; i < items.length; i++) {
+      item = items[i] || {};
+      row = document.createElement('tr');
+      row.className = 'expiring-row';
+      row.title = '상세 보기';
+      row.onclick = makeExpiringClick(item);
+      makeRowKeyboardAccessible(row);
+      cellSource = document.createElement('td');
+      tag = document.createElement('span');
+      tag.className = 'source-tag ' + (item.sourceType === 'transport' ? 'transport' : 'community');
+      tag.textContent = item.sourceType === 'transport' ? '운수사' : '공동체';
+      cellSource.appendChild(tag);
+      cellName = document.createElement('td');
+      cellName.className = 'expiring-name';
+      cellName.textContent = (item.lender || 'N/A') + ' → ' + (item.borrower || 'N/A');
+      cellAmount = document.createElement('td');
+      cellAmount.className = 'numeric';
+      if (item.sourceType === 'transport' && (item.repaid || toNumber(item.amount) <= 0)) {
+        cellAmount.textContent = '전체상환 완료';
+        cellAmount.className = 'numeric amount-repaid';
+      } else {
+        setAmountValue(cellAmount, item.amount);
+      }
+      cellEnd = document.createElement('td');
+      cellEnd.textContent = formatYmd(item.endDate);
+      cellDday = document.createElement('td');
+      cellDday.className = 'numeric';
+      dday = getDdayText(item.endDate);
+      badge = document.createElement('span');
+      badge.className = 'dday-badge ' + getDdayLevel(item.endDate);
+      badge.textContent = dday ? dday.text : 'N/A';
+      cellDday.appendChild(badge);
+      row.appendChild(cellSource);
+      row.appendChild(cellName);
+      row.appendChild(cellAmount);
+      row.appendChild(cellEnd);
+      row.appendChild(cellDday);
+      tbody.appendChild(row);
+    }
+  }
+  function makeExpiringClick(item) {
+    return function() {
+      var title = (item.lender || 'N/A') + ' → ' + (item.borrower || 'N/A') + ' 만기 예정 상세';
+      showDetailModal(title, [ item ], item.sourceType === 'community');
+    };
+  }
+  function summarizeByBorrower(data) {
+    var map = {};
+    var order = [];
+    var result = [];
+    var i, item, name, target;
+    data = getArray(data);
+    for (i = 0; i < data.length; i++) {
+      item = data[i] || {};
+      name = item.borrower || 'N/A';
+      if (!map[name]) {
+        map[name] = {
+          name: name,
+          amount: 0,
+          count: 0,
+          items: []
+        };
+        order.push(name);
+      }
+      target = map[name];
+      target.amount += toNumber(item.amount);
+      target.count += 1;
+      target.items.push(item);
+    }
+    for (i = 0; i < order.length; i++) result.push(map[order[i]]);
+    result.sort(function(a, b) {
+      return b.amount - a.amount;
+    });
+    return result;
+  }
+  function renderSection1Table(data) {
+    var tbody = $('s1-table-body');
+    var rows = summarizeByBorrower(data);
+    var query = String(state.query || '').replace(/^\s+|\s+$/g, '').toLowerCase();
+    var i, rowData, row, nameCell, nameButton, amountCell, countCell;
+    var shown = 0;
+    var total = rows.length;
+    if (query) {
+      rows = rows.filter(function(item) {
+        return String(item.name || '').toLowerCase().indexOf(query) !== -1;
+      });
+      rows.sort(function(a, b) {
+        var rankDiff = KM.getSearchMatchRank(a.name, query) - KM.getSearchMatchRank(b.name, query);
+        return rankDiff || b.amount - a.amount;
+      });
+    }
+    state.searchResults = rows;
+    state.searchActiveIndex = -1;
+    var searchInput = $('s1-search');
+    if (searchInput) searchInput.removeAttribute('aria-activedescendant');
+    clearNode(tbody);
+    for (i = 0; i < rows.length; i++) {
+      rowData = rows[i];
+      row = document.createElement('tr');
+      row.className = 'community-row';
+      row.id = 's1-search-result-' + shown;
+      row.title = '상세 보기';
+      row.onclick = makeCommunityClick(rowData);
+      makeRowKeyboardAccessible(row);
+      nameCell = document.createElement('td');
+      nameButton = document.createElement('span');
+      nameButton.className = 'clickable';
+      KM.appendHighlightedText(nameButton, rowData.name, query);
+      nameCell.appendChild(nameButton);
+      amountCell = document.createElement('td');
+      amountCell.className = 'numeric';
+      setAmountValue(amountCell, rowData.amount);
+      countCell = document.createElement('td');
+      countCell.className = 'numeric';
+      countCell.textContent = rowData.count.toLocaleString('ko-KR') + '건';
+      row.appendChild(nameCell);
+      row.appendChild(amountCell);
+      row.appendChild(countCell);
+      tbody.appendChild(row);
+      shown++;
+    }
+    if (!tbody.childNodes.length) appendEmptyRow(tbody, 3, query ? '검색 결과가 없습니다.' : '표시할 공동체 데이터가 없습니다.');
+    var s1Count = $('s1-search-count');
+    if (s1Count) s1Count.textContent = query ? shown.toLocaleString('ko-KR') + ' / ' + total.toLocaleString('ko-KR') + '건' : total.toLocaleString('ko-KR') + '건';
+  }
+  function setSearchActive(index) {
+    var rows = document.querySelectorAll ? document.querySelectorAll('#s1-table-body .community-row') : [];
+    var input = $('s1-search');
+    var i;
+    if (!rows.length) {
+      state.searchActiveIndex = -1;
+      return;
+    }
+    index = Math.max(0, Math.min(index, rows.length - 1));
+    state.searchActiveIndex = index;
+    for (i = 0; i < rows.length; i++) {
+      rows[i].setAttribute('aria-selected', i === index ? 'true' : 'false');
+      rows[i].classList.toggle('is-search-active', i === index);
+    }
+    if (input) input.setAttribute('aria-activedescendant', rows[index].id);
+    if (typeof rows[index].scrollIntoView === 'function') rows[index].scrollIntoView({
+      block: 'nearest'
+    });
+  }
+  function appendEmptyRow(tbody, colSpan, text) {
+    var row = document.createElement('tr');
+    var cell = document.createElement('td');
+    row.className = 'empty-row';
+    cell.colSpan = colSpan;
+    cell.textContent = text;
+    row.appendChild(cell);
+    tbody.appendChild(row);
+  }
+  function makeRowKeyboardAccessible(row) {
+    row.tabIndex = 0;
+    row.setAttribute('role', 'button');
+    row.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        if (typeof row.onclick === 'function') row.onclick();
+      }
+    });
+  }
+  function makeCommunityClick(rowData) {
+    return function() {
+      showDetailModal(rowData.name + ' 상세 현황', rowData.items, true);
+    };
+  }
+  function isOverseasName(value) {
+    return /F 법인/i.test(String(value || ''));
+  }
+  function isOverseasLoanSet(items) {
+    var i, item;
+    items = getArray(items);
+    for (i = 0; i < items.length; i++) {
+      item = items[i] || {};
+      if (isOverseasName(item.borrower) || isOverseasName(item.lender)) return true;
+    }
+    return false;
+  }
+  function compactPartyName(value) {
+    return String(value || '').replace(/\s+/g, '').toUpperCase();
+  }
+  function transportPartyRank(name) {
+    var compactName = compactPartyName(name);
+    var compactOrder;
+    var i;
+    for (i = 0; i < TRANSPORT_PARTY_ORDER.length; i++) {
+      compactOrder = compactPartyName(TRANSPORT_PARTY_ORDER[i]);
+      if (compactName === compactOrder || compactName.indexOf(compactOrder) !== -1) return i;
+    }
+    return TRANSPORT_PARTY_ORDER.length;
+  }
+  function setMatrixMode(mode) {
+    state.matrixMode = mode === 'count' ? 'count' : 'amount';
+    var seg = $('matrix-segment');
+    var btns, k;
+    if (seg) {
+      seg.className = 'matrix-segment' + (state.matrixMode === 'count' ? ' count' : '');
+      btns = seg.querySelectorAll('.matrix-seg-btn');
+      for (k = 0; k < btns.length; k++) {
+        btns[k].className = 'matrix-seg-btn' + (btns[k].getAttribute('data-mode') === state.matrixMode ? ' active' : '');
+      }
+    }
+    if (state.transportData) renderTransportMatrix(state.transportData);
+  }
+  function orderedParties(data) {
+    var names = [];
+    var seen = {};
+    var i, item, values, j, value;
+    data = getArray(data);
+    for (i = 0; i < data.length; i++) {
+      item = data[i] || {};
+      values = [ item.lender, item.borrower ];
+      for (j = 0; j < values.length; j++) {
+        value = values[j];
+        if (value && !seen[value]) {
+          seen[value] = true;
+          names.push(value);
+        }
+      }
+    }
+    names.sort(function(a, b) {
+      var rankDiff = transportPartyRank(a) - transportPartyRank(b);
+      return rankDiff !== 0 ? rankDiff : String(a).localeCompare(String(b), 'ko-KR');
+    });
+    return names;
+  }
+  function renderTransportPanel(section) {
+    var data = getArray((section || {}).fullDetails);
+    var button = $('s2-timeline-btn');
+    setText('s2-total-count', section && section.totalCount || data.length + ' 건');
+    state.transportData = data;
+    renderTransportMatrix(data);
+    if (button) {
+      button.disabled = data.length === 0;
+      button.textContent = data.length ? '전체 상세 보기' : '운수사 데이터 없음';
+      button.onclick = function() {
+        showDetailModal('B 법인 - 운수사 및 운수사 간 대여 상세', data, false);
+      };
+    }
+  }
+  function renderTransportMatrix(data) {
+    var table = $('transport-matrix');
+    var parties = orderedParties(data);
+    var cellMap = {};
+    var contractsMap = {};
+    var rowTotals = {};
+    var columnTotals = {};
+    var grandTotal = 0;
+    var i, item, key, amount, thead, headRow, th, tbody, row, rowHead, cell, button, foot, totalRow;
+    var rowCounts = {}, columnCounts = {}, grandCount = 0, mode = state.matrixMode || 'amount';
+    clearNode(table);
+    if (!data.length) {
+      tbody = document.createElement('tbody');
+      appendEmptyRow(tbody, 3, '표시할 운수사 간 대여 데이터가 없습니다.');
+      table.appendChild(tbody);
+      return;
+    }
+    for (i = 0; i < data.length; i++) {
+      item = data[i] || {};
+      key = String(item.borrower || '') + '||' + String(item.lender || '');
+      amount = toNumber(item.amount);
+      cellMap[key] = (cellMap[key] || 0) + amount;
+      if (!contractsMap[key]) contractsMap[key] = [];
+      contractsMap[key].push(item);
+      rowTotals[item.borrower] = (rowTotals[item.borrower] || 0) + amount;
+      columnTotals[item.lender] = (columnTotals[item.lender] || 0) + amount;
+      rowCounts[item.borrower] = (rowCounts[item.borrower] || 0) + 1;
+      columnCounts[item.lender] = (columnCounts[item.lender] || 0) + 1;
+      grandTotal += amount;
+      grandCount += 1;
+    }
+    thead = document.createElement('thead');
+    headRow = document.createElement('tr');
+    th = document.createElement('th');
+    th.className = 'matrix-corner';
+    th.innerHTML = '대주 →<br>차주 ↓';
+    headRow.appendChild(th);
+    for (i = 0; i < parties.length; i++) {
+      th = document.createElement('th');
+      th.className = 'matrix-col-head';
+      th.setAttribute('data-col-index', i);
+      th.textContent = parties[i];
+      headRow.appendChild(th);
+    }
+    th = document.createElement('th');
+    th.className = 'matrix-total-head';
+    th.textContent = '차입금 총액';
+    headRow.appendChild(th);
+    thead.appendChild(headRow);
+    tbody = document.createElement('tbody');
+    for (i = 0; i < parties.length; i++) {
+      row = document.createElement('tr');
+      rowHead = document.createElement('th');
+      rowHead.className = 'matrix-row-head';
+      rowHead.setAttribute('data-row-index', i);
+      rowHead.textContent = parties[i];
+      row.appendChild(rowHead);
+      appendTransportCells(row, parties[i], parties, cellMap, contractsMap, i);
+      cell = document.createElement('td');
+      cell.className = 'matrix-total-cell';
+      cell.setAttribute('data-row-index', i);
+      cell.textContent = mode === 'count' ? (rowCounts[parties[i]] || 0) + '건' : formatMatrixCellAmount(rowTotals[parties[i]] || 0);
+      row.appendChild(cell);
+      tbody.appendChild(row);
+    }
+    foot = document.createElement('tfoot');
+    totalRow = document.createElement('tr');
+    th = document.createElement('th');
+    th.className = 'matrix-total-head';
+    th.textContent = '대여금 총액';
+    totalRow.appendChild(th);
+    for (i = 0; i < parties.length; i++) {
+      cell = document.createElement('td');
+      cell.className = 'matrix-total-cell';
+      cell.setAttribute('data-col-index', i);
+      cell.textContent = mode === 'count' ? (columnCounts[parties[i]] || 0) + '건' : formatMatrixCellAmount(columnTotals[parties[i]] || 0);
+      totalRow.appendChild(cell);
+    }
+    cell = document.createElement('td');
+    cell.className = 'matrix-grand-total';
+    cell.textContent = mode === 'count' ? grandCount + '건' : formatMatrixCellAmount(grandTotal);
+    totalRow.appendChild(cell);
+    foot.appendChild(totalRow);
+    table.appendChild(thead);
+    table.appendChild(tbody);
+    table.appendChild(foot);
+    attachMatrixHover(table);
+  }
+  function appendTransportCells(row, borrower, parties, cellMap, contractsMap, rowIndex) {
+    var j, lender, key, amount, cell, button, contracts, mode, hasValue, repaidCell;
+    mode = state.matrixMode || 'amount';
+    for (j = 0; j < parties.length; j++) {
+      lender = parties[j];
+      key = String(borrower) + '||' + String(lender);
+      amount = cellMap[key] || 0;
+      contracts = contractsMap[key] || [];
+      hasValue = mode === 'count' ? contracts.length > 0 : amount > 0;
+      repaidCell = mode !== 'count' && !hasValue && contracts.length > 0;
+      cell = document.createElement('td');
+      cell.setAttribute('data-row-index', rowIndex);
+      cell.setAttribute('data-col-index', j);
+      if (hasValue || repaidCell) {
+        button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'matrix-cell-button';
+        button.textContent = mode === 'count' ? contracts.length + '건' : repaidCell ? '전체상환 완료' : formatMatrixCellAmount(amount);
+        button.title = formatKrw(amount) + ' · ' + contracts.length.toLocaleString('ko-KR') + '건';
+        button.onclick = makeTransportClick(lender, borrower, contracts);
+        cell.className = 'matrix-value-cell' + (repaidCell ? ' matrix-repaid-cell' : '');
+        cell.appendChild(button);
+      } else if (borrower === lender) {
+        cell.className = 'matrix-diagonal';
+        cell.textContent = '-';
+      } else {
+        cell.className = 'matrix-empty';
+        cell.textContent = '-';
+      }
+      row.appendChild(cell);
+    }
+  }
+  function closestMatrixCell(target, table) {
+    var node = target;
+    while (node && node !== table) {
+      if (node.tagName === 'TD' || node.tagName === 'TH') return node;
+      node = node.parentNode;
+    }
+    return null;
+  }
+  function clearMatrixHover(table) {
+    var nodes = table.querySelectorAll('.matrix-active-row, .matrix-active-col, .matrix-active-cell');
+    var i;
+    for (i = 0; i < nodes.length; i++) {
+      nodes[i].classList.remove('matrix-active-row');
+      nodes[i].classList.remove('matrix-active-col');
+      nodes[i].classList.remove('matrix-active-cell');
+    }
+    table.removeAttribute('data-hover-row');
+    table.removeAttribute('data-hover-col');
+  }
+  function addMatrixHoverClass(table, selector, className) {
+    var nodes = table.querySelectorAll(selector);
+    var i;
+    for (i = 0; i < nodes.length; i++) nodes[i].classList.add(className);
+  }
+  function updateMatrixHover(table, target) {
+    var cell = closestMatrixCell(target, table);
+    var rowIndex = cell ? cell.getAttribute('data-row-index') : null;
+    var colIndex = cell ? cell.getAttribute('data-col-index') : null;
+    var rowKey = rowIndex === null ? '' : rowIndex;
+    var colKey = colIndex === null ? '' : colIndex;
+    if (!cell || !rowKey && !colKey) {
+      clearMatrixHover(table);
+      return;
+    }
+    if (table.getAttribute('data-hover-row') === rowKey && table.getAttribute('data-hover-col') === colKey) return;
+    clearMatrixHover(table);
+    table.setAttribute('data-hover-row', rowKey);
+    table.setAttribute('data-hover-col', colKey);
+    if (rowKey) addMatrixHoverClass(table, '[data-row-index="' + rowKey + '"]', 'matrix-active-row');
+    if (colKey) addMatrixHoverClass(table, '[data-col-index="' + colKey + '"]', 'matrix-active-col');
+    if (rowKey && colKey) addMatrixHoverClass(table, '[data-row-index="' + rowKey + '"][data-col-index="' + colKey + '"]', 'matrix-active-cell');
+  }
+  function attachMatrixHover(table) {
+    table.onmouseover = function(event) {
+      updateMatrixHover(table, event.target);
+    };
+    table.onfocusin = function(event) {
+      updateMatrixHover(table, event.target);
+    };
+    table.onmouseleave = function() {
+      clearMatrixHover(table);
+    };
+    table.onfocusout = function(event) {
+      if (!event.relatedTarget || !table.contains(event.relatedTarget)) clearMatrixHover(table);
+    };
+  }
+  function makeTransportClick(lender, borrower, contracts) {
+    return function() {
+      showDetailModal(lender + ' → ' + borrower + ' 대여 상세', contracts, false);
+    };
+  }
+  function renderMonthlyChart(data, titleText) {
+    var sectionEl = $('monthly-chart-section');
+    var chartEl = $('monthly-chart');
+    var totalEl = $('monthly-chart-total');
+    var headingEl = sectionEl ? sectionEl.querySelector('.chart-title-row h4') : null;
+    var buckets = aggregateMonthlyBuckets(data);
+    var paidTotal = 0, futureTotal = 0, maxAmount = 0;
+    var i, svgNs, svg, width, height, padding, plotWidth, plotHeight, points, point, polyline, label, circle, grid, axis;
+    var showValues, boundaryIdx, pastPts, futurePts;
+    var firstPos, lastPos, startIdx, endIdx, curIdx, deferralNote, tip, hitR, crosshair;
+    clearNode(chartEl);
+    if (!sectionEl) return;
+    if (headingEl) headingEl.textContent = titleText || '월별 상환 추이 (실적 + 예정)';
+    sectionEl.style.display = 'block';
+    firstPos = -1;
+    lastPos = -1;
+    deferralNote = '';
+    for (i = 0; i < buckets.length; i++) {
+      if (buckets[i].amount > 0) {
+        if (firstPos < 0) firstPos = i;
+        lastPos = i;
+      }
+    }
+    if (!buckets.length || firstPos < 0) {
+      if (totalEl) {
+        totalEl.textContent = '';
+        totalEl.title = '';
+      }
+      renderChartMessage_(chartEl, '만기일 일괄 상환 예정');
+      return;
+    }
+    if (firstPos > 1 || lastPos < buckets.length - 2) {
+      curIdx = -1;
+      for (i = 0; i < buckets.length; i++) {
+        if (buckets[i].isCurrent) {
+          curIdx = i;
+          break;
+        }
+      }
+      startIdx = Math.max(0, firstPos - 1);
+      endIdx = Math.min(buckets.length - 1, lastPos + 1);
+      if (curIdx >= 0 && curIdx < startIdx) deferralNote = '현재 거치 중 · 상환 시작 ' + formatChartMonthLabel(buckets[firstPos].label);
+      buckets = buckets.slice(startIdx, endIdx + 1);
+    }
+    for (i = 0; i < buckets.length; i++) {
+      if (buckets[i].isPast) paidTotal += buckets[i].amount; else futureTotal += buckets[i].amount;
+      if (buckets[i].amount > maxAmount) maxAmount = buckets[i].amount;
+    }
+    if (totalEl) {
+      totalEl.textContent = '상환완료 ' + formatDisplayAmount(paidTotal) + ' · 예정 ' + formatDisplayAmount(futureTotal);
+    }
+    if (maxAmount <= 0) maxAmount = 1;
+    maxAmount = niceCeil_(maxAmount);
+    svgNs = 'http://www.w3.org/2000/svg';
+    width = 1180;
+    height = 390;
+    padding = {
+      top: 42,
+      right: 34,
+      bottom: 66,
+      left: 104
+    };
+    plotWidth = width - padding.left - padding.right;
+    plotHeight = height - padding.top - padding.bottom;
+    showValues = buckets.length <= 14;
+    points = [];
+    svg = document.createElementNS(svgNs, 'svg');
+    svg.setAttribute('class', 'line-chart-svg');
+    svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', '월별 상환 추이');
+    for (i = 0; i <= 4; i++) {
+      var ratio = i / 4;
+      var y = padding.top + plotHeight - plotHeight * ratio;
+      grid = document.createElementNS(svgNs, 'line');
+      grid.setAttribute('class', 'chart-grid-line');
+      grid.setAttribute('x1', padding.left);
+      grid.setAttribute('x2', width - padding.right);
+      grid.setAttribute('y1', y);
+      grid.setAttribute('y2', y);
+      svg.appendChild(grid);
+      label = document.createElementNS(svgNs, 'text');
+      label.setAttribute('class', 'chart-axis-label');
+      label.setAttribute('x', padding.left - 10);
+      label.setAttribute('y', y + 4);
+      label.setAttribute('text-anchor', 'end');
+      label.textContent = formatCompactKrw(maxAmount * ratio);
+      svg.appendChild(label);
+    }
+    for (i = 0; i < buckets.length; i++) {
+      points.push({
+        label: buckets[i].label,
+        amount: buckets[i].amount,
+        isPast: buckets[i].isPast === true,
+        isCurrent: buckets[i].isCurrent === true,
+        x: padding.left + (buckets.length === 1 ? plotWidth / 2 : plotWidth * i / (buckets.length - 1)),
+        y: padding.top + plotHeight - plotHeight * (buckets[i].amount / maxAmount)
+      });
+    }
+    axis = document.createElementNS(svgNs, 'line');
+    axis.setAttribute('class', 'chart-axis');
+    axis.setAttribute('x1', padding.left);
+    axis.setAttribute('x2', width - padding.right);
+    axis.setAttribute('y1', padding.top + plotHeight);
+    axis.setAttribute('y2', padding.top + plotHeight);
+    svg.appendChild(axis);
+    boundaryIdx = -1;
+    for (i = 0; i < points.length; i++) {
+      if (!points[i].isPast) {
+        boundaryIdx = i;
+        break;
+      }
+    }
+    if (boundaryIdx > 0) {
+      var bx = (points[boundaryIdx - 1].x + points[boundaryIdx].x) / 2;
+      var vline = document.createElementNS(svgNs, 'line');
+      vline.setAttribute('class', 'chart-boundary-line');
+      vline.setAttribute('x1', bx);
+      vline.setAttribute('x2', bx);
+      vline.setAttribute('y1', padding.top);
+      vline.setAttribute('y2', padding.top + plotHeight);
+      svg.appendChild(vline);
+    }
+    pastPts = [];
+    futurePts = [];
+    for (i = 0; i < points.length; i++) {
+      if (points[i].isPast) pastPts.push(points[i]); else futurePts.push(points[i]);
+    }
+    if (boundaryIdx > 0 && futurePts.length) futurePts.unshift(points[boundaryIdx - 1]);
+    if (pastPts.length > 1) {
+      polyline = document.createElementNS(svgNs, 'polyline');
+      polyline.setAttribute('class', 'chart-line chart-line-past');
+      polyline.setAttribute('points', pointString(pastPts));
+      svg.appendChild(polyline);
+    }
+    if (futurePts.length > 1) {
+      polyline = document.createElementNS(svgNs, 'polyline');
+      polyline.setAttribute('class', 'chart-line');
+      polyline.setAttribute('points', pointString(futurePts));
+      svg.appendChild(polyline);
+    }
+    tip = document.createElement('div');
+    tip.className = 'chart-tooltip';
+    tip.style.display = 'none';
+    hitR = Math.max(6, Math.min(15, (points.length > 1 ? plotWidth / (points.length - 1) : plotWidth) * .6));
+    crosshair = document.createElementNS(svgNs, 'line');
+    crosshair.setAttribute('class', 'chart-crosshair');
+    crosshair.setAttribute('y1', padding.top);
+    crosshair.setAttribute('y2', padding.top + plotHeight);
+    crosshair.style.display = 'none';
+    svg.appendChild(crosshair);
+    for (i = 0; i < points.length; i++) {
+      point = points[i];
+      if (i % 6 === 0) {
+        label = document.createElementNS(svgNs, 'text');
+        label.setAttribute('class', 'chart-axis-label');
+        label.setAttribute('x', point.x);
+        label.setAttribute('y', height - 20);
+        label.setAttribute('text-anchor', 'middle');
+        label.textContent = formatChartMonthLabel(point.label);
+        svg.appendChild(label);
+      }
+      if (showValues && point.amount > 0) {
+        label = document.createElementNS(svgNs, 'text');
+        label.setAttribute('class', 'chart-value-label');
+        label.setAttribute('x', point.x);
+        label.setAttribute('y', Math.max(18, point.y - 10));
+        label.setAttribute('text-anchor', 'middle');
+        label.textContent = formatDisplayAmount(point.amount);
+        svg.appendChild(label);
+      }
+      circle = document.createElementNS(svgNs, 'circle');
+      circle.setAttribute('class', 'chart-point' + (point.isPast ? ' chart-point-past' : '') + (point.isCurrent ? ' chart-point-current' : ''));
+      circle.setAttribute('cx', point.x);
+      circle.setAttribute('cy', point.y);
+      circle.setAttribute('r', point.isCurrent ? 6 : 5);
+      svg.appendChild(circle);
+      addChartHover_(svg, svgNs, point, tip, hitR, crosshair);
+    }
+    if (deferralNote) {
+      label = document.createElementNS(svgNs, 'text');
+      label.setAttribute('class', 'chart-defer-note');
+      label.setAttribute('x', padding.left);
+      label.setAttribute('y', padding.top - 16);
+      label.textContent = deferralNote;
+      svg.appendChild(label);
+    }
+    chartEl.appendChild(svg);
+    chartEl.appendChild(tip);
+  }
+  function addChartHover_(svg, svgNs, point, tip, hitR, crosshair) {
+    var hit = document.createElementNS(svgNs, 'circle');
+    hit.setAttribute('cx', point.x);
+    hit.setAttribute('cy', point.y);
+    hit.setAttribute('r', hitR);
+    hit.setAttribute('fill', 'transparent');
+    hit.style.cursor = 'pointer';
+    hit.onmouseenter = function(e) {
+      if (crosshair) {
+        crosshair.setAttribute('x1', point.x);
+        crosshair.setAttribute('x2', point.x);
+        crosshair.style.display = 'block';
+      }
+      showChartTip_(tip, e, point);
+    };
+    hit.onmousemove = function(e) {
+      showChartTip_(tip, e, point);
+    };
+    hit.onmouseleave = function() {
+      tip.style.display = 'none';
+      if (crosshair) crosshair.style.display = 'none';
+    };
+    svg.appendChild(hit);
+  }
+  function showChartTip_(tip, e, point) {
+    var monthEl = document.createElement('div');
+    var amountEl = document.createElement('div');
+    clearNode(tip);
+    monthEl.className = 'tip-month';
+    monthEl.textContent = formatChartMonthLabel(point.label);
+    amountEl.className = 'tip-amount';
+    amountEl.textContent = formatKrw(point.amount);
+    tip.appendChild(monthEl);
+    tip.appendChild(amountEl);
+    tip.style.display = 'block';
+    tip.style.left = e.clientX + 14 + 'px';
+    tip.style.top = e.clientY - 12 + 'px';
+  }
+  function renderChartMessage_(chartEl, msg) {
+    var div = document.createElement('div');
+    div.className = 'chart-message';
+    div.textContent = msg;
+    chartEl.appendChild(div);
+  }
+  function pointString(points) {
+    var parts = [];
+    var i;
+    for (i = 0; i < points.length; i++) parts.push(points[i].x + ',' + points[i].y);
+    return parts.join(' ');
+  }
+  function showDetailModal(title, items, showChart) {
+    var modal = $('detail-modal');
+    var titleEl = $('modal-title');
+    var transportOnly;
+    var overseasChartExcluded;
+    var effectiveShowChart;
+    if (!modal) return;
+    state.lastFocusedElement = document.activeElement;
+    items = orderDetailItems(items);
+    overseasChartExcluded = isOverseasLoanSet(items);
+    effectiveShowChart = showChart === true && !overseasChartExcluded;
+    transportOnly = !effectiveShowChart && items.length > 0 && items.every(function(item) {
+      return (item || {}).sourceType === 'transport';
+    });
+    state.modalItems = items;
+    state.modalShowChart = effectiveShowChart;
+    modal.classList.toggle('transport-only', transportOnly);
+    if (titleEl) titleEl.textContent = title;
+    if (transportOnly) {
+      clearNode($('modal-overview'));
+      clearNode($('monthly-chart'));
+      clearNode($('timeline-detail-box'));
+      setMonthlyChartResetState(false, true);
+      renderContractList(items, false, true);
+    } else {
+      renderOverviewCards(items);
+      if (overseasChartExcluded) {
+        hideMonthlyChart();
+      } else {
+        renderMonthlyChart(effectiveShowChart ? items : [], effectiveShowChart ? '전체 9개월 회수 예정 추이' : '9개월 회수 예정 추이');
+        setMonthlyChartResetState(effectiveShowChart, true);
+      }
+      renderContractList(items, effectiveShowChart, false);
+      renderDetailBox(items.length ? items[0] : null);
+    }
+    modal.style.display = 'flex';
+    window.setTimeout(function() {
+      var close = $('modal-close-btn');
+      if (close) close.focus();
+    }, 0);
+  }
+  function hideMonthlyChart() {
+    var sectionEl = $('monthly-chart-section');
+    var chartEl = $('monthly-chart');
+    var totalEl = $('monthly-chart-total');
+    clearNode(chartEl);
+    if (totalEl) {
+      totalEl.textContent = '';
+      totalEl.title = '';
+    }
+    if (sectionEl) sectionEl.style.display = 'none';
+    setMonthlyChartResetState(false, true);
+  }
+  function closeDetailModal() {
+    var modal = $('detail-modal');
+    if (modal) {
+      modal.style.display = 'none';
+      modal.classList.remove('transport-only');
+    }
+    if (state.lastFocusedElement && typeof state.lastFocusedElement.focus === 'function') state.lastFocusedElement.focus();
+    state.lastFocusedElement = null;
+  }
+  function openSlackModal() {
+    var modal = $('slack-modal');
+    if (!modal) return;
+    state.lastFocusedElement = document.activeElement;
+    modal.style.display = 'flex';
+    setSlackStatus('info', '설정을 불러오는 중…');
+    loadSlackConfig();
+    window.setTimeout(function() {
+      var close = $('slack-modal-close');
+      if (close) close.focus();
+    }, 0);
+  }
+  function closeSlackModal() {
+    var modal = $('slack-modal');
+    if (modal) modal.style.display = 'none';
+    if (state.lastFocusedElement && typeof state.lastFocusedElement.focus === 'function') state.lastFocusedElement.focus();
+    state.lastFocusedElement = null;
+  }
+  function setSlackStatus(kind, text) {
+    var el = $('slack-status');
+    if (!el) return;
+    el.className = 'slack-status ' + (kind || '');
+    el.textContent = text || '';
+  }
+  function setSlackBusy(busy) {
+    var ids = [ 'slack-save-btn', 'slack-test-btn', 'slack-run-btn', 'slack-add-btn' ];
+    var i, el;
+    for (i = 0; i < ids.length; i++) {
+      el = $(ids[i]);
+      if (el) el.disabled = busy;
+    }
+  }
+  function slackErr(err) {
+    return err && err.message ? err.message : String(err);
+  }
+  function slackAttr(value) {
+    return String(value === null || value === undefined ? '' : value).replace(/"/g, '&quot;');
+  }
+  function slackText(value) {
+    var s = String(value === null || value === undefined ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    return s || '<span style="color:#9aa6b2">-</span>';
+  }
+  function addSlackRow(recipient) {
+    var tbody = $('slack-rows');
+    if (!tbody) return;
+    recipient = recipient || {};
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td>' + slackText(recipient.ldapId) + '</td><td>' + slackText(recipient.slackId) + '</td>';
+    tbody.appendChild(tr);
+  }
+  function collectSlackRecipients() {
+    var tbody = $('slack-rows');
+    var rows = tbody ? tbody.querySelectorAll('tr') : [];
+    var list = [];
+    var i, ldapId, slackId;
+    for (i = 0; i < rows.length; i++) {
+      ldapId = rows[i].querySelector('.slack-f-ldap').value.replace(/^\s+|\s+$/g, '');
+      slackId = rows[i].querySelector('.slack-f-slack').value.replace(/^\s+|\s+$/g, '');
+      if (!ldapId && !slackId) continue;
+      list.push({
+        ldapId: ldapId,
+        slackId: slackId
+      });
+    }
+    return list;
+  }
+  function applySlackConfig(cfg) {
+    var tbody = $('slack-rows');
+    var enabledEl = $('slack-enabled');
+    var subEl = $('slack-schedule-sub');
+    var recipients, i;
+    cfg = cfg || {};
+    if (enabledEl) enabledEl.checked = cfg.enabled === true;
+    if (subEl) {
+      subEl.textContent = (cfg.scheduleText || '매일 오전 10시') + ' · 현재 3개월 이내 ' + (cfg.totalExpiring >= 0 ? cfg.totalExpiring + '건' : '집계 불가') + ' / 1개월 이내 ' + (cfg.totalExpiringOneMonth >= 0 ? cfg.totalExpiringOneMonth + '건' : '집계 불가') + (cfg.tokenConfigured ? '' : ' · ⚠ Slack 토큰 미설정');
+    }
+    if (tbody) {
+      clearNode(tbody);
+      recipients = getArray(cfg.recipients);
+      for (i = 0; i < recipients.length; i++) addSlackRow(recipients[i]);
+      if (!recipients.length) {
+        var emptyTr = document.createElement('tr');
+        emptyTr.innerHTML = '<td colspan="2" style="color:#9aa6b2">등록된 수신 대상이 없습니다. (행성 조직도 → 알림 대상에서 추가)</td>';
+        tbody.appendChild(emptyTr);
+      }
+    }
+  }
+  function describeSlackResult(res) {
+    var head = '';
+    var lines = [];
+    var results, i, x;
+    if (!res) return '완료';
+    if (res.sent === false) head = (res.reason || '발송하지 않았습니다.') + '\n'; else if (typeof res.newCount === 'number') head = '신규 3개월 ' + (res.threeMonthNewCount || 0) + '건 / 신규 1개월 ' + (res.oneMonthNewCount || 0) + '건 / 현재 3개월 이내 ' + res.totalCount + '건' + (res.repaidNewCount ? ' / 운수사 상환완료 ' + res.repaidNewCount + '건' : '') + '\n';
+    results = getArray(res.results);
+    for (i = 0; i < results.length; i++) {
+      x = results[i] || {};
+      lines.push((x.ok ? '✅ ' : '❌ ') + (x.label || '') + (x.ok ? '' : ' — ' + (x.error || '실패')));
+    }
+    var text = head + (lines.join('\n') || (res.results ? '발송 대상 없음' : ''));
+    if (/권한|external_request|UrlFetchApp/.test(text)) {
+      text += '\n\n⚠ 시트 상단 메뉴 [자금대여 알림 → 🔑 최초 권한 승인 (1회)]을 먼저 실행해 주세요. 승인 후 다시 시도하면 발송됩니다.';
+    }
+    return text;
+  }
+  function loadSlackConfig() {
+    if (typeof google === 'undefined' || !google.script || !google.script.run) {
+      setSlackStatus('err', 'Apps Script 실행 환경에서 열어주세요.');
+      addSlackRow({});
+      return;
+    }
+    KM.callServer('getSlackNotifyConfig', [], {
+      timeoutMs: 2e4,
+      onOk: function(cfg) {
+        applySlackConfig(cfg);
+        setSlackStatus('', '');
+      },
+      onFail: function(err) {
+        setSlackStatus('err', '설정을 불러오지 못했습니다: ' + slackErr(err));
+        addSlackRow({});
+      }
+    });
+  }
+  function saveSlackConfig() {
+    setSlackBusy(true);
+    setSlackStatus('info', '저장 중…');
+    KM.callServer('saveSlackNotifyConfig', [ {
+      enabled: $('slack-enabled').checked
+    } ], {
+      timeoutMs: 2e4,
+      onOk: function(cfg) {
+        applySlackConfig(cfg);
+        setSlackBusy(false);
+        setSlackStatus('ok', '저장되었습니다. 자동 알림: ' + (cfg.enabled ? '켜짐 (' + cfg.scheduleText + ')' : '꺼짐'));
+        KM.showToast('Slack 알림 설정을 저장했습니다.', 'ok');
+      },
+      onFail: function(err) {
+        setSlackBusy(false);
+        setSlackStatus('err', '저장 실패: ' + slackErr(err));
+      }
+    });
+  }
+  function testSlackAlert() {
+    setSlackBusy(true);
+    setSlackStatus('info', '테스트 발송 중… (저장된 대상으로 발송됩니다)');
+    KM.callServer('sendTestSlackAlert', [], {
+      timeoutMs: 3e4,
+      onOk: function(res) {
+        setSlackBusy(false);
+        setSlackStatus(res && res.ok ? 'ok' : 'err', '테스트 발송 결과\n' + describeSlackResult(res));
+      },
+      onFail: function(err) {
+        setSlackBusy(false);
+        setSlackStatus('err', '테스트 실패: ' + slackErr(err));
+      }
+    });
+  }
+  function runSlackCheckNow() {
+    setSlackBusy(true);
+    setSlackStatus('info', '점검·발송 중…');
+    KM.callServer('runExpiringCheckNow', [], {
+      timeoutMs: 3e4,
+      onOk: function(res) {
+        setSlackBusy(false);
+        setSlackStatus(res && res.ok ? 'ok' : 'err', '점검·발송 결과\n' + describeSlackResult(res));
+      },
+      onFail: function(err) {
+        setSlackBusy(false);
+        setSlackStatus('err', '실행 실패: ' + slackErr(err));
+      }
+    });
+  }
+  function handleModalKeydown(event) {
+    var key = event.key || event.keyCode;
+    var modal = $('detail-modal');
+    var slackModal = $('slack-modal');
+    if (key !== 'Escape' && key !== 'Esc' && key !== 27) return;
+    if (modal && modal.style.display === 'flex') {
+      event.preventDefault();
+      closeDetailModal();
+    }
+    if (slackModal && slackModal.style.display === 'flex') {
+      event.preventDefault();
+      closeSlackModal();
+    }
+  }
+  function setMonthlyChartResetState(visible, disabled) {
+    var resetButton = $('monthly-chart-reset');
+    if (!resetButton) return;
+    resetButton.style.display = visible ? 'inline-flex' : 'none';
+    resetButton.disabled = disabled === true;
+    resetButton.classList.remove('is-on', 'is-off');
+    resetButton.classList.add(disabled ? 'is-on' : 'is-off');
+    resetButton.textContent = disabled ? '전체 보기 ON' : '전체 보기 OFF';
+    resetButton.title = disabled ? '전체 월별 상환 추이를 보고 있습니다.' : '전체 월별 상환 추이로 돌아가기';
+  }
+  function resetMonthlyChart() {
+    if (!state.modalShowChart) return;
+    renderMonthlyChart(state.modalItems, '전체 월별 상환 추이 (실적 + 예정)');
+    setMonthlyChartResetState(true, true);
+  }
+  function renderOverviewCards(items) {
+    var overviewEl = $('modal-overview');
+    var totalLoan = 0, remaining = 0, thisMonth = 0;
+    var i, item;
+    items = getArray(items);
+    clearNode(overviewEl);
+    for (i = 0; i < items.length; i++) {
+      item = items[i] || {};
+      totalLoan += toNumber(item.amount);
+      remaining += item.remaining !== undefined ? toNumber(item.remaining) : toNumber(item.amount);
+      thisMonth += currentMonthDue(item);
+    }
+    overviewEl.appendChild(overviewCard('총 대여금', totalLoan));
+    overviewEl.appendChild(overviewCard('잔여 대여금', remaining));
+    overviewEl.appendChild(overviewCard('이번 달 상환 예정', thisMonth));
+  }
+  function currentMonthDue(item) {
+    var schedule = getArray((item || {}).monthlySchedule);
+    var i;
+    for (i = 0; i < schedule.length; i++) {
+      if (schedule[i] && schedule[i].isCurrent) return toNumber(schedule[i].amount);
+    }
+    return 0;
+  }
+  function getPeriodText(items) {
+    var dates = [];
+    var i, startDate, endDate, minDate, maxDate;
+    items = getArray(items);
+    for (i = 0; i < items.length; i++) {
+      startDate = validDate((items[i] || {}).startDate);
+      endDate = validDate((items[i] || {}).endDate);
+      if (startDate) dates.push(startDate);
+      if (endDate) dates.push(endDate);
+    }
+    if (!dates.length) return '';
+    minDate = new Date(Math.min.apply(null, dates));
+    maxDate = new Date(Math.max.apply(null, dates));
+    return minDate.toLocaleDateString('ko-KR') + ' ~ ' + maxDate.toLocaleDateString('ko-KR');
+  }
+  function parseNumericValue(value) {
+    var normalized;
+    var parsed;
+    if (value === null || value === undefined || value === '') return null;
+    normalized = String(value).replace(/[^0-9.-]+/g, '');
+    if (normalized === '' || normalized === '-' || normalized === '.') return null;
+    parsed = parseFloat(normalized);
+    return isNaN(parsed) ? null : parsed;
+  }
+  function overviewCard(label, amount) {
+    var card = document.createElement('div');
+    var labelEl = document.createElement('div');
+    var valueEl = document.createElement('div');
+    card.className = 'overview-item';
+    labelEl.className = 'overview-label';
+    labelEl.textContent = label;
+    valueEl.className = 'overview-value';
+    setAmountValue(valueEl, amount);
+    card.appendChild(labelEl);
+    card.appendChild(valueEl);
+    return card;
+  }
+  function renderContractList(items, showChart, listOnly) {
+    var listEl = $('contract-list');
+    var countEl = $('contract-list-count');
+    var i, item, row, kindEl, loanTitleEl, amountEl, dueEl, startDate, endDate, emptyEl, noteEl;
+    items = orderDetailItems(items);
+    if (!listEl) return;
+    clearNode(listEl);
+    if (countEl) countEl.textContent = items.length.toLocaleString('ko-KR') + '건';
+    if (!items.length) {
+      emptyEl = document.createElement('p');
+      emptyEl.className = 'chart-empty';
+      emptyEl.textContent = '표시할 대여 데이터가 없습니다.';
+      listEl.appendChild(emptyEl);
+      return;
+    }
+    for (i = 0; i < items.length; i++) {
+      item = items[i] || {};
+      row = document.createElement(listOnly ? 'div' : 'button');
+      if (!listOnly) row.type = 'button';
+      row.className = listOnly ? 'contract-row contract-row-static' : i === 0 ? 'contract-row selected' : 'contract-row';
+      row.title = getContractTitle(item);
+      if (!listOnly) row.onclick = makeContractClick(row, item, showChart);
+      startDate = formatDotDate(item, 'startDate', 'startDateText');
+      endDate = formatDotDate(item, 'endDate', 'endDateText');
+      loanTitleEl = document.createElement('div');
+      loanTitleEl.className = 'contract-title';
+      loanTitleEl.textContent = startDate + ' 대여 건';
+      amountEl = document.createElement('div');
+      amountEl.className = 'contract-amount';
+      amountEl.textContent = formatKrwWithSpace(item.amount) + ' /';
+      dueEl = document.createElement('div');
+      dueEl.className = 'contract-due';
+      dueEl.textContent = '만료일자: ' + endDate;
+      kindEl = getLoanKindBadge(item);
+      if (kindEl) row.appendChild(kindEl);
+      row.appendChild(amountEl);
+      row.appendChild(loanTitleEl);
+      row.appendChild(dueEl);
+      if (item.notes) {
+        noteEl = document.createElement('div');
+        noteEl.className = 'contract-note' + (item.repaid ? ' repaid' : '');
+        noteEl.textContent = item.notes;
+        row.appendChild(noteEl);
+      }
+      listEl.appendChild(row);
+    }
+  }
+  function getLoanKindBadge(item) {
+    var badge;
+    var kind = String((item || {}).loanKind || '');
+    if ((item || {}).sourceType !== 'community') return null;
+    if (kind !== 'long' && kind !== 'short') return null;
+    badge = document.createElement('span');
+    badge.className = 'contract-kind' + (kind === 'short' ? ' short' : '');
+    badge.textContent = kind === 'short' ? '단기' : '장기';
+    return badge;
+  }
+  function makeContractClick(row, item, showChart) {
+    return function() {
+      var listEl = $('contract-list');
+      var nodes = listEl && listEl.querySelectorAll ? listEl.querySelectorAll('.contract-row') : [];
+      var i;
+      for (i = 0; i < nodes.length; i++) nodes[i].className = String(nodes[i].className || '').replace(/\bselected\b/g, '');
+      row.className += ' selected';
+      renderDetailBox(item);
+      if (showChart) {
+        renderMonthlyChart([ item ], '선택 대여 월별 상환 추이');
+        setMonthlyChartResetState(true, false);
+      }
+    };
+  }
+  function getContractTitle(item) {
+    item = item || {};
+    if (item.sourceType === 'transport') return (item.lender || 'N/A') + ' → ' + (item.borrower || 'N/A');
+    return formatDate(item, 'startDate', 'startDateText') + ' 실행분';
+  }
+  function getPeriodHighlightText(item) {
+    var range = formatDate(item, 'startDate', 'startDateText') + ' ~ ' + formatDate(item, 'endDate', 'endDateText');
+    var dday = getDdayText(item ? item.endDate : null);
+    return dday ? range + ' (만료일 ' + dday.text + ')' : range;
+  }
+  function interestDaysFor_(label) {
+    var m = String(label || '').match(/(\d{4})\.(\d{1,2})/);
+    if (!m) return 30;
+    var y = Number(m[1]), mo = Number(m[2]);
+    var pm = mo - 1, py = y;
+    if (pm < 1) {
+      pm = 12;
+      py -= 1;
+    }
+    return new Date(py, pm, 0).getDate();
+  }
+  function formatRatePercent(v) {
+    var n = parseFloat(String(v === null || v === undefined ? '' : v).replace(/[^0-9.\-]/g, ''));
+    if (isNaN(n)) return 'N/A';
+    if (String(v).indexOf('%') === -1 && Math.abs(n) <= 1) n = n * 100;
+    return n.toFixed(2) + '%';
+  }
+  function computeLoanRate(item) {
+    if (!item) return 'N/A';
+    if (item.sourceType !== 'community') {
+      return item.interestRate ? formatRatePercent(item.interestRate) : 'N/A';
+    }
+    var schedule = getArray(item.monthlySchedule);
+    var rows = [], i;
+    for (i = 0; i < schedule.length; i++) {
+      rows.push({
+        label: schedule[i] ? schedule[i].label : '',
+        amount: toNumber(schedule[i] ? schedule[i].amount : 0)
+      });
+    }
+    while (rows.length && rows[rows.length - 1].amount === 0) rows.pop();
+    while (rows.length && rows[0].amount === 0) rows.shift();
+    if (rows.length < 3) return 'N/A';
+    var startBalance = 0;
+    for (i = 0; i < rows.length; i++) startBalance += rows[i].amount;
+    var balances = [], b = startBalance;
+    for (i = 0; i < rows.length; i++) {
+      balances.push(b);
+      b -= rows[i].amount;
+    }
+    var rs = [], dt, dt1, denom, r;
+    for (i = 0; i < rows.length - 1; i++) {
+      dt = interestDaysFor_(rows[i].label);
+      dt1 = interestDaysFor_(rows[i + 1].label);
+      denom = (balances[i] * dt - balances[i + 1] * dt1) / 365;
+      if (Math.abs(denom) < 1) continue;
+      r = (rows[i + 1].amount - rows[i].amount) / denom;
+      if (isFinite(r) && r > 5e-4 && r < .3) rs.push(r);
+    }
+    if (!rs.length) return 'N/A';
+    rs.sort(function(a, b) {
+      return a - b;
+    });
+    return (rs[Math.floor(rs.length / 2)] * 100).toFixed(2) + '%';
+  }
+  function renderDetailHighlights(box, item) {
+    var wrap = document.createElement('div');
+    wrap.className = 'detail-highlight-grid';
+    if ((item || {}).sourceType === 'community') {
+      appendAmountHighlight(wrap, '대여금액 (계)', item.amount);
+      appendHighlightItem(wrap, '이자율', computeLoanRate(item));
+      appendAmountHighlight(wrap, '잔여 대여금', item.remaining !== undefined ? item.remaining : item.amount);
+      appendAmountHighlight(wrap, '상환 완료', item.paidToDate || 0);
+      appendHighlightItem(wrap, '대여기간', getPeriodHighlightText(item), true);
+      appendHighlightItem(wrap, '비고', item.notes, true);
+    } else {
+      appendAmountHighlight(wrap, '대여금액', item.amount);
+      appendHighlightItem(wrap, '이자율', computeLoanRate(item));
+      appendHighlightItem(wrap, '대여기간', getPeriodHighlightText(item), true);
+      appendHighlightItem(wrap, '비고', item.notes, true);
+    }
+    if (wrap.childNodes.length) box.appendChild(wrap);
+  }
+  function appendAmountHighlight(parent, label, amount, full) {
+    appendHighlightItem(parent, label, formatDisplayAmount(amount), full);
+  }
+  function appendHighlightItem(parent, label, value, full) {
+    var itemEl, labelEl, valueEl;
+    if (value === null || value === undefined || String(value).trim() === '') return;
+    itemEl = document.createElement('div');
+    itemEl.className = 'detail-highlight-item' + (full ? ' full' : '');
+    labelEl = document.createElement('div');
+    labelEl.className = 'detail-highlight-label';
+    labelEl.textContent = label;
+    valueEl = document.createElement('div');
+    valueEl.className = 'detail-highlight-value';
+    valueEl.textContent = value;
+    itemEl.appendChild(labelEl);
+    itemEl.appendChild(valueEl);
+    parent.appendChild(itemEl);
+  }
+  function renderDetailBox(item) {
+    var box = $('timeline-detail-box');
+    var title;
+    clearNode(box);
+    title = document.createElement('h4');
+    title.textContent = '선택 대여 상세';
+    box.appendChild(title);
+    if (!item) {
+      box.appendChild(document.createTextNode('표시할 데이터가 없습니다.'));
+      return;
+    }
+    renderDetailHighlights(box, item);
+  }
+  var LOCAL_DATA_KEY = 'treasuryDashboard:data:v2';
+  function saveLocalCache(data) {
+    try {
+      localStorage.setItem(LOCAL_DATA_KEY, JSON.stringify(data));
+    } catch (e) {}
+  }
+  function loadLocalCache() {
+    try {
+      var raw = localStorage.getItem(LOCAL_DATA_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+  function displayData(data) {
+    var communityCount;
+    var transportCount;
+    if (state.fetchTimer) {
+      clearTimeout(state.fetchTimer);
+      state.fetchTimer = null;
+    }
+    if (!data || data.error) throw new Error(data ? data.error : '서버에서 데이터를 받지 못했습니다.');
+    data.section1 = data.section1 || {
+      fullDetails: [],
+      totalAmountValue: 0
+    };
+    data.section2 = data.section2 || {
+      fullDetails: [],
+      totalAmountValue: 0
+    };
+    abbreviateData(data);
+    state.data = data;
+    state.generatedAt = data.generatedAt;
+    state.fromCache = data.fromCache === true;
+    communityCount = getArray(data.section1.fullDetails).length;
+    transportCount = getArray(data.section2.fullDetails).length;
+    removeLoadingClasses();
+    renderKpis(data);
+    renderExpiringPanel(data);
+    renderSection1Table(data.section1.fullDetails);
+    renderTransportPanel(data.section2);
+    setRefreshReady();
+    updateStatus('렌더링 완료: 공동체 ' + communityCount + '건 / 운수사 ' + transportCount + '건 / 데이터 로드 ' + formatDateTime(data.generatedAt));
+    saveLocalCache(data);
+  }
+  function removeLoadingClasses() {
+    var dashboard = $('dashboard');
+    var nodes = document.querySelectorAll ? document.querySelectorAll('.skeleton-block') : [];
+    var i;
+    if (dashboard) dashboard.className = String(dashboard.className || '').replace(/\bis-loading\b/g, '');
+    for (i = 0; i < nodes.length; i++) nodes[i].className = String(nodes[i].className || '').replace(/\bskeleton-block\b/g, '');
+  }
+  function setRefreshReady() {
+    var refreshBtn = $('refresh-btn');
+    if (!refreshBtn) return;
+    refreshBtn.disabled = false;
+    refreshBtn.textContent = '데이터 새로고침';
+  }
+  function showError(error) {
+    var refreshBtn;
+    if (state.fetchTimer) {
+      clearTimeout(state.fetchTimer);
+      state.fetchTimer = null;
+    }
+    updateStatus('오류: ' + (error && error.message ? error.message : error));
+    KM.showToast(error && error.message || '데이터를 불러오지 못했습니다.', 'error');
+    refreshBtn = $('refresh-btn');
+    if (refreshBtn) {
+      refreshBtn.disabled = false;
+      refreshBtn.textContent = '다시 시도';
+    }
+  }
+  function fetchData(forceRefresh) {
+    var refreshBtn = $('refresh-btn');
+    if (refreshBtn) {
+      refreshBtn.disabled = true;
+      refreshBtn.textContent = forceRefresh ? '새로고침 중' : '로딩 중';
+    }
+    updateStatus(forceRefresh ? '서버 호출 시작: 최신 데이터를 가져오는 중입니다.' : '서버 호출 시작: 데이터를 불러오는 중입니다.');
+    if (typeof google === 'undefined' || !google.script || !google.script.run) {
+      showError(new Error('Apps Script 실행 환경에서 열어주세요.'));
+      return;
+    }
+    KM.callServer('getDashboardData', [ forceRefresh === true ], {
+      timeoutMs: 3e4,
+      onOk: function(data) {
+        updateStatus('서버 응답 도착: 화면 렌더링 중입니다.');
+        try {
+          displayData(data);
+        } catch (e) {
+          showError(e);
+        }
+      },
+      onFail: function(error) {
+        showError(error);
+      }
+    });
+  }
+  function bindSlackModalEvents() {
+    var slackBtn = $('slack-settings-btn');
+    var slackModal = $('slack-modal');
+    var slackCloseBtn = $('slack-modal-close');
+    var addBtn = $('slack-add-btn');
+    var saveBtn = $('slack-save-btn');
+    var testBtn = $('slack-test-btn');
+    var runBtn = $('slack-run-btn');
+    if (slackBtn) slackBtn.onclick = openSlackModal;
+    if (slackCloseBtn) slackCloseBtn.onclick = closeSlackModal;
+    if (slackModal) slackModal.onclick = function(event) {
+      if (event.target === slackModal) closeSlackModal();
+    };
+    if (addBtn) addBtn.onclick = function() {
+      addSlackRow({});
+    };
+    if (saveBtn) saveBtn.onclick = saveSlackConfig;
+    if (testBtn) testBtn.onclick = testSlackAlert;
+    if (runBtn) runBtn.onclick = runSlackCheckNow;
+    var segBtns = document.querySelectorAll ? document.querySelectorAll('.matrix-seg-btn') : [];
+    for (var mi = 0; mi < segBtns.length; mi++) {
+      segBtns[mi].onclick = function() {
+        setMatrixMode(this.getAttribute('data-mode'));
+      };
+    }
+  }
+  function bootDashboard() {
+    var modal, closeBtn, refreshBtn, chartResetBtn;
+    if (state.booted) return;
+    state.booted = true;
+    try {
+      initializeLastUpdatedInput();
+      updateStatus('화면 초기화 완료: 서버 호출을 준비합니다.');
+      modal = $('detail-modal');
+      closeBtn = $('modal-close-btn');
+      refreshBtn = $('refresh-btn');
+      chartResetBtn = $('monthly-chart-reset');
+      if (closeBtn) closeBtn.onclick = closeDetailModal;
+      if (modal) modal.onclick = function(event) {
+        if (event.target === modal) closeDetailModal();
+      };
+      document.addEventListener('keydown', handleModalKeydown);
+      if (refreshBtn) refreshBtn.onclick = function() {
+        fetchData(true);
+      };
+      bindSlackModalEvents();
+      var s1Search = $('s1-search');
+      if (s1Search) s1Search.addEventListener('input', KM.debounce(function() {
+        state.query = s1Search.value || '';
+        if (state.data && state.data.section1) renderSection1Table(state.data.section1.fullDetails);
+      }, 120));
+      if (s1Search) s1Search.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape' && s1Search.value) {
+          event.preventDefault();
+          s1Search.value = '';
+          state.query = '';
+          if (state.data && state.data.section1) renderSection1Table(state.data.section1.fullDetails);
+        }
+      });
+      KM.attachListKeyboardNav(s1Search, {
+        count: function() {
+          return state.searchResults.length;
+        },
+        getActive: function() {
+          return state.searchActiveIndex;
+        },
+        setActive: setSearchActive,
+        onEnter: function(index) {
+          var item = state.searchResults[index];
+          if (item) showDetailModal(item.name + ' 상세 현황', item.items, true);
+        }
+      });
+      KM.bindSearchHotkey(function() {
+        var s = $('s1-search');
+        if (s) {
+          s.focus();
+          s.select();
+        }
+      });
+      if (chartResetBtn) chartResetBtn.onclick = resetMonthlyChart;
+      var cachedLocal = loadLocalCache();
+      if (cachedLocal) {
+        updateStatus('이전 데이터 표시 중 · 최신 데이터를 불러오는 중입니다.');
+        try {
+          displayData(cachedLocal);
+        } catch (e) {}
+      }
+      fetchData(false);
+    } catch (e) {
+      showError(e);
+    }
+  }
+  window.onerror = function(message, source, lineno, colno) {
+    showError(new Error('브라우저 오류: ' + message + ' (' + (lineno || 'N/A') + ':' + (colno || 'N/A') + ')'));
+    return false;
+  };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootDashboard);
+  } else {
+    bootDashboard();
+  }
+  window.setTimeout(bootDashboard, 0);
+  window.addEventListener('load', bootDashboard);
+})();
+</script>
+</body>
+</html>

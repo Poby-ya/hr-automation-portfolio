@@ -1,0 +1,2265 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+<title>규정 / 지침</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+
+:root{
+  --km-yellow:#FEE500; --km-ink:#191919; --focus-ring:#191919; --focus-halo:rgba(254,229,0,.45);
+  --card-hover-border:#ecd46d; --card-hover-shadow:rgba(254,229,0,.22);
+  --bg-page:#f5f6f8; --bg-card:#ffffff; --bg-panel:#f5f7fa;
+  --text-strong:#1f2937; --text-muted:#64748b; --border:#dfe5ee; --border-soft:#e7ebf1;
+  --radius-card:12px; --radius-btn:10px;
+  --shadow-card:0 1px 2px rgba(15,23,42,.04),0 6px 18px rgba(15,23,42,.06);
+  --shadow-card-hover:0 10px 26px rgba(254,229,0,.22);
+}
+
+.km-font{ font-family:'IBM Plex Sans KR',-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","맑은 고딕",sans-serif; }
+.km-icon{ font-family:'Material Symbols Rounded'; font-weight:normal; font-style:normal; line-height:1; letter-spacing:normal; text-transform:none; white-space:nowrap; direction:ltr; -webkit-font-smoothing:antialiased; font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; vertical-align:middle; }
+
+.km-loader{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:15px; padding:32px; }
+.km-spinner{ width:50px; height:50px; border:4px solid #f3f3f3; border-top:4px solid var(--km-yellow); border-radius:50%; animation:km-spin 1s linear infinite; }
+.km-loader .km-text{ color:#666; font-size:14px; font-weight:500; }
+@keyframes km-spin{ to{ transform:rotate(360deg); } }
+
+.km-toast{ visibility:hidden; min-width:250px; max-width:80vw; background:#333; color:#fff; text-align:center; border-radius:8px; padding:12px 16px; position:fixed; z-index:99999; left:50%; bottom:30px; transform:translateX(-50%); font-size:14px; opacity:0; transition:opacity .3s,bottom .3s; box-shadow:var(--shadow-card); }
+.km-toast.show{ visibility:visible; opacity:1; bottom:50px; }
+.km-toast.km-toast--error{ background:#b91c1c; }
+.km-toast.km-toast--ok{ background:#15803d; }
+
+.km-btn{ display:inline-flex; align-items:center; gap:6px; font:inherit; font-weight:700; border-radius:var(--radius-btn); border:1px solid var(--border); background:var(--bg-card); color:var(--text-strong); padding:8px 14px; cursor:pointer; transition:background .15s,border-color .15s,box-shadow .15s; }
+.km-btn:hover{ background:var(--bg-panel); }
+.km-btn--primary{ background:var(--km-yellow); border-color:var(--km-yellow); color:var(--km-ink); }
+.km-btn--primary:hover{ box-shadow:var(--shadow-card-hover); }
+.km-btn--ghost{ background:transparent; border-color:transparent; }
+.km-btn--ghost:hover{ background:var(--bg-panel); }
+.km-btn:disabled{ opacity:.55; cursor:default; }
+
+.km-focus:focus-visible,.km-scope :focus-visible{ outline:2px solid var(--focus-ring); outline-offset:2px; border-radius:6px; }
+
+mark,.km-mark{ background:var(--km-yellow); color:var(--km-ink); border-radius:3px; padding:0 1px; }
+
+.km-count{ color:var(--text-muted); font-size:13px; font-weight:600; }
+.km-empty{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; padding:40px 16px; color:var(--text-muted); text-align:center; }
+.km-empty .km-empty__title{ font-weight:700; color:var(--text-strong); }
+.km-retry{ display:flex; flex-direction:column; align-items:center; gap:12px; padding:28px 16px; color:var(--text-muted); text-align:center; }
+@media (prefers-reduced-motion: reduce){ .km-spinner{ animation-duration:2s; } .km-toast{ transition:none; } }
+
+:root{
+  --muted-soft:#8a97a6;
+  --shadow-panel:0 10px 28px rgba(31,47,58,.08);
+  --sel-soft:#fff9cc; --sel-strong:#fff3ad;
+  --appbar-h:60px; --side-w:224px;
+
+  --pv-w:clamp(560px,46vw,980px); --pv-handle:9px;
+  --th-h:48px; --table-max:max(320px,calc(100vh - 300px));
+}
+
+*{box-sizing:border-box;}
+html,body{height:100%;margin:0;}
+body{font-family:'IBM Plex Sans KR',-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","맑은 고딕",sans-serif;
+  color:var(--text-strong);background:var(--bg-page);font-size:15px;letter-spacing:0;
+  word-break:keep-all;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased;
+  display:flex;flex-direction:column;height:100vh;overflow:hidden;}
+a{color:inherit;text-decoration:none;}
+button,input{font:inherit;letter-spacing:0;}
+:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px;}
+::-webkit-scrollbar{width:8px;height:8px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:4px;}
+::-webkit-scrollbar-thumb:hover{background:#94a3b8;}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
+@keyframes shimmer{0%{background-position:100% 0}100%{background-position:0 0}}
+
+.appbar{height:var(--appbar-h);flex:none;display:flex;align-items:center;gap:14px;
+  padding:0 18px;background:var(--bg-card);border-bottom:1px solid var(--border);}
+.appbar__brand{display:flex;align-items:center;gap:9px;flex:none;cursor:pointer;border-radius:8px;padding:4px 6px;margin-left:-6px;}
+@media (hover:hover) and (pointer:fine){ .appbar__brand:hover{background:var(--bg-panel);} }
+.icobtn{flex:none;width:34px;height:34px;display:grid;place-items:center;padding:0;
+  border:1px solid var(--border);border-radius:var(--radius-btn);background:var(--bg-card);
+  color:var(--text-muted);cursor:pointer;transition:background .15s,border-color .15s,color .15s;}
+.icobtn svg{width:17px;height:17px;}
+.icobtn:hover{background:var(--bg-panel);color:var(--text-strong);}
+.icobtn[aria-expanded="true"]{background:var(--sel-soft);border-color:var(--card-hover-border);color:var(--km-ink);}
+.appbar__mark{width:4px;height:18px;flex:none;border-radius:2px;background:var(--km-yellow);}
+.appbar__title{font-size:17px;font-weight:800;letter-spacing:-.3px;color:var(--km-ink);white-space:nowrap;}
+.search{flex:1;min-width:0;max-width:460px;height:38px;display:flex;align-items:center;gap:8px;
+  padding:0 10px 0 12px;background:var(--bg-card);border:1px solid var(--border);
+  border-radius:var(--radius-btn);transition:border-color .15s,box-shadow .15s;}
+.search:focus-within{border-color:var(--focus-ring);box-shadow:0 0 0 3px var(--focus-halo);}
+.search .mag{flex:none;width:15px;height:15px;color:var(--muted-soft);}
+.search input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:15px;font-weight:500;}
+.search .km-count{font-size:14px;}
+.search input::placeholder{color:var(--muted-soft);font-weight:500;}
+.kbd{flex:none;padding:1px 5px;border:1px solid var(--border-soft);border-radius:5px;
+  background:var(--bg-panel);color:var(--muted-soft);font-size:11px;font-weight:800;}
+#resultCount{flex:none;white-space:nowrap;font-variant-numeric:tabular-nums;}
+.appbar .right{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none;}
+.appbar .km-btn{height:36px;padding:0 13px;white-space:nowrap;}
+
+.body{flex:1;display:flex;min-height:0;}
+.side{width:var(--side-w);flex:none;background:var(--bg-card);border-right:1px solid var(--border);
+  overflow-y:auto;padding:10px 10px 32px;}
+.main{flex:1 1 0;min-width:0;overflow-y:auto;background:var(--bg-page);padding:18px 20px 56px;}
+.preview{flex:0 0 var(--pv-w);display:flex;flex-direction:column;min-width:0;min-height:0;
+  background:var(--bg-card);border-left:1px solid var(--border);}
+
+body.side-hidden .side{display:none;}
+body.pv-hidden .preview{display:none;}
+
+body.side-hidden .main{padding:26px 28px 60px;}
+.main-inner{max-width:1180px;margin:0 auto;}
+
+.slabel{margin:18px 10px 6px;font-size:12px;font-weight:800;letter-spacing:.4px;
+  text-transform:uppercase;color:var(--muted-soft);}
+.slabel:first-child{margin-top:4px;}
+.nav{position:relative;display:flex;align-items:center;gap:9px;min-height:34px;
+  padding:8px 10px 8px 12px;border-radius:8px;font-size:14.5px;font-weight:700;
+  color:#3f4650;cursor:pointer;transition:background .15s,color .15s;}
+@media (hover:hover) and (pointer:fine){ .nav:hover{background:var(--bg-panel);} }
+.nav.active{background:var(--sel-soft);color:var(--km-ink);font-weight:800;}
+.nav.active::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:4px;
+  border-radius:0 3px 3px 0;background:var(--km-yellow);}
+.nav:focus-visible{outline:2px solid var(--focus-ring);outline-offset:-2px;}
+.nav .dot{width:8px;height:8px;flex:none;border-radius:50%;background:var(--e,var(--muted-soft));}
+.nav .ico{width:17px;flex:none;text-align:center;color:var(--muted-soft);font-size:14px;}
+.nav.active .ico{color:var(--km-ink);}
+.nav .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.nav .cnt{margin-left:auto;padding-left:8px;font-size:12px;font-weight:800;color:var(--muted-soft);
+  font-variant-numeric:tabular-nums;}
+.nav.active .cnt{color:#8a7622;}
+.nav .car{margin-left:auto;padding-left:8px;font-size:10px;color:var(--muted-soft);transition:transform .18s;}
+.nav.open .car{transform:rotate(90deg);}
+.subnav{margin:2px 0 6px 16px;padding-left:10px;border-left:1px solid var(--border-soft);}
+.subnav .nav{min-height:32px;padding-left:10px;font-size:13.5px;font-weight:600;color:#5b6472;}
+.subnav .nav.active{font-weight:800;}
+.subnav .nav::before{display:none;}
+.subnav .nav .dot{width:6px;height:6px;opacity:.7;}
+
+.page-head{display:flex;align-items:center;gap:11px;margin:0 0 18px;min-width:0;}
+.page-title{margin:0;font-size:26px;font-weight:800;letter-spacing:-.4px;color:var(--text-strong);
+  min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.page-meta{flex:none;color:var(--muted-soft);font-size:13.5px;font-weight:700;
+  font-variant-numeric:tabular-nums;}
+.av{width:38px;height:38px;flex:none;display:grid;place-items:center;border-radius:9px;
+  font-size:13px;font-weight:800;letter-spacing:-.3px;
+  background:var(--e-bg,var(--bg-panel));color:var(--e-fg,var(--text-muted));}
+
+.seclabel{display:flex;align-items:center;gap:9px;margin:26px 0 12px;
+  font-size:15px;font-weight:800;letter-spacing:-.2px;color:var(--text-strong);}
+.seclabel:first-child{margin-top:0;}
+.seclabel::before{content:"";width:4px;height:14px;flex:none;border-radius:2px;background:var(--km-yellow);}
+
+.panel{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-card);
+  box-shadow:var(--shadow-panel);overflow:hidden;margin-bottom:14px;}
+
+.table-wrap{overflow:auto;max-height:var(--table-max);}
+table{width:100%;border-collapse:collapse;font-size:16px;min-width:420px;}
+.wname{width:72%;}
+thead th{position:sticky;top:0;z-index:3;background:#edf1f5;color:#465569;
+  font-size:14px;line-height:20px;font-weight:800;text-align:left;white-space:nowrap;padding:14px 16px;
+  border-bottom:0;box-shadow:inset 0 -2px 0 #c8d1dc;}
+thead th.center,tbody td.center{text-align:center;}
+tbody td{padding:14px 16px;border-bottom:1px solid var(--border-soft);
+  color:var(--text-strong);vertical-align:middle;}
+tbody tr:last-child td{border-bottom:0;}
+tbody tr.clk{cursor:pointer;}
+@media (hover:hover) and (pointer:fine){ tbody tr.clk:hover td{background:var(--bg-panel);} }
+tbody tr.rowsel td{background:var(--sel-soft);}
+tbody tr.rowsel td:first-child{box-shadow:inset 4px 0 0 var(--km-yellow);}
+tbody tr.clk:focus{outline:none;}
+tbody tr.clk:focus-visible td{background:#eef2f7;}
+tbody tr.clk:focus-visible td:first-child{box-shadow:inset 4px 0 0 var(--km-ink);}
+tbody tr.grouprow td{position:sticky;top:var(--th-h);z-index:2;background:#e4e9f0;
+  padding:11px 16px 11px 20px;font-size:14px;font-weight:800;letter-spacing:.2px;color:#334155;
+  border-top:3px solid var(--bg-card);border-bottom:1px solid #cbd4df;
+  box-shadow:inset 4px 0 0 #64748b;}
+tbody tr.grouprow:first-child td{border-top:0;}
+tbody tr.grouprow td .n{display:inline-block;margin-left:7px;padding:1px 7px;border-radius:999px;
+  background:#f8fafc;color:#64748b;font-size:11px;font-variant-numeric:tabular-nums;}
+.gubun{font-weight:700;white-space:nowrap;}
+
+.docname{font-size:17px;font-weight:800;color:#111827;letter-spacing:-.15px;line-height:1.45;}
+.corp{font-weight:800;white-space:nowrap;}
+.rev{font-size:15px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--text-muted);}
+.emptycell{padding:36px 16px!important;text-align:center;color:var(--text-muted);}
+
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}
+@media(max-width:1080px){ .grid{grid-template-columns:repeat(2,minmax(0,1fr));} }
+.ecard{display:flex;align-items:center;gap:12px;min-height:74px;padding:16px 18px;cursor:pointer;
+  background:var(--bg-card);border:1px solid var(--border-soft);
+  border-left:4px solid var(--e,var(--border));border-radius:var(--radius-card);
+  box-shadow:var(--shadow-card);transition:border-color .18s,box-shadow .18s;}
+.ecard:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px;}
+.ecard .av{width:44px;height:44px;font-size:14px;border-radius:10px;}
+.ecard .nm{font-size:18px;font-weight:800;letter-spacing:-.3px;min-width:0;}
+.ecard .grp{display:block;margin-top:3px;color:var(--muted-soft);font-size:12.5px;font-weight:700;}
+
+.reggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:10px;}
+.rcard{display:flex;align-items:center;gap:10px;min-height:58px;padding:14px 16px;cursor:pointer;
+  background:var(--bg-card);border:1px solid var(--border-soft);border-radius:var(--radius-card);
+  box-shadow:var(--shadow-card);transition:border-color .18s,box-shadow .18s;}
+.rcard:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px;}
+.rcard .rs{width:27px;height:27px;flex:none;display:grid;place-items:center;border-radius:7px;
+  background:var(--bg-panel);color:var(--muted-soft);font-size:13px;font-weight:800;}
+.rcard .rn{font-size:16px;font-weight:700;line-height:1.35;min-width:0;}
+@media (hover:hover) and (pointer:fine){
+  .ecard:hover,.rcard:hover{border-color:var(--card-hover-border);box-shadow:var(--shadow-card-hover);}
+}
+
+.segment{position:relative;display:inline-flex;gap:2px;padding:3px;max-width:100%;overflow-x:auto;
+  margin-bottom:16px;background:var(--bg-panel);border:1px solid var(--border);border-radius:10px;}
+.seg-btn{position:relative;z-index:1;flex:none;border:0;background:transparent;cursor:pointer;
+  font:inherit;font-size:14px;font-weight:800;line-height:1;color:var(--text-muted);
+  padding:9px 15px;border-radius:7px;white-space:nowrap;transition:color .2s;}
+.seg-btn.active{color:var(--km-ink);}
+.seg-btn:focus-visible{outline:2px solid var(--focus-ring);outline-offset:1px;}
+.seg-btn .bo{margin-left:5px;font-size:11px;font-weight:800;color:var(--muted-soft);}
+.seg-btn.active .bo{color:#8a7622;}
+.seg-thumb{position:absolute;z-index:0;top:3px;bottom:3px;left:0;width:0;background:var(--bg-card);
+  border-radius:7px;box-shadow:0 1px 4px rgba(31,47,58,.15);
+  transition:transform .25s cubic-bezier(.4,0,.2,1),width .25s cubic-bezier(.4,0,.2,1);}
+
+.pvresize{flex:none;width:var(--pv-handle);align-self:stretch;cursor:col-resize;position:relative;
+  background:var(--bg-page);border-left:1px solid var(--border);touch-action:none;}
+.pvresize::after{content:"";position:absolute;top:50%;left:50%;width:3px;height:34px;
+  transform:translate(-50%,-50%);border-radius:2px;background:var(--border);
+  transition:background .15s,height .15s;}
+.pvresize:hover::after,.pvresize.dragging::after,.pvresize:focus-visible::after{
+  background:var(--km-yellow);height:60px;}
+.pvresize:focus-visible{outline:2px solid var(--focus-ring);outline-offset:-2px;}
+body.pv-hidden .pvresize{display:none;}
+
+body.pv-dragging{cursor:col-resize;user-select:none;}
+body.pv-dragging #pvframe{pointer-events:none;}
+
+.pvhead{flex:none;min-height:52px;display:flex;align-items:center;gap:8px;
+  padding:8px 10px 8px 14px;background:var(--bg-panel);border-bottom:1px solid var(--border-soft);}
+.pvhead .txt{flex:1;min-width:0;}
+.pvhead .lbl{display:block;font-size:11px;font-weight:800;letter-spacing:.5px;
+  text-transform:uppercase;color:var(--muted-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pvtitle{display:block;font-size:15px;font-weight:800;color:var(--text-strong);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pvbtn{flex:none;width:30px;height:30px;display:grid;place-items:center;border:1px solid var(--border);
+  border-radius:8px;background:var(--bg-card);color:var(--text-muted);font-size:13px;cursor:pointer;
+  transition:background .15s,border-color .15s,color .15s;}
+.pvbtn:hover{background:var(--bg-panel);color:var(--text-strong);}
+.pvbtn.full:hover{background:var(--km-yellow);border-color:var(--km-ink);color:var(--km-ink);}
+
+.pvzoom{flex:none;display:flex;align-items:center;gap:2px;padding:2px;
+  border:1px solid var(--border);border-radius:9px;background:var(--bg-card);}
+.pvzoom .pvbtn{width:26px;height:26px;border:0;border-radius:7px;font-size:14px;font-weight:800;}
+.pvzoom .pvbtn:disabled{opacity:.32;cursor:default;background:transparent;color:var(--muted-soft);}
+.pvzval{min-width:44px;text-align:center;font-size:12.5px;font-weight:800;
+  color:var(--text-muted);font-variant-numeric:tabular-nums;}
+.pvbody{position:relative;flex:1;min-height:0;overflow:hidden;background:var(--bg-panel);}
+#pvframe{width:100%;height:100%;border:0;display:block;background:#fff;transform-origin:0 0;}
+.pvempty,.pvload{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:10px;padding:28px;text-align:center;}
+.pvempty.hide,.pvload.hide{display:none;}
+.pvempty .big{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;
+  background:var(--bg-card);border:1px solid var(--border-soft);font-size:19px;color:var(--muted-soft);}
+.pvempty .t{font-size:15px;font-weight:800;color:var(--text-muted);}
+.pvempty .s{font-size:13.5px;line-height:1.75;color:var(--muted-soft);}
+.pvload{background:var(--bg-card);color:var(--text-muted);font-size:14px;font-weight:700;}
+.pvload .km-spinner{width:32px;height:32px;border-width:3px;}
+
+.sk{color:transparent!important;min-height:1em;border-radius:6px;
+  background:linear-gradient(90deg,#edf3f6 25%,#f8fbfd 37%,#edf3f6 63%);
+  background-size:400% 100%;animation:shimmer 1.2s ease-in-out infinite;}
+.sk-row span{display:inline-block;height:13px;width:78%;border-radius:6px;
+  background:linear-gradient(90deg,#edf3f6 25%,#f8fbfd 37%,#edf3f6 63%);
+  background-size:400% 100%;animation:shimmer 1.2s ease-in-out infinite;}
+.sk-card{min-height:74px;border-radius:var(--radius-card);
+  background:linear-gradient(90deg,#edf3f6 25%,#f8fbfd 37%,#edf3f6 63%);
+  background-size:400% 100%;animation:shimmer 1.2s ease-in-out infinite;}
+.sk-row td:nth-child(1) span{width:46%}
+.sk-row td:nth-child(2) span{width:88%}
+.sk-row td:nth-child(3) span{width:60%}
+.sk-row td:nth-child(4) span{width:38%}
+@media (prefers-reduced-motion: reduce){
+  .sk,.sk-row span{animation:none;} .seg-thumb{transition:none;}
+}
+
+@media(max-width:1080px){ .preview,.pvresize{display:none;} }
+@media(max-width:980px){
+  .body{flex-direction:column;}
+  .side{width:auto;flex:none;display:flex;align-items:center;gap:6px;overflow-x:auto;overflow-y:hidden;
+    border-right:0;border-bottom:1px solid var(--border);padding:8px 12px;}
+  .side .slabel,.side .subnav{display:none;}
+  .nav{flex:none;min-height:32px;padding:6px 12px;border:1px solid var(--border-soft);border-radius:999px;}
+  .nav::before{display:none;}
+  .nav.active{border-color:var(--km-ink);}
+  .nav .cnt,.nav .car{margin-left:6px;padding-left:0;}
+  .main,body.side-hidden .main{padding:16px 18px 44px;}
+}
+@media(max-width:640px){
+  .appbar{height:auto;flex-wrap:wrap;padding:10px 14px;gap:10px;}
+  .search{order:3;flex-basis:100%;max-width:none;}
+  .appbar .right{margin-left:auto;}
+  .main,body.side-hidden .main{padding:14px 14px 40px;}
+  table{min-width:420px;}
+  .page-title{font-size:22px;}
+  .grid{grid-template-columns:1fr;}
+  .reggrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));}
+}
+</style>
+</head>
+<body class="km-font km-scope side-hidden pv-hidden">
+  <div class="appbar">
+    <button class="icobtn" id="sideToggle" type="button" aria-expanded="false" aria-controls="side" aria-label="목차 열기/닫기" title="목차 (T)" onclick="toggleSide()">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg>
+    </button>
+    <div class="appbar__brand" onclick="goOverview()" role="button" tabindex="0" title="개요로"><span class="appbar__mark" aria-hidden="true"></span><span class="appbar__title">규정 · 지침</span></div>
+    <label class="search" for="q">
+      <svg class="mag" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M14 14l4 4"/></svg>
+      <input id="q" type="search" autocomplete="off" aria-describedby="searchHint" placeholder="규정·문서명·법인 검색  (예: 정관, 취업규칙, A 법인)">
+      <span class="km-count" id="resultCount"></span>
+      <span class="kbd" aria-hidden="true">⌘K</span>
+    </label>
+    <span id="searchHint" class="sr-only">슬래시 또는 컨트롤 K를 눌러 검색창으로 이동할 수 있습니다.</span>
+    <span id="resultStatus" class="sr-only" role="status" aria-live="polite"></span>
+    <div class="right">
+      <a class="km-btn" href="#dummy-sheet" target="_blank" rel="noopener noreferrer">원본 시트 ↗</a>
+      <button class="km-btn km-btn--primary" id="refreshBtn" type="button" onclick="load(true)">↻ 새로고침</button>
+    </div>
+  </div>
+  <div class="body">
+    <aside class="side" id="side"></aside>
+    <main class="main" id="main" aria-busy="true"></main>
+    <div class="pvresize" id="pvresize" role="separator" aria-orientation="vertical" tabindex="0"
+         aria-label="문서 미리보기 폭 조절" title="드래그로 폭 조절 · 더블클릭 시 기본 폭 · ←/→ 키로도 조절"></div>
+    <aside class="preview" id="preview">
+      <div class="pvhead">
+        <span class="txt">
+          <span class="lbl" id="pvlabel">문서 미리보기</span>
+          <span class="pvtitle" id="pvtitle">선택된 문서 없음</span>
+        </span>
+        <span class="pvzoom" role="group" aria-label="문서 확대/축소">
+          <button class="pvbtn" id="pvzoomout" type="button" aria-label="문서 축소" title="축소 ( - )" onclick="pvZoomStep(-1)">−</button>
+          <span class="pvzval" id="pvzval" aria-live="polite">125%</span>
+          <button class="pvbtn" id="pvzoomin" type="button" aria-label="문서 확대" title="확대 ( + )" onclick="pvZoomStep(1)">+</button>
+        </span>
+        <button class="pvbtn full" id="pvfull" type="button" aria-label="문서를 새 탭에서 열기" title="새 탭에서 전체화면으로 열기" onclick="pvFull()">⤢</button>
+        <button class="pvbtn" id="pvclose" type="button" aria-label="미리보기 닫기" title="미리보기 비우기" onclick="pvClose()">✕</button>
+      </div>
+      <div class="pvbody">
+        <div class="pvempty" id="pvempty">
+          <div class="big">📑</div>
+          <div class="t">문서를 선택하세요</div>
+          <div class="s">표에서 문서 행을 누르면<br>여기에서 바로 문서를 볼 수 있어요.<br>
+            왼쪽 경계선을 <b>드래그</b>하면 이 영역의 폭을 넓힐 수 있고,<br><b>+ −</b> 로 문서 글자를 키울 수 있습니다.<br>
+            <b>⤢</b> 를 누르면 새 탭에서 전체화면으로 열립니다.</div>
+        </div>
+        <div class="pvload hide" id="pvload"><div class="km-spinner"></div>문서 불러오는 중…</div>
+        <iframe id="pvframe" title="선택한 문서 미리보기" referrerpolicy="no-referrer"></iframe>
+      </div>
+    </aside>
+  </div>
+
+<script>
+(function() {
+  var Real = Date, start = Real.UTC(2026, 7, 19, 0, 30), opened = Real.now();
+  function now() {
+    return start + (Real.now() - opened);
+  }
+  window.Date = new Proxy(Real, {
+    construct: function(t, a) {
+      return a.length ? new (Function.prototype.bind.apply(t, [ null ].concat(a))) : new Real(now());
+    },
+    apply: function() {
+      return new Real(now()).toString();
+    },
+    get: function(t, k) {
+      return k === 'now' ? now : t[k];
+    }
+  });
+})();
+</script>
+<script>
+window.__DUMMY__ = {
+  getDashboardData: {
+    entities: [ {
+      name: "KM(표준안)",
+      key: "KM(표준안)",
+      group: "KM(표준안)",
+      docs: [ {
+        "구분": "정관·규정",
+        "문서명": "정관",
+        "개정": "2026-03-27",
+        "파일url": "sample-doc.html?title=%EC%A0%95%EA%B4%80&corp=KM%28%ED%91%9C%EC%A4%80%EC%95%88%29&date=2026-03-27"
+      }, {
+        "구분": "정관·규정",
+        "문서명": "이사회 규정",
+        "개정": "2026-03-27",
+        "파일url": "sample-doc.html?title=%EC%9D%B4%EC%82%AC%ED%9A%8C+%EA%B7%9C%EC%A0%95&corp=KM%28%ED%91%9C%EC%A4%80%EC%95%88%29&date=2026-03-27"
+      }, {
+        "구분": "정관·규정",
+        "문서명": "주식업무 규정",
+        "개정": "2025-11-14",
+        "파일url": "sample-doc.html?title=%EC%A3%BC%EC%8B%9D%EC%97%85%EB%AC%B4+%EA%B7%9C%EC%A0%95&corp=KM%28%ED%91%9C%EC%A4%80%EC%95%88%29&date=2025-11-14"
+      }, {
+        "구분": "인사",
+        "문서명": "취업규칙",
+        "개정": "2026-07-01",
+        "파일url": "sample-doc.html?title=%EC%B7%A8%EC%97%85%EA%B7%9C%EC%B9%99&corp=KM%28%ED%91%9C%EC%A4%80%EC%95%88%29&date=2026-07-01"
+      }, {
+        "구분": "인사",
+        "문서명": "인사 규정",
+        "개정": "2026-05-20",
+        "파일url": "sample-doc.html?title=%EC%9D%B8%EC%82%AC+%EA%B7%9C%EC%A0%95&corp=KM%28%ED%91%9C%EC%A4%80%EC%95%88%29&date=2026-05-20"
+      }, {
+        "구분": "인사",
+        "문서명": "급여 규정",
+        "개정": "2026-05-20",
+        "파일url": "sample-doc.html?title=%EA%B8%89%EC%97%AC+%EA%B7%9C%EC%A0%95&corp=KM%28%ED%91%9C%EC%A4%80%EC%95%88%29&date=2026-05-20"
+      }, {
+        "구분": "인사",
+        "문서명": "복리후생 규정",
+        "개정": "2026-02-13",
+        "파일url": "sample-doc.html?title=%EB%B3%B5%EB%A6%AC%ED%9B%84%EC%83%9D+%EA%B7%9C%EC%A0%95&corp=KM%28%ED%91%9C%EC%A4%80%EC%95%88%29&date=2026-02-13"
+      }, {
+        "구분": "인사",
+        "문서명": "징계 규정",
+        "개정": "2025-09-30",
+        "파일url": "sample-doc.html?title=%EC%A7%95%EA%B3%84+%EA%B7%9C%EC%A0%95&corp=KM%28%ED%91%9C%EC%A4%80%EC%95%88%29&date=2025-09-30"
+      }, {
+        "구분": "재무",
+        "문서명": "회계 규정",
+        "개정": "2026-04-10",
+        "파일url": "sample-doc.html?title=%ED%9A%8C%EA%B3%84+%EA%B7%9C%EC%A0%95&corp=KM%28%ED%91%9C%EC%A4%80%EC%95%88%29&date=2026-04-10"
+      }, {
+        "구분": "재무",
+        "문서명": "예산 규정",
+        "개정": "2026-04-10",
+        "파일url": "sample-doc.html?title=%EC%98%88%EC%82%B0+%EA%B7%9C%EC%A0%95&corp=KM%28%ED%91%9C%EC%A4%80%EC%95%88%29&date=2026-04-10"
+      }, {
+        "구분": "재무",
+        "문서명": "자금 관리 규정",
+        "개정": "2026-01-22",
+        "파일url": "sample-doc.html?title=%EC%9E%90%EA%B8%88+%EA%B4%80%EB%A6%AC+%EA%B7%9C%EC%A0%95&corp=KM%28%ED%91%9C%EC%A4%80%EC%95%88%29&date=2026-01-22"
+      }, {
+        "구분": "준법",
+        "문서명": "윤리강령",
+        "개정": "2026-06-05",
+        "파일url": "sample-doc.html?title=%EC%9C%A4%EB%A6%AC%EA%B0%95%EB%A0%B9&corp=KM%28%ED%91%9C%EC%A4%80%EC%95%88%29&date=2026-06-05"
+      }, {
+        "구분": "준법",
+        "문서명": "개인정보 보호 규정",
+        "개정": "2026-06-05",
+        "파일url": "sample-doc.html?title=%EA%B0%9C%EC%9D%B8%EC%A0%95%EB%B3%B4+%EB%B3%B4%ED%98%B8+%EA%B7%9C%EC%A0%95&corp=KM%28%ED%91%9C%EC%A4%80%EC%95%88%29&date=2026-06-05"
+      }, {
+        "구분": "준법",
+        "문서명": "내부통제 규정",
+        "개정": "2025-12-18",
+        "파일url": "sample-doc.html?title=%EB%82%B4%EB%B6%80%ED%86%B5%EC%A0%9C+%EA%B7%9C%EC%A0%95&corp=KM%28%ED%91%9C%EC%A4%80%EC%95%88%29&date=2025-12-18"
+      }, {
+        "구분": "안전",
+        "문서명": "안전보건 관리규정",
+        "개정": "2026-07-15",
+        "파일url": "sample-doc.html?title=%EC%95%88%EC%A0%84%EB%B3%B4%EA%B1%B4+%EA%B4%80%EB%A6%AC%EA%B7%9C%EC%A0%95&corp=KM%28%ED%91%9C%EC%A4%80%EC%95%88%29&date=2026-07-15"
+      }, {
+        "구분": "기타",
+        "문서명": "문서관리 규정",
+        "개정": "2025-08-11",
+        "파일url": "sample-doc.html?title=%EB%AC%B8%EC%84%9C%EA%B4%80%EB%A6%AC+%EA%B7%9C%EC%A0%95&corp=KM%28%ED%91%9C%EC%A4%80%EC%95%88%29&date=2025-08-11"
+      }, {
+        "구분": "기타",
+        "문서명": "인감 관리 규정",
+        "개정": "2025-06-19",
+        "파일url": "sample-doc.html?title=%EC%9D%B8%EA%B0%90+%EA%B4%80%EB%A6%AC+%EA%B7%9C%EC%A0%95&corp=KM%28%ED%91%9C%EC%A4%80%EC%95%88%29&date=2025-06-19"
+      } ]
+    }, {
+      name: "A 법인",
+      key: "A 법인",
+      group: "A 법인",
+      docs: [ {
+        "구분": "정관·규정",
+        "문서명": "정관",
+        "개정": "2026-03-27",
+        "파일url": "sample-doc.html?title=%EC%A0%95%EA%B4%80&corp=A+%EB%B2%95%EC%9D%B8&date=2026-03-27"
+      }, {
+        "구분": "정관·규정",
+        "문서명": "이사회 규정",
+        "개정": "2026-03-27",
+        "파일url": "sample-doc.html?title=%EC%9D%B4%EC%82%AC%ED%9A%8C+%EA%B7%9C%EC%A0%95&corp=A+%EB%B2%95%EC%9D%B8&date=2026-03-27"
+      }, {
+        "구분": "정관·규정",
+        "문서명": "주식업무 규정",
+        "개정": "2025-11-14",
+        "파일url": "sample-doc.html?title=%EC%A3%BC%EC%8B%9D%EC%97%85%EB%AC%B4+%EA%B7%9C%EC%A0%95&corp=A+%EB%B2%95%EC%9D%B8&date=2025-11-14"
+      }, {
+        "구분": "인사",
+        "문서명": "취업규칙",
+        "개정": "2026-07-01",
+        "파일url": "sample-doc.html?title=%EC%B7%A8%EC%97%85%EA%B7%9C%EC%B9%99&corp=A+%EB%B2%95%EC%9D%B8&date=2026-07-01"
+      }, {
+        "구분": "인사",
+        "문서명": "인사 규정",
+        "개정": "2026-05-20",
+        "파일url": "sample-doc.html?title=%EC%9D%B8%EC%82%AC+%EA%B7%9C%EC%A0%95&corp=A+%EB%B2%95%EC%9D%B8&date=2026-05-20"
+      }, {
+        "구분": "인사",
+        "문서명": "급여 규정",
+        "개정": "2026-05-20",
+        "파일url": "sample-doc.html?title=%EA%B8%89%EC%97%AC+%EA%B7%9C%EC%A0%95&corp=A+%EB%B2%95%EC%9D%B8&date=2026-05-20"
+      }, {
+        "구분": "인사",
+        "문서명": "복리후생 규정",
+        "개정": "2026-02-13",
+        "파일url": "sample-doc.html?title=%EB%B3%B5%EB%A6%AC%ED%9B%84%EC%83%9D+%EA%B7%9C%EC%A0%95&corp=A+%EB%B2%95%EC%9D%B8&date=2026-02-13"
+      }, {
+        "구분": "인사",
+        "문서명": "징계 규정",
+        "개정": "2025-09-30",
+        "파일url": "sample-doc.html?title=%EC%A7%95%EA%B3%84+%EA%B7%9C%EC%A0%95&corp=A+%EB%B2%95%EC%9D%B8&date=2025-09-30"
+      }, {
+        "구분": "재무",
+        "문서명": "회계 규정",
+        "개정": "2026-04-10",
+        "파일url": "sample-doc.html?title=%ED%9A%8C%EA%B3%84+%EA%B7%9C%EC%A0%95&corp=A+%EB%B2%95%EC%9D%B8&date=2026-04-10"
+      }, {
+        "구분": "재무",
+        "문서명": "예산 규정",
+        "개정": "2026-04-10",
+        "파일url": "sample-doc.html?title=%EC%98%88%EC%82%B0+%EA%B7%9C%EC%A0%95&corp=A+%EB%B2%95%EC%9D%B8&date=2026-04-10"
+      }, {
+        "구분": "재무",
+        "문서명": "자금 관리 규정",
+        "개정": "2026-01-22",
+        "파일url": "sample-doc.html?title=%EC%9E%90%EA%B8%88+%EA%B4%80%EB%A6%AC+%EA%B7%9C%EC%A0%95&corp=A+%EB%B2%95%EC%9D%B8&date=2026-01-22"
+      }, {
+        "구분": "준법",
+        "문서명": "윤리강령",
+        "개정": "2026-06-05",
+        "파일url": "sample-doc.html?title=%EC%9C%A4%EB%A6%AC%EA%B0%95%EB%A0%B9&corp=A+%EB%B2%95%EC%9D%B8&date=2026-06-05"
+      }, {
+        "구분": "준법",
+        "문서명": "개인정보 보호 규정",
+        "개정": "2026-06-05",
+        "파일url": "sample-doc.html?title=%EA%B0%9C%EC%9D%B8%EC%A0%95%EB%B3%B4+%EB%B3%B4%ED%98%B8+%EA%B7%9C%EC%A0%95&corp=A+%EB%B2%95%EC%9D%B8&date=2026-06-05"
+      }, {
+        "구분": "준법",
+        "문서명": "내부통제 규정",
+        "개정": "2025-12-18",
+        "파일url": "sample-doc.html?title=%EB%82%B4%EB%B6%80%ED%86%B5%EC%A0%9C+%EA%B7%9C%EC%A0%95&corp=A+%EB%B2%95%EC%9D%B8&date=2025-12-18"
+      }, {
+        "구분": "기타",
+        "문서명": "문서관리 규정",
+        "개정": "2025-08-11",
+        "파일url": "sample-doc.html?title=%EB%AC%B8%EC%84%9C%EA%B4%80%EB%A6%AC+%EA%B7%9C%EC%A0%95&corp=A+%EB%B2%95%EC%9D%B8&date=2025-08-11"
+      }, {
+        "구분": "기타",
+        "문서명": "인감 관리 규정",
+        "개정": "2025-06-19",
+        "파일url": "sample-doc.html?title=%EC%9D%B8%EA%B0%90+%EA%B4%80%EB%A6%AC+%EA%B7%9C%EC%A0%95&corp=A+%EB%B2%95%EC%9D%B8&date=2025-06-19"
+      } ]
+    }, {
+      name: "B 법인",
+      key: "B 법인",
+      group: "B 법인",
+      docs: [ {
+        "구분": "정관·규정",
+        "문서명": "정관",
+        "개정": "2026-03-27",
+        "파일url": "sample-doc.html?title=%EC%A0%95%EA%B4%80&corp=B+%EB%B2%95%EC%9D%B8&date=2026-03-27"
+      }, {
+        "구분": "정관·규정",
+        "문서명": "이사회 규정",
+        "개정": "2026-03-27",
+        "파일url": "sample-doc.html?title=%EC%9D%B4%EC%82%AC%ED%9A%8C+%EA%B7%9C%EC%A0%95&corp=B+%EB%B2%95%EC%9D%B8&date=2026-03-27"
+      }, {
+        "구분": "정관·규정",
+        "문서명": "주식업무 규정",
+        "개정": "2025-11-14",
+        "파일url": "sample-doc.html?title=%EC%A3%BC%EC%8B%9D%EC%97%85%EB%AC%B4+%EA%B7%9C%EC%A0%95&corp=B+%EB%B2%95%EC%9D%B8&date=2025-11-14"
+      }, {
+        "구분": "인사",
+        "문서명": "취업규칙",
+        "개정": "2026-07-01",
+        "파일url": "sample-doc.html?title=%EC%B7%A8%EC%97%85%EA%B7%9C%EC%B9%99&corp=B+%EB%B2%95%EC%9D%B8&date=2026-07-01"
+      }, {
+        "구분": "인사",
+        "문서명": "인사 규정",
+        "개정": "2026-05-20",
+        "파일url": "sample-doc.html?title=%EC%9D%B8%EC%82%AC+%EA%B7%9C%EC%A0%95&corp=B+%EB%B2%95%EC%9D%B8&date=2026-05-20"
+      }, {
+        "구분": "인사",
+        "문서명": "급여 규정",
+        "개정": "2026-05-20",
+        "파일url": "sample-doc.html?title=%EA%B8%89%EC%97%AC+%EA%B7%9C%EC%A0%95&corp=B+%EB%B2%95%EC%9D%B8&date=2026-05-20"
+      }, {
+        "구분": "인사",
+        "문서명": "징계 규정",
+        "개정": "2025-09-30",
+        "파일url": "sample-doc.html?title=%EC%A7%95%EA%B3%84+%EA%B7%9C%EC%A0%95&corp=B+%EB%B2%95%EC%9D%B8&date=2025-09-30"
+      }, {
+        "구분": "재무",
+        "문서명": "회계 규정",
+        "개정": "2026-04-10",
+        "파일url": "sample-doc.html?title=%ED%9A%8C%EA%B3%84+%EA%B7%9C%EC%A0%95&corp=B+%EB%B2%95%EC%9D%B8&date=2026-04-10"
+      }, {
+        "구분": "재무",
+        "문서명": "예산 규정",
+        "개정": "2026-04-10",
+        "파일url": "sample-doc.html?title=%EC%98%88%EC%82%B0+%EA%B7%9C%EC%A0%95&corp=B+%EB%B2%95%EC%9D%B8&date=2026-04-10"
+      }, {
+        "구분": "재무",
+        "문서명": "자금 관리 규정",
+        "개정": "2026-01-22",
+        "파일url": "sample-doc.html?title=%EC%9E%90%EA%B8%88+%EA%B4%80%EB%A6%AC+%EA%B7%9C%EC%A0%95&corp=B+%EB%B2%95%EC%9D%B8&date=2026-01-22"
+      }, {
+        "구분": "준법",
+        "문서명": "윤리강령",
+        "개정": "2026-06-05",
+        "파일url": "sample-doc.html?title=%EC%9C%A4%EB%A6%AC%EA%B0%95%EB%A0%B9&corp=B+%EB%B2%95%EC%9D%B8&date=2026-06-05"
+      }, {
+        "구분": "준법",
+        "문서명": "개인정보 보호 규정",
+        "개정": "2026-06-05",
+        "파일url": "sample-doc.html?title=%EA%B0%9C%EC%9D%B8%EC%A0%95%EB%B3%B4+%EB%B3%B4%ED%98%B8+%EA%B7%9C%EC%A0%95&corp=B+%EB%B2%95%EC%9D%B8&date=2026-06-05"
+      }, {
+        "구분": "안전",
+        "문서명": "안전보건 관리규정",
+        "개정": "2026-07-15",
+        "파일url": "sample-doc.html?title=%EC%95%88%EC%A0%84%EB%B3%B4%EA%B1%B4+%EA%B4%80%EB%A6%AC%EA%B7%9C%EC%A0%95&corp=B+%EB%B2%95%EC%9D%B8&date=2026-07-15"
+      }, {
+        "구분": "기타",
+        "문서명": "인감 관리 규정",
+        "개정": "2025-06-19",
+        "파일url": "sample-doc.html?title=%EC%9D%B8%EA%B0%90+%EA%B4%80%EB%A6%AC+%EA%B7%9C%EC%A0%95&corp=B+%EB%B2%95%EC%9D%B8&date=2025-06-19"
+      }, {
+        "구분": "기타",
+        "문서명": "차량 운영 지침",
+        "개정": "2026-04-28",
+        "파일url": "sample-doc.html?title=%EC%B0%A8%EB%9F%89+%EC%9A%B4%EC%98%81+%EC%A7%80%EC%B9%A8&corp=B+%EB%B2%95%EC%9D%B8&date=2026-04-28"
+      } ]
+    }, {
+      name: "C 법인",
+      key: "C 법인",
+      group: "C 법인",
+      docs: [ {
+        "구분": "정관·규정",
+        "문서명": "정관",
+        "개정": "2026-03-27",
+        "파일url": "sample-doc.html?title=%EC%A0%95%EA%B4%80&corp=C+%EB%B2%95%EC%9D%B8&date=2026-03-27"
+      }, {
+        "구분": "정관·규정",
+        "문서명": "이사회 규정",
+        "개정": "2026-03-27",
+        "파일url": "sample-doc.html?title=%EC%9D%B4%EC%82%AC%ED%9A%8C+%EA%B7%9C%EC%A0%95&corp=C+%EB%B2%95%EC%9D%B8&date=2026-03-27"
+      }, {
+        "구분": "정관·규정",
+        "문서명": "주식업무 규정",
+        "개정": "2025-11-14",
+        "파일url": "sample-doc.html?title=%EC%A3%BC%EC%8B%9D%EC%97%85%EB%AC%B4+%EA%B7%9C%EC%A0%95&corp=C+%EB%B2%95%EC%9D%B8&date=2025-11-14"
+      }, {
+        "구분": "인사",
+        "문서명": "취업규칙",
+        "개정": "2026-07-01",
+        "파일url": "sample-doc.html?title=%EC%B7%A8%EC%97%85%EA%B7%9C%EC%B9%99&corp=C+%EB%B2%95%EC%9D%B8&date=2026-07-01"
+      }, {
+        "구분": "인사",
+        "문서명": "인사 규정",
+        "개정": "2026-05-20",
+        "파일url": "sample-doc.html?title=%EC%9D%B8%EC%82%AC+%EA%B7%9C%EC%A0%95&corp=C+%EB%B2%95%EC%9D%B8&date=2026-05-20"
+      }, {
+        "구분": "인사",
+        "문서명": "급여 규정",
+        "개정": "2026-05-20",
+        "파일url": "sample-doc.html?title=%EA%B8%89%EC%97%AC+%EA%B7%9C%EC%A0%95&corp=C+%EB%B2%95%EC%9D%B8&date=2026-05-20"
+      }, {
+        "구분": "인사",
+        "문서명": "복리후생 규정",
+        "개정": "2026-02-13",
+        "파일url": "sample-doc.html?title=%EB%B3%B5%EB%A6%AC%ED%9B%84%EC%83%9D+%EA%B7%9C%EC%A0%95&corp=C+%EB%B2%95%EC%9D%B8&date=2026-02-13"
+      }, {
+        "구분": "인사",
+        "문서명": "징계 규정",
+        "개정": "2025-09-30",
+        "파일url": "sample-doc.html?title=%EC%A7%95%EA%B3%84+%EA%B7%9C%EC%A0%95&corp=C+%EB%B2%95%EC%9D%B8&date=2025-09-30"
+      }, {
+        "구분": "재무",
+        "문서명": "회계 규정",
+        "개정": "2026-04-10",
+        "파일url": "sample-doc.html?title=%ED%9A%8C%EA%B3%84+%EA%B7%9C%EC%A0%95&corp=C+%EB%B2%95%EC%9D%B8&date=2026-04-10"
+      }, {
+        "구분": "재무",
+        "문서명": "예산 규정",
+        "개정": "2026-04-10",
+        "파일url": "sample-doc.html?title=%EC%98%88%EC%82%B0+%EA%B7%9C%EC%A0%95&corp=C+%EB%B2%95%EC%9D%B8&date=2026-04-10"
+      }, {
+        "구분": "재무",
+        "문서명": "자금 관리 규정",
+        "개정": "2026-01-22",
+        "파일url": "sample-doc.html?title=%EC%9E%90%EA%B8%88+%EA%B4%80%EB%A6%AC+%EA%B7%9C%EC%A0%95&corp=C+%EB%B2%95%EC%9D%B8&date=2026-01-22"
+      }, {
+        "구분": "준법",
+        "문서명": "윤리강령",
+        "개정": "2026-06-05",
+        "파일url": "sample-doc.html?title=%EC%9C%A4%EB%A6%AC%EA%B0%95%EB%A0%B9&corp=C+%EB%B2%95%EC%9D%B8&date=2026-06-05"
+      }, {
+        "구분": "준법",
+        "문서명": "개인정보 보호 규정",
+        "개정": "2026-06-05",
+        "파일url": "sample-doc.html?title=%EA%B0%9C%EC%9D%B8%EC%A0%95%EB%B3%B4+%EB%B3%B4%ED%98%B8+%EA%B7%9C%EC%A0%95&corp=C+%EB%B2%95%EC%9D%B8&date=2026-06-05"
+      }, {
+        "구분": "준법",
+        "문서명": "내부통제 규정",
+        "개정": "2025-12-18",
+        "파일url": "sample-doc.html?title=%EB%82%B4%EB%B6%80%ED%86%B5%EC%A0%9C+%EA%B7%9C%EC%A0%95&corp=C+%EB%B2%95%EC%9D%B8&date=2025-12-18"
+      }, {
+        "구분": "안전",
+        "문서명": "안전보건 관리규정",
+        "개정": "2026-07-15",
+        "파일url": "sample-doc.html?title=%EC%95%88%EC%A0%84%EB%B3%B4%EA%B1%B4+%EA%B4%80%EB%A6%AC%EA%B7%9C%EC%A0%95&corp=C+%EB%B2%95%EC%9D%B8&date=2026-07-15"
+      }, {
+        "구분": "기타",
+        "문서명": "문서관리 규정",
+        "개정": "2025-08-11",
+        "파일url": "sample-doc.html?title=%EB%AC%B8%EC%84%9C%EA%B4%80%EB%A6%AC+%EA%B7%9C%EC%A0%95&corp=C+%EB%B2%95%EC%9D%B8&date=2025-08-11"
+      }, {
+        "구분": "기타",
+        "문서명": "차량 운영 지침",
+        "개정": "2026-04-28",
+        "파일url": "sample-doc.html?title=%EC%B0%A8%EB%9F%89+%EC%9A%B4%EC%98%81+%EC%A7%80%EC%B9%A8&corp=C+%EB%B2%95%EC%9D%B8&date=2026-04-28"
+      } ]
+    }, {
+      name: "D 법인",
+      key: "D 법인",
+      group: "D 법인",
+      docs: [ {
+        "구분": "정관·규정",
+        "문서명": "정관",
+        "개정": "2026-03-27",
+        "파일url": "sample-doc.html?title=%EC%A0%95%EA%B4%80&corp=D+%EB%B2%95%EC%9D%B8&date=2026-03-27"
+      }, {
+        "구분": "정관·규정",
+        "문서명": "이사회 규정",
+        "개정": "2026-03-27",
+        "파일url": "sample-doc.html?title=%EC%9D%B4%EC%82%AC%ED%9A%8C+%EA%B7%9C%EC%A0%95&corp=D+%EB%B2%95%EC%9D%B8&date=2026-03-27"
+      }, {
+        "구분": "인사",
+        "문서명": "취업규칙",
+        "개정": "2026-07-01",
+        "파일url": "sample-doc.html?title=%EC%B7%A8%EC%97%85%EA%B7%9C%EC%B9%99&corp=D+%EB%B2%95%EC%9D%B8&date=2026-07-01"
+      }, {
+        "구분": "인사",
+        "문서명": "인사 규정",
+        "개정": "2026-05-20",
+        "파일url": "sample-doc.html?title=%EC%9D%B8%EC%82%AC+%EA%B7%9C%EC%A0%95&corp=D+%EB%B2%95%EC%9D%B8&date=2026-05-20"
+      }, {
+        "구분": "인사",
+        "문서명": "급여 규정",
+        "개정": "2026-05-20",
+        "파일url": "sample-doc.html?title=%EA%B8%89%EC%97%AC+%EA%B7%9C%EC%A0%95&corp=D+%EB%B2%95%EC%9D%B8&date=2026-05-20"
+      }, {
+        "구분": "인사",
+        "문서명": "복리후생 규정",
+        "개정": "2026-02-13",
+        "파일url": "sample-doc.html?title=%EB%B3%B5%EB%A6%AC%ED%9B%84%EC%83%9D+%EA%B7%9C%EC%A0%95&corp=D+%EB%B2%95%EC%9D%B8&date=2026-02-13"
+      }, {
+        "구분": "인사",
+        "문서명": "징계 규정",
+        "개정": "2025-09-30",
+        "파일url": "sample-doc.html?title=%EC%A7%95%EA%B3%84+%EA%B7%9C%EC%A0%95&corp=D+%EB%B2%95%EC%9D%B8&date=2025-09-30"
+      }, {
+        "구분": "재무",
+        "문서명": "회계 규정",
+        "개정": "2026-04-10",
+        "파일url": "sample-doc.html?title=%ED%9A%8C%EA%B3%84+%EA%B7%9C%EC%A0%95&corp=D+%EB%B2%95%EC%9D%B8&date=2026-04-10"
+      }, {
+        "구분": "재무",
+        "문서명": "자금 관리 규정",
+        "개정": "2026-01-22",
+        "파일url": "sample-doc.html?title=%EC%9E%90%EA%B8%88+%EA%B4%80%EB%A6%AC+%EA%B7%9C%EC%A0%95&corp=D+%EB%B2%95%EC%9D%B8&date=2026-01-22"
+      }, {
+        "구분": "준법",
+        "문서명": "윤리강령",
+        "개정": "2026-06-05",
+        "파일url": "sample-doc.html?title=%EC%9C%A4%EB%A6%AC%EA%B0%95%EB%A0%B9&corp=D+%EB%B2%95%EC%9D%B8&date=2026-06-05"
+      }, {
+        "구분": "준법",
+        "문서명": "개인정보 보호 규정",
+        "개정": "2026-06-05",
+        "파일url": "sample-doc.html?title=%EA%B0%9C%EC%9D%B8%EC%A0%95%EB%B3%B4+%EB%B3%B4%ED%98%B8+%EA%B7%9C%EC%A0%95&corp=D+%EB%B2%95%EC%9D%B8&date=2026-06-05"
+      }, {
+        "구분": "안전",
+        "문서명": "안전보건 관리규정",
+        "개정": "2026-07-15",
+        "파일url": "sample-doc.html?title=%EC%95%88%EC%A0%84%EB%B3%B4%EA%B1%B4+%EA%B4%80%EB%A6%AC%EA%B7%9C%EC%A0%95&corp=D+%EB%B2%95%EC%9D%B8&date=2026-07-15"
+      }, {
+        "구분": "기타",
+        "문서명": "차량 운영 지침",
+        "개정": "2026-04-28",
+        "파일url": "sample-doc.html?title=%EC%B0%A8%EB%9F%89+%EC%9A%B4%EC%98%81+%EC%A7%80%EC%B9%A8&corp=D+%EB%B2%95%EC%9D%B8&date=2026-04-28"
+      } ]
+    }, {
+      name: "E 법인",
+      key: "E 법인",
+      group: "E 법인",
+      docs: [ {
+        "구분": "정관·규정",
+        "문서명": "정관",
+        "개정": "2026-03-27",
+        "파일url": "sample-doc.html?title=%EC%A0%95%EA%B4%80&corp=E+%EB%B2%95%EC%9D%B8&date=2026-03-27"
+      }, {
+        "구분": "인사",
+        "문서명": "취업규칙",
+        "개정": "2026-07-01",
+        "파일url": "sample-doc.html?title=%EC%B7%A8%EC%97%85%EA%B7%9C%EC%B9%99&corp=E+%EB%B2%95%EC%9D%B8&date=2026-07-01"
+      }, {
+        "구분": "인사",
+        "문서명": "인사 규정",
+        "개정": "2026-05-20",
+        "파일url": "sample-doc.html?title=%EC%9D%B8%EC%82%AC+%EA%B7%9C%EC%A0%95&corp=E+%EB%B2%95%EC%9D%B8&date=2026-05-20"
+      }, {
+        "구분": "인사",
+        "문서명": "징계 규정",
+        "개정": "2025-09-30",
+        "파일url": "sample-doc.html?title=%EC%A7%95%EA%B3%84+%EA%B7%9C%EC%A0%95&corp=E+%EB%B2%95%EC%9D%B8&date=2025-09-30"
+      }, {
+        "구분": "준법",
+        "문서명": "윤리강령",
+        "개정": "2026-06-05",
+        "파일url": "sample-doc.html?title=%EC%9C%A4%EB%A6%AC%EA%B0%95%EB%A0%B9&corp=E+%EB%B2%95%EC%9D%B8&date=2026-06-05"
+      }, {
+        "구분": "준법",
+        "문서명": "개인정보 보호 규정",
+        "개정": "2026-06-05",
+        "파일url": "sample-doc.html?title=%EA%B0%9C%EC%9D%B8%EC%A0%95%EB%B3%B4+%EB%B3%B4%ED%98%B8+%EA%B7%9C%EC%A0%95&corp=E+%EB%B2%95%EC%9D%B8&date=2026-06-05"
+      }, {
+        "구분": "안전",
+        "문서명": "안전보건 관리규정",
+        "개정": "2026-07-15",
+        "파일url": "sample-doc.html?title=%EC%95%88%EC%A0%84%EB%B3%B4%EA%B1%B4+%EA%B4%80%EB%A6%AC%EA%B7%9C%EC%A0%95&corp=E+%EB%B2%95%EC%9D%B8&date=2026-07-15"
+      } ]
+    }, {
+      name: "운수1",
+      key: "운수1",
+      group: "B 법인",
+      docs: [ {
+        "구분": "정관·규정",
+        "문서명": "정관",
+        "개정": "2026-03-27",
+        "파일url": "sample-doc.html?title=%EC%A0%95%EA%B4%80&corp=%EC%9A%B4%EC%88%981&date=2026-03-27"
+      }, {
+        "구분": "정관·규정",
+        "문서명": "이사회 규정",
+        "개정": "2026-03-27",
+        "파일url": "sample-doc.html?title=%EC%9D%B4%EC%82%AC%ED%9A%8C+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%981&date=2026-03-27"
+      }, {
+        "구분": "정관·규정",
+        "문서명": "주식업무 규정",
+        "개정": "2025-11-14",
+        "파일url": "sample-doc.html?title=%EC%A3%BC%EC%8B%9D%EC%97%85%EB%AC%B4+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%981&date=2025-11-14"
+      }, {
+        "구분": "인사",
+        "문서명": "취업규칙",
+        "개정": "2026-07-01",
+        "파일url": "sample-doc.html?title=%EC%B7%A8%EC%97%85%EA%B7%9C%EC%B9%99&corp=%EC%9A%B4%EC%88%981&date=2026-07-01"
+      }, {
+        "구분": "인사",
+        "문서명": "인사 규정",
+        "개정": "2026-05-20",
+        "파일url": "sample-doc.html?title=%EC%9D%B8%EC%82%AC+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%981&date=2026-05-20"
+      }, {
+        "구분": "인사",
+        "문서명": "급여 규정",
+        "개정": "2026-05-20",
+        "파일url": "sample-doc.html?title=%EA%B8%89%EC%97%AC+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%981&date=2026-05-20"
+      }, {
+        "구분": "인사",
+        "문서명": "징계 규정",
+        "개정": "2025-09-30",
+        "파일url": "sample-doc.html?title=%EC%A7%95%EA%B3%84+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%981&date=2025-09-30"
+      }, {
+        "구분": "안전",
+        "문서명": "안전보건 관리규정",
+        "개정": "2026-07-15",
+        "파일url": "sample-doc.html?title=%EC%95%88%EC%A0%84%EB%B3%B4%EA%B1%B4+%EA%B4%80%EB%A6%AC%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%981&date=2026-07-15"
+      } ]
+    }, {
+      name: "운수2",
+      key: "운수2",
+      group: "B 법인",
+      docs: [ {
+        "구분": "정관·규정",
+        "문서명": "정관",
+        "개정": "2026-03-27",
+        "파일url": "sample-doc.html?title=%EC%A0%95%EA%B4%80&corp=%EC%9A%B4%EC%88%982&date=2026-03-27"
+      }, {
+        "구분": "정관·규정",
+        "문서명": "이사회 규정",
+        "개정": "2026-03-27",
+        "파일url": "sample-doc.html?title=%EC%9D%B4%EC%82%AC%ED%9A%8C+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%982&date=2026-03-27"
+      }, {
+        "구분": "정관·규정",
+        "문서명": "주식업무 규정",
+        "개정": "2025-11-14",
+        "파일url": "sample-doc.html?title=%EC%A3%BC%EC%8B%9D%EC%97%85%EB%AC%B4+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%982&date=2025-11-14"
+      }, {
+        "구분": "인사",
+        "문서명": "취업규칙",
+        "개정": "2026-07-01",
+        "파일url": "sample-doc.html?title=%EC%B7%A8%EC%97%85%EA%B7%9C%EC%B9%99&corp=%EC%9A%B4%EC%88%982&date=2026-07-01"
+      }, {
+        "구분": "인사",
+        "문서명": "인사 규정",
+        "개정": "2026-05-20",
+        "파일url": "sample-doc.html?title=%EC%9D%B8%EC%82%AC+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%982&date=2026-05-20"
+      }, {
+        "구분": "인사",
+        "문서명": "급여 규정",
+        "개정": "2026-05-20",
+        "파일url": "sample-doc.html?title=%EA%B8%89%EC%97%AC+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%982&date=2026-05-20"
+      }, {
+        "구분": "인사",
+        "문서명": "징계 규정",
+        "개정": "2025-09-30",
+        "파일url": "sample-doc.html?title=%EC%A7%95%EA%B3%84+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%982&date=2025-09-30"
+      }, {
+        "구분": "안전",
+        "문서명": "안전보건 관리규정",
+        "개정": "2026-07-15",
+        "파일url": "sample-doc.html?title=%EC%95%88%EC%A0%84%EB%B3%B4%EA%B1%B4+%EA%B4%80%EB%A6%AC%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%982&date=2026-07-15"
+      } ]
+    }, {
+      name: "운수3",
+      key: "운수3",
+      group: "B 법인",
+      docs: [ {
+        "구분": "정관·규정",
+        "문서명": "정관",
+        "개정": "2026-03-27",
+        "파일url": "sample-doc.html?title=%EC%A0%95%EA%B4%80&corp=%EC%9A%B4%EC%88%983&date=2026-03-27"
+      }, {
+        "구분": "정관·규정",
+        "문서명": "이사회 규정",
+        "개정": "2026-03-27",
+        "파일url": "sample-doc.html?title=%EC%9D%B4%EC%82%AC%ED%9A%8C+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%983&date=2026-03-27"
+      }, {
+        "구분": "정관·규정",
+        "문서명": "주식업무 규정",
+        "개정": "2025-11-14",
+        "파일url": "sample-doc.html?title=%EC%A3%BC%EC%8B%9D%EC%97%85%EB%AC%B4+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%983&date=2025-11-14"
+      }, {
+        "구분": "인사",
+        "문서명": "취업규칙",
+        "개정": "2026-07-01",
+        "파일url": "sample-doc.html?title=%EC%B7%A8%EC%97%85%EA%B7%9C%EC%B9%99&corp=%EC%9A%B4%EC%88%983&date=2026-07-01"
+      }, {
+        "구분": "인사",
+        "문서명": "인사 규정",
+        "개정": "2026-05-20",
+        "파일url": "sample-doc.html?title=%EC%9D%B8%EC%82%AC+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%983&date=2026-05-20"
+      }, {
+        "구분": "인사",
+        "문서명": "급여 규정",
+        "개정": "2026-05-20",
+        "파일url": "sample-doc.html?title=%EA%B8%89%EC%97%AC+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%983&date=2026-05-20"
+      }, {
+        "구분": "인사",
+        "문서명": "징계 규정",
+        "개정": "2025-09-30",
+        "파일url": "sample-doc.html?title=%EC%A7%95%EA%B3%84+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%983&date=2025-09-30"
+      }, {
+        "구분": "안전",
+        "문서명": "안전보건 관리규정",
+        "개정": "2026-07-15",
+        "파일url": "sample-doc.html?title=%EC%95%88%EC%A0%84%EB%B3%B4%EA%B1%B4+%EA%B4%80%EB%A6%AC%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%983&date=2026-07-15"
+      } ]
+    }, {
+      name: "운수4",
+      key: "운수4",
+      group: "B 법인",
+      docs: [ {
+        "구분": "정관·규정",
+        "문서명": "정관",
+        "개정": "2026-03-27",
+        "파일url": "sample-doc.html?title=%EC%A0%95%EA%B4%80&corp=%EC%9A%B4%EC%88%984&date=2026-03-27"
+      }, {
+        "구분": "정관·규정",
+        "문서명": "이사회 규정",
+        "개정": "2026-03-27",
+        "파일url": "sample-doc.html?title=%EC%9D%B4%EC%82%AC%ED%9A%8C+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%984&date=2026-03-27"
+      }, {
+        "구분": "정관·규정",
+        "문서명": "주식업무 규정",
+        "개정": "2025-11-14",
+        "파일url": "sample-doc.html?title=%EC%A3%BC%EC%8B%9D%EC%97%85%EB%AC%B4+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%984&date=2025-11-14"
+      }, {
+        "구분": "인사",
+        "문서명": "취업규칙",
+        "개정": "2026-07-01",
+        "파일url": "sample-doc.html?title=%EC%B7%A8%EC%97%85%EA%B7%9C%EC%B9%99&corp=%EC%9A%B4%EC%88%984&date=2026-07-01"
+      }, {
+        "구분": "인사",
+        "문서명": "인사 규정",
+        "개정": "2026-05-20",
+        "파일url": "sample-doc.html?title=%EC%9D%B8%EC%82%AC+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%984&date=2026-05-20"
+      }, {
+        "구분": "인사",
+        "문서명": "급여 규정",
+        "개정": "2026-05-20",
+        "파일url": "sample-doc.html?title=%EA%B8%89%EC%97%AC+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%984&date=2026-05-20"
+      }, {
+        "구분": "인사",
+        "문서명": "징계 규정",
+        "개정": "2025-09-30",
+        "파일url": "sample-doc.html?title=%EC%A7%95%EA%B3%84+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%984&date=2025-09-30"
+      }, {
+        "구분": "안전",
+        "문서명": "안전보건 관리규정",
+        "개정": "2026-07-15",
+        "파일url": "sample-doc.html?title=%EC%95%88%EC%A0%84%EB%B3%B4%EA%B1%B4+%EA%B4%80%EB%A6%AC%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%984&date=2026-07-15"
+      } ]
+    }, {
+      name: "운수5",
+      key: "운수5",
+      group: "B 법인",
+      docs: [ {
+        "구분": "정관·규정",
+        "문서명": "정관",
+        "개정": "2026-03-27",
+        "파일url": "sample-doc.html?title=%EC%A0%95%EA%B4%80&corp=%EC%9A%B4%EC%88%985&date=2026-03-27"
+      }, {
+        "구분": "정관·규정",
+        "문서명": "이사회 규정",
+        "개정": "2026-03-27",
+        "파일url": "sample-doc.html?title=%EC%9D%B4%EC%82%AC%ED%9A%8C+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%985&date=2026-03-27"
+      }, {
+        "구분": "정관·규정",
+        "문서명": "주식업무 규정",
+        "개정": "2025-11-14",
+        "파일url": "sample-doc.html?title=%EC%A3%BC%EC%8B%9D%EC%97%85%EB%AC%B4+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%985&date=2025-11-14"
+      }, {
+        "구분": "인사",
+        "문서명": "취업규칙",
+        "개정": "2026-07-01",
+        "파일url": "sample-doc.html?title=%EC%B7%A8%EC%97%85%EA%B7%9C%EC%B9%99&corp=%EC%9A%B4%EC%88%985&date=2026-07-01"
+      }, {
+        "구분": "인사",
+        "문서명": "인사 규정",
+        "개정": "2026-05-20",
+        "파일url": "sample-doc.html?title=%EC%9D%B8%EC%82%AC+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%985&date=2026-05-20"
+      }, {
+        "구분": "인사",
+        "문서명": "급여 규정",
+        "개정": "2026-05-20",
+        "파일url": "sample-doc.html?title=%EA%B8%89%EC%97%AC+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%985&date=2026-05-20"
+      }, {
+        "구분": "인사",
+        "문서명": "징계 규정",
+        "개정": "2025-09-30",
+        "파일url": "sample-doc.html?title=%EC%A7%95%EA%B3%84+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%985&date=2025-09-30"
+      }, {
+        "구분": "안전",
+        "문서명": "안전보건 관리규정",
+        "개정": "2026-07-15",
+        "파일url": "sample-doc.html?title=%EC%95%88%EC%A0%84%EB%B3%B4%EA%B1%B4+%EA%B4%80%EB%A6%AC%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%985&date=2026-07-15"
+      } ]
+    }, {
+      name: "운수6",
+      key: "운수6",
+      group: "B 법인",
+      docs: [ {
+        "구분": "정관·규정",
+        "문서명": "정관",
+        "개정": "2026-03-27",
+        "파일url": "sample-doc.html?title=%EC%A0%95%EA%B4%80&corp=%EC%9A%B4%EC%88%986&date=2026-03-27"
+      }, {
+        "구분": "정관·규정",
+        "문서명": "이사회 규정",
+        "개정": "2026-03-27",
+        "파일url": "sample-doc.html?title=%EC%9D%B4%EC%82%AC%ED%9A%8C+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%986&date=2026-03-27"
+      }, {
+        "구분": "정관·규정",
+        "문서명": "주식업무 규정",
+        "개정": "2025-11-14",
+        "파일url": "sample-doc.html?title=%EC%A3%BC%EC%8B%9D%EC%97%85%EB%AC%B4+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%986&date=2025-11-14"
+      }, {
+        "구분": "인사",
+        "문서명": "취업규칙",
+        "개정": "2026-07-01",
+        "파일url": "sample-doc.html?title=%EC%B7%A8%EC%97%85%EA%B7%9C%EC%B9%99&corp=%EC%9A%B4%EC%88%986&date=2026-07-01"
+      }, {
+        "구분": "인사",
+        "문서명": "인사 규정",
+        "개정": "2026-05-20",
+        "파일url": "sample-doc.html?title=%EC%9D%B8%EC%82%AC+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%986&date=2026-05-20"
+      }, {
+        "구분": "인사",
+        "문서명": "급여 규정",
+        "개정": "2026-05-20",
+        "파일url": "sample-doc.html?title=%EA%B8%89%EC%97%AC+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%986&date=2026-05-20"
+      }, {
+        "구분": "인사",
+        "문서명": "징계 규정",
+        "개정": "2025-09-30",
+        "파일url": "sample-doc.html?title=%EC%A7%95%EA%B3%84+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%986&date=2025-09-30"
+      }, {
+        "구분": "안전",
+        "문서명": "안전보건 관리규정",
+        "개정": "2026-07-15",
+        "파일url": "sample-doc.html?title=%EC%95%88%EC%A0%84%EB%B3%B4%EA%B1%B4+%EA%B4%80%EB%A6%AC%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%986&date=2026-07-15"
+      } ]
+    }, {
+      name: "운수7",
+      key: "운수7",
+      group: "B 법인",
+      docs: [ {
+        "구분": "정관·규정",
+        "문서명": "정관",
+        "개정": "2026-03-27",
+        "파일url": "sample-doc.html?title=%EC%A0%95%EA%B4%80&corp=%EC%9A%B4%EC%88%987&date=2026-03-27"
+      }, {
+        "구분": "정관·규정",
+        "문서명": "이사회 규정",
+        "개정": "2026-03-27",
+        "파일url": "sample-doc.html?title=%EC%9D%B4%EC%82%AC%ED%9A%8C+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%987&date=2026-03-27"
+      }, {
+        "구분": "정관·규정",
+        "문서명": "주식업무 규정",
+        "개정": "2025-11-14",
+        "파일url": "sample-doc.html?title=%EC%A3%BC%EC%8B%9D%EC%97%85%EB%AC%B4+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%987&date=2025-11-14"
+      }, {
+        "구분": "인사",
+        "문서명": "취업규칙",
+        "개정": "2026-07-01",
+        "파일url": "sample-doc.html?title=%EC%B7%A8%EC%97%85%EA%B7%9C%EC%B9%99&corp=%EC%9A%B4%EC%88%987&date=2026-07-01"
+      }, {
+        "구분": "인사",
+        "문서명": "인사 규정",
+        "개정": "2026-05-20",
+        "파일url": "sample-doc.html?title=%EC%9D%B8%EC%82%AC+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%987&date=2026-05-20"
+      }, {
+        "구분": "인사",
+        "문서명": "급여 규정",
+        "개정": "2026-05-20",
+        "파일url": "sample-doc.html?title=%EA%B8%89%EC%97%AC+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%987&date=2026-05-20"
+      }, {
+        "구분": "인사",
+        "문서명": "징계 규정",
+        "개정": "2025-09-30",
+        "파일url": "sample-doc.html?title=%EC%A7%95%EA%B3%84+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%987&date=2025-09-30"
+      }, {
+        "구분": "안전",
+        "문서명": "안전보건 관리규정",
+        "개정": "2026-07-15",
+        "파일url": "sample-doc.html?title=%EC%95%88%EC%A0%84%EB%B3%B4%EA%B1%B4+%EA%B4%80%EB%A6%AC%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%987&date=2026-07-15"
+      } ]
+    } ],
+    updatedAt: "2026-08-19 07:40"
+  }
+};
+</script>
+
+<script>
+(function() {
+  var D = window.__DUMMY__ || {};
+  function later(fn, v) {
+    setTimeout(function() {
+      try {
+        fn(v);
+      } catch (e) {
+        console.error(e);
+      }
+    }, 180);
+  }
+  function chain() {
+    var ok = null, fail = null;
+    var api = new Proxy({}, {
+      get: function(t, k) {
+        if (k === 'withSuccessHandler') return function(f) {
+          ok = f;
+          return api;
+        };
+        if (k === 'withFailureHandler') return function(f) {
+          fail = f;
+          return api;
+        };
+        if (k === 'withUserObject') return function() {
+          return api;
+        };
+        return function() {
+          var args = Array.prototype.slice.call(arguments);
+          var v = typeof D[k] === 'function' ? D[k].apply(null, args) : D[k];
+          if (v === undefined) v = null;
+          if (ok) later(ok, v);
+          return api;
+        };
+      }
+    });
+    return api;
+  }
+  window.google = window.google || {};
+  window.google.script = {
+    run: chain(),
+    host: {
+      close: function() {},
+      setHeight: function() {},
+      editor: {
+        focus: function() {}
+      }
+    },
+    url: {
+      getLocation: function(cb) {
+        later(cb, {
+          parameter: {},
+          hash: ''
+        });
+      }
+    },
+    history: {
+      push: function() {},
+      replace: function() {},
+      setChangeHandler: function() {}
+    }
+  };
+  document.addEventListener('click', function(e) {
+    var a = e.target.closest('a[href^="#dummy-"]');
+    if (!a) return;
+    e.preventDefault();
+    alert('예시 화면입니다.\n실제로는 이 버튼이 연결된 원본 문서를 새 탭으로 엽니다.\n공개용이라 원본 링크는 뺐습니다.');
+  }, true);
+})();
+</script>
+<script id="__boot" type="application/json">{"entities": [{"name": "KM(표준안)", "key": "KM(표준안)", "group": "KM(표준안)", "docs": [{"구분": "정관·규정", "문서명": "정관", "개정": "2026-03-27", "파일url": "sample-doc.html?title=%EC%A0%95%EA%B4%80&corp=KM%28%ED%91%9C%EC%A4%80%EC%95%88%29&date=2026-03-27"}, {"구분": "정관·규정", "문서명": "이사회 규정", "개정": "2026-03-27", "파일url": "sample-doc.html?title=%EC%9D%B4%EC%82%AC%ED%9A%8C+%EA%B7%9C%EC%A0%95&corp=KM%28%ED%91%9C%EC%A4%80%EC%95%88%29&date=2026-03-27"}, {"구분": "정관·규정", "문서명": "주식업무 규정", "개정": "2025-11-14", "파일url": "sample-doc.html?title=%EC%A3%BC%EC%8B%9D%EC%97%85%EB%AC%B4+%EA%B7%9C%EC%A0%95&corp=KM%28%ED%91%9C%EC%A4%80%EC%95%88%29&date=2025-11-14"}, {"구분": "인사", "문서명": "취업규칙", "개정": "2026-07-01", "파일url": "sample-doc.html?title=%EC%B7%A8%EC%97%85%EA%B7%9C%EC%B9%99&corp=KM%28%ED%91%9C%EC%A4%80%EC%95%88%29&date=2026-07-01"}, {"구분": "인사", "문서명": "인사 규정", "개정": "2026-05-20", "파일url": "sample-doc.html?title=%EC%9D%B8%EC%82%AC+%EA%B7%9C%EC%A0%95&corp=KM%28%ED%91%9C%EC%A4%80%EC%95%88%29&date=2026-05-20"}, {"구분": "인사", "문서명": "급여 규정", "개정": "2026-05-20", "파일url": "sample-doc.html?title=%EA%B8%89%EC%97%AC+%EA%B7%9C%EC%A0%95&corp=KM%28%ED%91%9C%EC%A4%80%EC%95%88%29&date=2026-05-20"}, {"구분": "인사", "문서명": "복리후생 규정", "개정": "2026-02-13", "파일url": "sample-doc.html?title=%EB%B3%B5%EB%A6%AC%ED%9B%84%EC%83%9D+%EA%B7%9C%EC%A0%95&corp=KM%28%ED%91%9C%EC%A4%80%EC%95%88%29&date=2026-02-13"}, {"구분": "인사", "문서명": "징계 규정", "개정": "2025-09-30", "파일url": "sample-doc.html?title=%EC%A7%95%EA%B3%84+%EA%B7%9C%EC%A0%95&corp=KM%28%ED%91%9C%EC%A4%80%EC%95%88%29&date=2025-09-30"}, {"구분": "재무", "문서명": "회계 규정", "개정": "2026-04-10", "파일url": "sample-doc.html?title=%ED%9A%8C%EA%B3%84+%EA%B7%9C%EC%A0%95&corp=KM%28%ED%91%9C%EC%A4%80%EC%95%88%29&date=2026-04-10"}, {"구분": "재무", "문서명": "예산 규정", "개정": "2026-04-10", "파일url": "sample-doc.html?title=%EC%98%88%EC%82%B0+%EA%B7%9C%EC%A0%95&corp=KM%28%ED%91%9C%EC%A4%80%EC%95%88%29&date=2026-04-10"}, {"구분": "재무", "문서명": "자금 관리 규정", "개정": "2026-01-22", "파일url": "sample-doc.html?title=%EC%9E%90%EA%B8%88+%EA%B4%80%EB%A6%AC+%EA%B7%9C%EC%A0%95&corp=KM%28%ED%91%9C%EC%A4%80%EC%95%88%29&date=2026-01-22"}, {"구분": "준법", "문서명": "윤리강령", "개정": "2026-06-05", "파일url": "sample-doc.html?title=%EC%9C%A4%EB%A6%AC%EA%B0%95%EB%A0%B9&corp=KM%28%ED%91%9C%EC%A4%80%EC%95%88%29&date=2026-06-05"}, {"구분": "준법", "문서명": "개인정보 보호 규정", "개정": "2026-06-05", "파일url": "sample-doc.html?title=%EA%B0%9C%EC%9D%B8%EC%A0%95%EB%B3%B4+%EB%B3%B4%ED%98%B8+%EA%B7%9C%EC%A0%95&corp=KM%28%ED%91%9C%EC%A4%80%EC%95%88%29&date=2026-06-05"}, {"구분": "준법", "문서명": "내부통제 규정", "개정": "2025-12-18", "파일url": "sample-doc.html?title=%EB%82%B4%EB%B6%80%ED%86%B5%EC%A0%9C+%EA%B7%9C%EC%A0%95&corp=KM%28%ED%91%9C%EC%A4%80%EC%95%88%29&date=2025-12-18"}, {"구분": "안전", "문서명": "안전보건 관리규정", "개정": "2026-07-15", "파일url": "sample-doc.html?title=%EC%95%88%EC%A0%84%EB%B3%B4%EA%B1%B4+%EA%B4%80%EB%A6%AC%EA%B7%9C%EC%A0%95&corp=KM%28%ED%91%9C%EC%A4%80%EC%95%88%29&date=2026-07-15"}, {"구분": "기타", "문서명": "문서관리 규정", "개정": "2025-08-11", "파일url": "sample-doc.html?title=%EB%AC%B8%EC%84%9C%EA%B4%80%EB%A6%AC+%EA%B7%9C%EC%A0%95&corp=KM%28%ED%91%9C%EC%A4%80%EC%95%88%29&date=2025-08-11"}, {"구분": "기타", "문서명": "인감 관리 규정", "개정": "2025-06-19", "파일url": "sample-doc.html?title=%EC%9D%B8%EA%B0%90+%EA%B4%80%EB%A6%AC+%EA%B7%9C%EC%A0%95&corp=KM%28%ED%91%9C%EC%A4%80%EC%95%88%29&date=2025-06-19"}]}, {"name": "A 법인", "key": "A 법인", "group": "A 법인", "docs": [{"구분": "정관·규정", "문서명": "정관", "개정": "2026-03-27", "파일url": "sample-doc.html?title=%EC%A0%95%EA%B4%80&corp=A+%EB%B2%95%EC%9D%B8&date=2026-03-27"}, {"구분": "정관·규정", "문서명": "이사회 규정", "개정": "2026-03-27", "파일url": "sample-doc.html?title=%EC%9D%B4%EC%82%AC%ED%9A%8C+%EA%B7%9C%EC%A0%95&corp=A+%EB%B2%95%EC%9D%B8&date=2026-03-27"}, {"구분": "정관·규정", "문서명": "주식업무 규정", "개정": "2025-11-14", "파일url": "sample-doc.html?title=%EC%A3%BC%EC%8B%9D%EC%97%85%EB%AC%B4+%EA%B7%9C%EC%A0%95&corp=A+%EB%B2%95%EC%9D%B8&date=2025-11-14"}, {"구분": "인사", "문서명": "취업규칙", "개정": "2026-07-01", "파일url": "sample-doc.html?title=%EC%B7%A8%EC%97%85%EA%B7%9C%EC%B9%99&corp=A+%EB%B2%95%EC%9D%B8&date=2026-07-01"}, {"구분": "인사", "문서명": "인사 규정", "개정": "2026-05-20", "파일url": "sample-doc.html?title=%EC%9D%B8%EC%82%AC+%EA%B7%9C%EC%A0%95&corp=A+%EB%B2%95%EC%9D%B8&date=2026-05-20"}, {"구분": "인사", "문서명": "급여 규정", "개정": "2026-05-20", "파일url": "sample-doc.html?title=%EA%B8%89%EC%97%AC+%EA%B7%9C%EC%A0%95&corp=A+%EB%B2%95%EC%9D%B8&date=2026-05-20"}, {"구분": "인사", "문서명": "복리후생 규정", "개정": "2026-02-13", "파일url": "sample-doc.html?title=%EB%B3%B5%EB%A6%AC%ED%9B%84%EC%83%9D+%EA%B7%9C%EC%A0%95&corp=A+%EB%B2%95%EC%9D%B8&date=2026-02-13"}, {"구분": "인사", "문서명": "징계 규정", "개정": "2025-09-30", "파일url": "sample-doc.html?title=%EC%A7%95%EA%B3%84+%EA%B7%9C%EC%A0%95&corp=A+%EB%B2%95%EC%9D%B8&date=2025-09-30"}, {"구분": "재무", "문서명": "회계 규정", "개정": "2026-04-10", "파일url": "sample-doc.html?title=%ED%9A%8C%EA%B3%84+%EA%B7%9C%EC%A0%95&corp=A+%EB%B2%95%EC%9D%B8&date=2026-04-10"}, {"구분": "재무", "문서명": "예산 규정", "개정": "2026-04-10", "파일url": "sample-doc.html?title=%EC%98%88%EC%82%B0+%EA%B7%9C%EC%A0%95&corp=A+%EB%B2%95%EC%9D%B8&date=2026-04-10"}, {"구분": "재무", "문서명": "자금 관리 규정", "개정": "2026-01-22", "파일url": "sample-doc.html?title=%EC%9E%90%EA%B8%88+%EA%B4%80%EB%A6%AC+%EA%B7%9C%EC%A0%95&corp=A+%EB%B2%95%EC%9D%B8&date=2026-01-22"}, {"구분": "준법", "문서명": "윤리강령", "개정": "2026-06-05", "파일url": "sample-doc.html?title=%EC%9C%A4%EB%A6%AC%EA%B0%95%EB%A0%B9&corp=A+%EB%B2%95%EC%9D%B8&date=2026-06-05"}, {"구분": "준법", "문서명": "개인정보 보호 규정", "개정": "2026-06-05", "파일url": "sample-doc.html?title=%EA%B0%9C%EC%9D%B8%EC%A0%95%EB%B3%B4+%EB%B3%B4%ED%98%B8+%EA%B7%9C%EC%A0%95&corp=A+%EB%B2%95%EC%9D%B8&date=2026-06-05"}, {"구분": "준법", "문서명": "내부통제 규정", "개정": "2025-12-18", "파일url": "sample-doc.html?title=%EB%82%B4%EB%B6%80%ED%86%B5%EC%A0%9C+%EA%B7%9C%EC%A0%95&corp=A+%EB%B2%95%EC%9D%B8&date=2025-12-18"}, {"구분": "기타", "문서명": "문서관리 규정", "개정": "2025-08-11", "파일url": "sample-doc.html?title=%EB%AC%B8%EC%84%9C%EA%B4%80%EB%A6%AC+%EA%B7%9C%EC%A0%95&corp=A+%EB%B2%95%EC%9D%B8&date=2025-08-11"}, {"구분": "기타", "문서명": "인감 관리 규정", "개정": "2025-06-19", "파일url": "sample-doc.html?title=%EC%9D%B8%EA%B0%90+%EA%B4%80%EB%A6%AC+%EA%B7%9C%EC%A0%95&corp=A+%EB%B2%95%EC%9D%B8&date=2025-06-19"}]}, {"name": "B 법인", "key": "B 법인", "group": "B 법인", "docs": [{"구분": "정관·규정", "문서명": "정관", "개정": "2026-03-27", "파일url": "sample-doc.html?title=%EC%A0%95%EA%B4%80&corp=B+%EB%B2%95%EC%9D%B8&date=2026-03-27"}, {"구분": "정관·규정", "문서명": "이사회 규정", "개정": "2026-03-27", "파일url": "sample-doc.html?title=%EC%9D%B4%EC%82%AC%ED%9A%8C+%EA%B7%9C%EC%A0%95&corp=B+%EB%B2%95%EC%9D%B8&date=2026-03-27"}, {"구분": "정관·규정", "문서명": "주식업무 규정", "개정": "2025-11-14", "파일url": "sample-doc.html?title=%EC%A3%BC%EC%8B%9D%EC%97%85%EB%AC%B4+%EA%B7%9C%EC%A0%95&corp=B+%EB%B2%95%EC%9D%B8&date=2025-11-14"}, {"구분": "인사", "문서명": "취업규칙", "개정": "2026-07-01", "파일url": "sample-doc.html?title=%EC%B7%A8%EC%97%85%EA%B7%9C%EC%B9%99&corp=B+%EB%B2%95%EC%9D%B8&date=2026-07-01"}, {"구분": "인사", "문서명": "인사 규정", "개정": "2026-05-20", "파일url": "sample-doc.html?title=%EC%9D%B8%EC%82%AC+%EA%B7%9C%EC%A0%95&corp=B+%EB%B2%95%EC%9D%B8&date=2026-05-20"}, {"구분": "인사", "문서명": "급여 규정", "개정": "2026-05-20", "파일url": "sample-doc.html?title=%EA%B8%89%EC%97%AC+%EA%B7%9C%EC%A0%95&corp=B+%EB%B2%95%EC%9D%B8&date=2026-05-20"}, {"구분": "인사", "문서명": "징계 규정", "개정": "2025-09-30", "파일url": "sample-doc.html?title=%EC%A7%95%EA%B3%84+%EA%B7%9C%EC%A0%95&corp=B+%EB%B2%95%EC%9D%B8&date=2025-09-30"}, {"구분": "재무", "문서명": "회계 규정", "개정": "2026-04-10", "파일url": "sample-doc.html?title=%ED%9A%8C%EA%B3%84+%EA%B7%9C%EC%A0%95&corp=B+%EB%B2%95%EC%9D%B8&date=2026-04-10"}, {"구분": "재무", "문서명": "예산 규정", "개정": "2026-04-10", "파일url": "sample-doc.html?title=%EC%98%88%EC%82%B0+%EA%B7%9C%EC%A0%95&corp=B+%EB%B2%95%EC%9D%B8&date=2026-04-10"}, {"구분": "재무", "문서명": "자금 관리 규정", "개정": "2026-01-22", "파일url": "sample-doc.html?title=%EC%9E%90%EA%B8%88+%EA%B4%80%EB%A6%AC+%EA%B7%9C%EC%A0%95&corp=B+%EB%B2%95%EC%9D%B8&date=2026-01-22"}, {"구분": "준법", "문서명": "윤리강령", "개정": "2026-06-05", "파일url": "sample-doc.html?title=%EC%9C%A4%EB%A6%AC%EA%B0%95%EB%A0%B9&corp=B+%EB%B2%95%EC%9D%B8&date=2026-06-05"}, {"구분": "준법", "문서명": "개인정보 보호 규정", "개정": "2026-06-05", "파일url": "sample-doc.html?title=%EA%B0%9C%EC%9D%B8%EC%A0%95%EB%B3%B4+%EB%B3%B4%ED%98%B8+%EA%B7%9C%EC%A0%95&corp=B+%EB%B2%95%EC%9D%B8&date=2026-06-05"}, {"구분": "안전", "문서명": "안전보건 관리규정", "개정": "2026-07-15", "파일url": "sample-doc.html?title=%EC%95%88%EC%A0%84%EB%B3%B4%EA%B1%B4+%EA%B4%80%EB%A6%AC%EA%B7%9C%EC%A0%95&corp=B+%EB%B2%95%EC%9D%B8&date=2026-07-15"}, {"구분": "기타", "문서명": "인감 관리 규정", "개정": "2025-06-19", "파일url": "sample-doc.html?title=%EC%9D%B8%EA%B0%90+%EA%B4%80%EB%A6%AC+%EA%B7%9C%EC%A0%95&corp=B+%EB%B2%95%EC%9D%B8&date=2025-06-19"}, {"구분": "기타", "문서명": "차량 운영 지침", "개정": "2026-04-28", "파일url": "sample-doc.html?title=%EC%B0%A8%EB%9F%89+%EC%9A%B4%EC%98%81+%EC%A7%80%EC%B9%A8&corp=B+%EB%B2%95%EC%9D%B8&date=2026-04-28"}]}, {"name": "C 법인", "key": "C 법인", "group": "C 법인", "docs": [{"구분": "정관·규정", "문서명": "정관", "개정": "2026-03-27", "파일url": "sample-doc.html?title=%EC%A0%95%EA%B4%80&corp=C+%EB%B2%95%EC%9D%B8&date=2026-03-27"}, {"구분": "정관·규정", "문서명": "이사회 규정", "개정": "2026-03-27", "파일url": "sample-doc.html?title=%EC%9D%B4%EC%82%AC%ED%9A%8C+%EA%B7%9C%EC%A0%95&corp=C+%EB%B2%95%EC%9D%B8&date=2026-03-27"}, {"구분": "정관·규정", "문서명": "주식업무 규정", "개정": "2025-11-14", "파일url": "sample-doc.html?title=%EC%A3%BC%EC%8B%9D%EC%97%85%EB%AC%B4+%EA%B7%9C%EC%A0%95&corp=C+%EB%B2%95%EC%9D%B8&date=2025-11-14"}, {"구분": "인사", "문서명": "취업규칙", "개정": "2026-07-01", "파일url": "sample-doc.html?title=%EC%B7%A8%EC%97%85%EA%B7%9C%EC%B9%99&corp=C+%EB%B2%95%EC%9D%B8&date=2026-07-01"}, {"구분": "인사", "문서명": "인사 규정", "개정": "2026-05-20", "파일url": "sample-doc.html?title=%EC%9D%B8%EC%82%AC+%EA%B7%9C%EC%A0%95&corp=C+%EB%B2%95%EC%9D%B8&date=2026-05-20"}, {"구분": "인사", "문서명": "급여 규정", "개정": "2026-05-20", "파일url": "sample-doc.html?title=%EA%B8%89%EC%97%AC+%EA%B7%9C%EC%A0%95&corp=C+%EB%B2%95%EC%9D%B8&date=2026-05-20"}, {"구분": "인사", "문서명": "복리후생 규정", "개정": "2026-02-13", "파일url": "sample-doc.html?title=%EB%B3%B5%EB%A6%AC%ED%9B%84%EC%83%9D+%EA%B7%9C%EC%A0%95&corp=C+%EB%B2%95%EC%9D%B8&date=2026-02-13"}, {"구분": "인사", "문서명": "징계 규정", "개정": "2025-09-30", "파일url": "sample-doc.html?title=%EC%A7%95%EA%B3%84+%EA%B7%9C%EC%A0%95&corp=C+%EB%B2%95%EC%9D%B8&date=2025-09-30"}, {"구분": "재무", "문서명": "회계 규정", "개정": "2026-04-10", "파일url": "sample-doc.html?title=%ED%9A%8C%EA%B3%84+%EA%B7%9C%EC%A0%95&corp=C+%EB%B2%95%EC%9D%B8&date=2026-04-10"}, {"구분": "재무", "문서명": "예산 규정", "개정": "2026-04-10", "파일url": "sample-doc.html?title=%EC%98%88%EC%82%B0+%EA%B7%9C%EC%A0%95&corp=C+%EB%B2%95%EC%9D%B8&date=2026-04-10"}, {"구분": "재무", "문서명": "자금 관리 규정", "개정": "2026-01-22", "파일url": "sample-doc.html?title=%EC%9E%90%EA%B8%88+%EA%B4%80%EB%A6%AC+%EA%B7%9C%EC%A0%95&corp=C+%EB%B2%95%EC%9D%B8&date=2026-01-22"}, {"구분": "준법", "문서명": "윤리강령", "개정": "2026-06-05", "파일url": "sample-doc.html?title=%EC%9C%A4%EB%A6%AC%EA%B0%95%EB%A0%B9&corp=C+%EB%B2%95%EC%9D%B8&date=2026-06-05"}, {"구분": "준법", "문서명": "개인정보 보호 규정", "개정": "2026-06-05", "파일url": "sample-doc.html?title=%EA%B0%9C%EC%9D%B8%EC%A0%95%EB%B3%B4+%EB%B3%B4%ED%98%B8+%EA%B7%9C%EC%A0%95&corp=C+%EB%B2%95%EC%9D%B8&date=2026-06-05"}, {"구분": "준법", "문서명": "내부통제 규정", "개정": "2025-12-18", "파일url": "sample-doc.html?title=%EB%82%B4%EB%B6%80%ED%86%B5%EC%A0%9C+%EA%B7%9C%EC%A0%95&corp=C+%EB%B2%95%EC%9D%B8&date=2025-12-18"}, {"구분": "안전", "문서명": "안전보건 관리규정", "개정": "2026-07-15", "파일url": "sample-doc.html?title=%EC%95%88%EC%A0%84%EB%B3%B4%EA%B1%B4+%EA%B4%80%EB%A6%AC%EA%B7%9C%EC%A0%95&corp=C+%EB%B2%95%EC%9D%B8&date=2026-07-15"}, {"구분": "기타", "문서명": "문서관리 규정", "개정": "2025-08-11", "파일url": "sample-doc.html?title=%EB%AC%B8%EC%84%9C%EA%B4%80%EB%A6%AC+%EA%B7%9C%EC%A0%95&corp=C+%EB%B2%95%EC%9D%B8&date=2025-08-11"}, {"구분": "기타", "문서명": "차량 운영 지침", "개정": "2026-04-28", "파일url": "sample-doc.html?title=%EC%B0%A8%EB%9F%89+%EC%9A%B4%EC%98%81+%EC%A7%80%EC%B9%A8&corp=C+%EB%B2%95%EC%9D%B8&date=2026-04-28"}]}, {"name": "D 법인", "key": "D 법인", "group": "D 법인", "docs": [{"구분": "정관·규정", "문서명": "정관", "개정": "2026-03-27", "파일url": "sample-doc.html?title=%EC%A0%95%EA%B4%80&corp=D+%EB%B2%95%EC%9D%B8&date=2026-03-27"}, {"구분": "정관·규정", "문서명": "이사회 규정", "개정": "2026-03-27", "파일url": "sample-doc.html?title=%EC%9D%B4%EC%82%AC%ED%9A%8C+%EA%B7%9C%EC%A0%95&corp=D+%EB%B2%95%EC%9D%B8&date=2026-03-27"}, {"구분": "인사", "문서명": "취업규칙", "개정": "2026-07-01", "파일url": "sample-doc.html?title=%EC%B7%A8%EC%97%85%EA%B7%9C%EC%B9%99&corp=D+%EB%B2%95%EC%9D%B8&date=2026-07-01"}, {"구분": "인사", "문서명": "인사 규정", "개정": "2026-05-20", "파일url": "sample-doc.html?title=%EC%9D%B8%EC%82%AC+%EA%B7%9C%EC%A0%95&corp=D+%EB%B2%95%EC%9D%B8&date=2026-05-20"}, {"구분": "인사", "문서명": "급여 규정", "개정": "2026-05-20", "파일url": "sample-doc.html?title=%EA%B8%89%EC%97%AC+%EA%B7%9C%EC%A0%95&corp=D+%EB%B2%95%EC%9D%B8&date=2026-05-20"}, {"구분": "인사", "문서명": "복리후생 규정", "개정": "2026-02-13", "파일url": "sample-doc.html?title=%EB%B3%B5%EB%A6%AC%ED%9B%84%EC%83%9D+%EA%B7%9C%EC%A0%95&corp=D+%EB%B2%95%EC%9D%B8&date=2026-02-13"}, {"구분": "인사", "문서명": "징계 규정", "개정": "2025-09-30", "파일url": "sample-doc.html?title=%EC%A7%95%EA%B3%84+%EA%B7%9C%EC%A0%95&corp=D+%EB%B2%95%EC%9D%B8&date=2025-09-30"}, {"구분": "재무", "문서명": "회계 규정", "개정": "2026-04-10", "파일url": "sample-doc.html?title=%ED%9A%8C%EA%B3%84+%EA%B7%9C%EC%A0%95&corp=D+%EB%B2%95%EC%9D%B8&date=2026-04-10"}, {"구분": "재무", "문서명": "자금 관리 규정", "개정": "2026-01-22", "파일url": "sample-doc.html?title=%EC%9E%90%EA%B8%88+%EA%B4%80%EB%A6%AC+%EA%B7%9C%EC%A0%95&corp=D+%EB%B2%95%EC%9D%B8&date=2026-01-22"}, {"구분": "준법", "문서명": "윤리강령", "개정": "2026-06-05", "파일url": "sample-doc.html?title=%EC%9C%A4%EB%A6%AC%EA%B0%95%EB%A0%B9&corp=D+%EB%B2%95%EC%9D%B8&date=2026-06-05"}, {"구분": "준법", "문서명": "개인정보 보호 규정", "개정": "2026-06-05", "파일url": "sample-doc.html?title=%EA%B0%9C%EC%9D%B8%EC%A0%95%EB%B3%B4+%EB%B3%B4%ED%98%B8+%EA%B7%9C%EC%A0%95&corp=D+%EB%B2%95%EC%9D%B8&date=2026-06-05"}, {"구분": "안전", "문서명": "안전보건 관리규정", "개정": "2026-07-15", "파일url": "sample-doc.html?title=%EC%95%88%EC%A0%84%EB%B3%B4%EA%B1%B4+%EA%B4%80%EB%A6%AC%EA%B7%9C%EC%A0%95&corp=D+%EB%B2%95%EC%9D%B8&date=2026-07-15"}, {"구분": "기타", "문서명": "차량 운영 지침", "개정": "2026-04-28", "파일url": "sample-doc.html?title=%EC%B0%A8%EB%9F%89+%EC%9A%B4%EC%98%81+%EC%A7%80%EC%B9%A8&corp=D+%EB%B2%95%EC%9D%B8&date=2026-04-28"}]}, {"name": "E 법인", "key": "E 법인", "group": "E 법인", "docs": [{"구분": "정관·규정", "문서명": "정관", "개정": "2026-03-27", "파일url": "sample-doc.html?title=%EC%A0%95%EA%B4%80&corp=E+%EB%B2%95%EC%9D%B8&date=2026-03-27"}, {"구분": "인사", "문서명": "취업규칙", "개정": "2026-07-01", "파일url": "sample-doc.html?title=%EC%B7%A8%EC%97%85%EA%B7%9C%EC%B9%99&corp=E+%EB%B2%95%EC%9D%B8&date=2026-07-01"}, {"구분": "인사", "문서명": "인사 규정", "개정": "2026-05-20", "파일url": "sample-doc.html?title=%EC%9D%B8%EC%82%AC+%EA%B7%9C%EC%A0%95&corp=E+%EB%B2%95%EC%9D%B8&date=2026-05-20"}, {"구분": "인사", "문서명": "징계 규정", "개정": "2025-09-30", "파일url": "sample-doc.html?title=%EC%A7%95%EA%B3%84+%EA%B7%9C%EC%A0%95&corp=E+%EB%B2%95%EC%9D%B8&date=2025-09-30"}, {"구분": "준법", "문서명": "윤리강령", "개정": "2026-06-05", "파일url": "sample-doc.html?title=%EC%9C%A4%EB%A6%AC%EA%B0%95%EB%A0%B9&corp=E+%EB%B2%95%EC%9D%B8&date=2026-06-05"}, {"구분": "준법", "문서명": "개인정보 보호 규정", "개정": "2026-06-05", "파일url": "sample-doc.html?title=%EA%B0%9C%EC%9D%B8%EC%A0%95%EB%B3%B4+%EB%B3%B4%ED%98%B8+%EA%B7%9C%EC%A0%95&corp=E+%EB%B2%95%EC%9D%B8&date=2026-06-05"}, {"구분": "안전", "문서명": "안전보건 관리규정", "개정": "2026-07-15", "파일url": "sample-doc.html?title=%EC%95%88%EC%A0%84%EB%B3%B4%EA%B1%B4+%EA%B4%80%EB%A6%AC%EA%B7%9C%EC%A0%95&corp=E+%EB%B2%95%EC%9D%B8&date=2026-07-15"}]}, {"name": "운수1", "key": "운수1", "group": "B 법인", "docs": [{"구분": "정관·규정", "문서명": "정관", "개정": "2026-03-27", "파일url": "sample-doc.html?title=%EC%A0%95%EA%B4%80&corp=%EC%9A%B4%EC%88%981&date=2026-03-27"}, {"구분": "정관·규정", "문서명": "이사회 규정", "개정": "2026-03-27", "파일url": "sample-doc.html?title=%EC%9D%B4%EC%82%AC%ED%9A%8C+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%981&date=2026-03-27"}, {"구분": "정관·규정", "문서명": "주식업무 규정", "개정": "2025-11-14", "파일url": "sample-doc.html?title=%EC%A3%BC%EC%8B%9D%EC%97%85%EB%AC%B4+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%981&date=2025-11-14"}, {"구분": "인사", "문서명": "취업규칙", "개정": "2026-07-01", "파일url": "sample-doc.html?title=%EC%B7%A8%EC%97%85%EA%B7%9C%EC%B9%99&corp=%EC%9A%B4%EC%88%981&date=2026-07-01"}, {"구분": "인사", "문서명": "인사 규정", "개정": "2026-05-20", "파일url": "sample-doc.html?title=%EC%9D%B8%EC%82%AC+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%981&date=2026-05-20"}, {"구분": "인사", "문서명": "급여 규정", "개정": "2026-05-20", "파일url": "sample-doc.html?title=%EA%B8%89%EC%97%AC+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%981&date=2026-05-20"}, {"구분": "인사", "문서명": "징계 규정", "개정": "2025-09-30", "파일url": "sample-doc.html?title=%EC%A7%95%EA%B3%84+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%981&date=2025-09-30"}, {"구분": "안전", "문서명": "안전보건 관리규정", "개정": "2026-07-15", "파일url": "sample-doc.html?title=%EC%95%88%EC%A0%84%EB%B3%B4%EA%B1%B4+%EA%B4%80%EB%A6%AC%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%981&date=2026-07-15"}]}, {"name": "운수2", "key": "운수2", "group": "B 법인", "docs": [{"구분": "정관·규정", "문서명": "정관", "개정": "2026-03-27", "파일url": "sample-doc.html?title=%EC%A0%95%EA%B4%80&corp=%EC%9A%B4%EC%88%982&date=2026-03-27"}, {"구분": "정관·규정", "문서명": "이사회 규정", "개정": "2026-03-27", "파일url": "sample-doc.html?title=%EC%9D%B4%EC%82%AC%ED%9A%8C+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%982&date=2026-03-27"}, {"구분": "정관·규정", "문서명": "주식업무 규정", "개정": "2025-11-14", "파일url": "sample-doc.html?title=%EC%A3%BC%EC%8B%9D%EC%97%85%EB%AC%B4+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%982&date=2025-11-14"}, {"구분": "인사", "문서명": "취업규칙", "개정": "2026-07-01", "파일url": "sample-doc.html?title=%EC%B7%A8%EC%97%85%EA%B7%9C%EC%B9%99&corp=%EC%9A%B4%EC%88%982&date=2026-07-01"}, {"구분": "인사", "문서명": "인사 규정", "개정": "2026-05-20", "파일url": "sample-doc.html?title=%EC%9D%B8%EC%82%AC+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%982&date=2026-05-20"}, {"구분": "인사", "문서명": "급여 규정", "개정": "2026-05-20", "파일url": "sample-doc.html?title=%EA%B8%89%EC%97%AC+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%982&date=2026-05-20"}, {"구분": "인사", "문서명": "징계 규정", "개정": "2025-09-30", "파일url": "sample-doc.html?title=%EC%A7%95%EA%B3%84+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%982&date=2025-09-30"}, {"구분": "안전", "문서명": "안전보건 관리규정", "개정": "2026-07-15", "파일url": "sample-doc.html?title=%EC%95%88%EC%A0%84%EB%B3%B4%EA%B1%B4+%EA%B4%80%EB%A6%AC%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%982&date=2026-07-15"}]}, {"name": "운수3", "key": "운수3", "group": "B 법인", "docs": [{"구분": "정관·규정", "문서명": "정관", "개정": "2026-03-27", "파일url": "sample-doc.html?title=%EC%A0%95%EA%B4%80&corp=%EC%9A%B4%EC%88%983&date=2026-03-27"}, {"구분": "정관·규정", "문서명": "이사회 규정", "개정": "2026-03-27", "파일url": "sample-doc.html?title=%EC%9D%B4%EC%82%AC%ED%9A%8C+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%983&date=2026-03-27"}, {"구분": "정관·규정", "문서명": "주식업무 규정", "개정": "2025-11-14", "파일url": "sample-doc.html?title=%EC%A3%BC%EC%8B%9D%EC%97%85%EB%AC%B4+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%983&date=2025-11-14"}, {"구분": "인사", "문서명": "취업규칙", "개정": "2026-07-01", "파일url": "sample-doc.html?title=%EC%B7%A8%EC%97%85%EA%B7%9C%EC%B9%99&corp=%EC%9A%B4%EC%88%983&date=2026-07-01"}, {"구분": "인사", "문서명": "인사 규정", "개정": "2026-05-20", "파일url": "sample-doc.html?title=%EC%9D%B8%EC%82%AC+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%983&date=2026-05-20"}, {"구분": "인사", "문서명": "급여 규정", "개정": "2026-05-20", "파일url": "sample-doc.html?title=%EA%B8%89%EC%97%AC+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%983&date=2026-05-20"}, {"구분": "인사", "문서명": "징계 규정", "개정": "2025-09-30", "파일url": "sample-doc.html?title=%EC%A7%95%EA%B3%84+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%983&date=2025-09-30"}, {"구분": "안전", "문서명": "안전보건 관리규정", "개정": "2026-07-15", "파일url": "sample-doc.html?title=%EC%95%88%EC%A0%84%EB%B3%B4%EA%B1%B4+%EA%B4%80%EB%A6%AC%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%983&date=2026-07-15"}]}, {"name": "운수4", "key": "운수4", "group": "B 법인", "docs": [{"구분": "정관·규정", "문서명": "정관", "개정": "2026-03-27", "파일url": "sample-doc.html?title=%EC%A0%95%EA%B4%80&corp=%EC%9A%B4%EC%88%984&date=2026-03-27"}, {"구분": "정관·규정", "문서명": "이사회 규정", "개정": "2026-03-27", "파일url": "sample-doc.html?title=%EC%9D%B4%EC%82%AC%ED%9A%8C+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%984&date=2026-03-27"}, {"구분": "정관·규정", "문서명": "주식업무 규정", "개정": "2025-11-14", "파일url": "sample-doc.html?title=%EC%A3%BC%EC%8B%9D%EC%97%85%EB%AC%B4+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%984&date=2025-11-14"}, {"구분": "인사", "문서명": "취업규칙", "개정": "2026-07-01", "파일url": "sample-doc.html?title=%EC%B7%A8%EC%97%85%EA%B7%9C%EC%B9%99&corp=%EC%9A%B4%EC%88%984&date=2026-07-01"}, {"구분": "인사", "문서명": "인사 규정", "개정": "2026-05-20", "파일url": "sample-doc.html?title=%EC%9D%B8%EC%82%AC+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%984&date=2026-05-20"}, {"구분": "인사", "문서명": "급여 규정", "개정": "2026-05-20", "파일url": "sample-doc.html?title=%EA%B8%89%EC%97%AC+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%984&date=2026-05-20"}, {"구분": "인사", "문서명": "징계 규정", "개정": "2025-09-30", "파일url": "sample-doc.html?title=%EC%A7%95%EA%B3%84+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%984&date=2025-09-30"}, {"구분": "안전", "문서명": "안전보건 관리규정", "개정": "2026-07-15", "파일url": "sample-doc.html?title=%EC%95%88%EC%A0%84%EB%B3%B4%EA%B1%B4+%EA%B4%80%EB%A6%AC%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%984&date=2026-07-15"}]}, {"name": "운수5", "key": "운수5", "group": "B 법인", "docs": [{"구분": "정관·규정", "문서명": "정관", "개정": "2026-03-27", "파일url": "sample-doc.html?title=%EC%A0%95%EA%B4%80&corp=%EC%9A%B4%EC%88%985&date=2026-03-27"}, {"구분": "정관·규정", "문서명": "이사회 규정", "개정": "2026-03-27", "파일url": "sample-doc.html?title=%EC%9D%B4%EC%82%AC%ED%9A%8C+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%985&date=2026-03-27"}, {"구분": "정관·규정", "문서명": "주식업무 규정", "개정": "2025-11-14", "파일url": "sample-doc.html?title=%EC%A3%BC%EC%8B%9D%EC%97%85%EB%AC%B4+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%985&date=2025-11-14"}, {"구분": "인사", "문서명": "취업규칙", "개정": "2026-07-01", "파일url": "sample-doc.html?title=%EC%B7%A8%EC%97%85%EA%B7%9C%EC%B9%99&corp=%EC%9A%B4%EC%88%985&date=2026-07-01"}, {"구분": "인사", "문서명": "인사 규정", "개정": "2026-05-20", "파일url": "sample-doc.html?title=%EC%9D%B8%EC%82%AC+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%985&date=2026-05-20"}, {"구분": "인사", "문서명": "급여 규정", "개정": "2026-05-20", "파일url": "sample-doc.html?title=%EA%B8%89%EC%97%AC+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%985&date=2026-05-20"}, {"구분": "인사", "문서명": "징계 규정", "개정": "2025-09-30", "파일url": "sample-doc.html?title=%EC%A7%95%EA%B3%84+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%985&date=2025-09-30"}, {"구분": "안전", "문서명": "안전보건 관리규정", "개정": "2026-07-15", "파일url": "sample-doc.html?title=%EC%95%88%EC%A0%84%EB%B3%B4%EA%B1%B4+%EA%B4%80%EB%A6%AC%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%985&date=2026-07-15"}]}, {"name": "운수6", "key": "운수6", "group": "B 법인", "docs": [{"구분": "정관·규정", "문서명": "정관", "개정": "2026-03-27", "파일url": "sample-doc.html?title=%EC%A0%95%EA%B4%80&corp=%EC%9A%B4%EC%88%986&date=2026-03-27"}, {"구분": "정관·규정", "문서명": "이사회 규정", "개정": "2026-03-27", "파일url": "sample-doc.html?title=%EC%9D%B4%EC%82%AC%ED%9A%8C+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%986&date=2026-03-27"}, {"구분": "정관·규정", "문서명": "주식업무 규정", "개정": "2025-11-14", "파일url": "sample-doc.html?title=%EC%A3%BC%EC%8B%9D%EC%97%85%EB%AC%B4+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%986&date=2025-11-14"}, {"구분": "인사", "문서명": "취업규칙", "개정": "2026-07-01", "파일url": "sample-doc.html?title=%EC%B7%A8%EC%97%85%EA%B7%9C%EC%B9%99&corp=%EC%9A%B4%EC%88%986&date=2026-07-01"}, {"구분": "인사", "문서명": "인사 규정", "개정": "2026-05-20", "파일url": "sample-doc.html?title=%EC%9D%B8%EC%82%AC+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%986&date=2026-05-20"}, {"구분": "인사", "문서명": "급여 규정", "개정": "2026-05-20", "파일url": "sample-doc.html?title=%EA%B8%89%EC%97%AC+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%986&date=2026-05-20"}, {"구분": "인사", "문서명": "징계 규정", "개정": "2025-09-30", "파일url": "sample-doc.html?title=%EC%A7%95%EA%B3%84+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%986&date=2025-09-30"}, {"구분": "안전", "문서명": "안전보건 관리규정", "개정": "2026-07-15", "파일url": "sample-doc.html?title=%EC%95%88%EC%A0%84%EB%B3%B4%EA%B1%B4+%EA%B4%80%EB%A6%AC%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%986&date=2026-07-15"}]}, {"name": "운수7", "key": "운수7", "group": "B 법인", "docs": [{"구분": "정관·규정", "문서명": "정관", "개정": "2026-03-27", "파일url": "sample-doc.html?title=%EC%A0%95%EA%B4%80&corp=%EC%9A%B4%EC%88%987&date=2026-03-27"}, {"구분": "정관·규정", "문서명": "이사회 규정", "개정": "2026-03-27", "파일url": "sample-doc.html?title=%EC%9D%B4%EC%82%AC%ED%9A%8C+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%987&date=2026-03-27"}, {"구분": "정관·규정", "문서명": "주식업무 규정", "개정": "2025-11-14", "파일url": "sample-doc.html?title=%EC%A3%BC%EC%8B%9D%EC%97%85%EB%AC%B4+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%987&date=2025-11-14"}, {"구분": "인사", "문서명": "취업규칙", "개정": "2026-07-01", "파일url": "sample-doc.html?title=%EC%B7%A8%EC%97%85%EA%B7%9C%EC%B9%99&corp=%EC%9A%B4%EC%88%987&date=2026-07-01"}, {"구분": "인사", "문서명": "인사 규정", "개정": "2026-05-20", "파일url": "sample-doc.html?title=%EC%9D%B8%EC%82%AC+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%987&date=2026-05-20"}, {"구분": "인사", "문서명": "급여 규정", "개정": "2026-05-20", "파일url": "sample-doc.html?title=%EA%B8%89%EC%97%AC+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%987&date=2026-05-20"}, {"구분": "인사", "문서명": "징계 규정", "개정": "2025-09-30", "파일url": "sample-doc.html?title=%EC%A7%95%EA%B3%84+%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%987&date=2025-09-30"}, {"구분": "안전", "문서명": "안전보건 관리규정", "개정": "2026-07-15", "파일url": "sample-doc.html?title=%EC%95%88%EC%A0%84%EB%B3%B4%EA%B1%B4+%EA%B4%80%EB%A6%AC%EA%B7%9C%EC%A0%95&corp=%EC%9A%B4%EC%88%987&date=2026-07-15"}]}], "updatedAt": "2026-08-19 07:40"}</script>
+<script>
+var BOOT_DATA = function() {
+  try {
+    var b = document.getElementById('__boot');
+    if (!b) return null;
+    var s = (b.textContent || '').trim();
+    return s && s.charAt(0) !== '<' ? JSON.parse(s) : null;
+  } catch (e) {
+    return null;
+  }
+}();
+
+var DATA = null, GROUPS = [], NAMEDREGS = [], ETCDOCS = [], ETCCATS = [], sel = {
+  type: 'overview'
+}, sub = {}, q = '';
+
+var loading = false, toastTimer = null;
+
+var REG_MIN = 3;
+
+var ENTPAL = [ [ '#3d5f92', '#eef3fa', '#2f4b75' ], [ '#2f7d6b', '#e9f5f2', '#245f52' ], [ '#8c4f77', '#f7edf4', '#6d3d5c' ], [ '#2b6f8f', '#e9f3f8', '#215771' ], [ '#6b5aa6', '#f0eefa', '#524482' ], [ '#a3565b', '#faedee', '#7f4247' ] ];
+
+var ENT_SLOT = {
+  'KM(표준안)': 0,
+  'KM 표준안': 0,
+  KM: 0,
+  'A 법인': 1,
+  'C 법인': 2,
+  'D 법인': 3,
+  'E 법인': 4,
+  'B 법인': 5
+};
+
+function entPal(name, i) {
+  var k = ENT_SLOT[name], n = (k == null ? i : k) | 0;
+  return ENTPAL[(n % ENTPAL.length + ENTPAL.length) % ENTPAL.length];
+}
+
+function palVars(name, i) {
+  var p = entPal(name, i);
+  return '--e:' + p[0] + ';--e-bg:' + p[1] + ';--e-fg:' + p[2];
+}
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function(c) {
+    return {
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    }[c];
+  });
+}
+
+function jq(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\\/g, '\\\\').replace(/\r?\n/g, ' ').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+}
+
+function debounce(fn, ms) {
+  var t;
+  return function() {
+    var a = arguments, c = this;
+    clearTimeout(t);
+    t = setTimeout(function() {
+      fn.apply(c, a);
+    }, ms || 120);
+  };
+}
+
+function showToast(msg, type) {
+  var el = document.getElementById('toast');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'toast';
+    el.className = 'km-toast';
+    el.setAttribute('role', 'status');
+    el.setAttribute('aria-live', 'polite');
+    document.body.appendChild(el);
+  }
+  el.textContent = msg;
+  el.className = 'km-toast show' + (type === 'error' ? ' km-toast--error' : type === 'ok' ? ' km-toast--ok' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function() {
+    el.classList.remove('show');
+  }, 3200);
+}
+
+function errorText(e) {
+  return e && e.message ? e.message : String(e || '알 수 없는 오류');
+}
+
+function callServer(method, args, onOk, onFail, timeoutMs) {
+  var done = false, timer;
+  function settle(fn, v) {
+    if (done) return;
+    done = true;
+    clearTimeout(timer);
+    fn(v);
+  }
+  timer = setTimeout(function() {
+    settle(onFail, new Error('요청 시간이 초과되었습니다. 네트워크를 확인한 뒤 다시 시도해 주세요.'));
+  }, timeoutMs || 2e4);
+  try {
+    var r = google.script.run.withSuccessHandler(function(v) {
+      settle(onOk, v);
+    }).withFailureHandler(function(e) {
+      settle(onFail, e);
+    });
+    r[method].apply(r, args || []);
+  } catch (e) {
+    settle(onFail, e);
+  }
+}
+
+function setLoading(on) {
+  loading = on;
+  var main = document.getElementById('main'), btn = document.getElementById('refreshBtn');
+  if (main) main.setAttribute('aria-busy', on ? 'true' : 'false');
+  if (btn) {
+    btn.disabled = on;
+    btn.textContent = on ? '↻ 불러오는 중…' : '↻ 새로고침';
+  }
+}
+
+function retryHTML(msg) {
+  return '<div class="km-retry" role="alert"><p class="km-empty__title">데이터를 불러오지 못했습니다</p><p>' + esc(msg) + '</p><button class="km-btn" type="button" onclick="load(false)">다시 시도</button></div>';
+}
+
+function markText(value, term) {
+  var raw = String(value == null ? '' : value), needle = String(term || '').toLowerCase();
+  if (!needle) return esc(raw);
+  var low = raw.toLowerCase(), from = 0, out = '', at;
+  while ((at = low.indexOf(needle, from)) >= 0) {
+    out += esc(raw.slice(from, at)) + '<mark>' + esc(raw.slice(at, at + needle.length)) + '</mark>';
+    from = at + needle.length;
+  }
+  return out + esc(raw.slice(from));
+}
+
+function initial(n) {
+  var s = String(n || '·').replace(/[^A-Za-z가-힣0-9]/g, '');
+  var lat = s.match(/^[A-Za-z0-9]+/);
+  if (lat) return esc(lat[0].slice(0, 3));
+  return esc(s.slice(0, 2) || String(n || '·').slice(0, 1));
+}
+
+function entByName(n) {
+  return (DATA.entities || []).filter(function(e) {
+    return e.name === n;
+  })[0];
+}
+
+function gIndex(name) {
+  for (var i = 0; i < GROUPS.length; i++) if (GROUPS[i].name === name) return i;
+  return 0;
+}
+
+function isEtcGubun(g) {
+  g = (g || '').trim();
+  return !g || /^etc\.?$/i.test(g) || g === '기타';
+}
+
+function allDocs() {
+  var out = [];
+  (DATA && DATA.entities || []).forEach(function(e) {
+    (e.docs || []).forEach(function(d) {
+      out.push(d);
+    });
+  });
+  return out;
+}
+
+function load(force) {
+  if (loading) return;
+  var preShown = !!DATA;
+  if (!preShown) document.getElementById('main').innerHTML = skeletonHTML();
+  setLoading(true);
+  callServer('getDashboardData', [ !!force ], function(d) {
+    setLoading(false);
+    if (!d || !Array.isArray(d.entities)) {
+      var invalid = new Error('응답 데이터 형식이 올바르지 않습니다.');
+      if (preShown) showToast(invalid.message, 'error'); else document.getElementById('main').innerHTML = retryHTML(invalid.message);
+      return;
+    }
+    boot(d, preShown);
+    if (force) showToast('최신 데이터로 새로고침했습니다.', 'ok');
+  }, function(e) {
+    setLoading(false);
+    var msg = errorText(e);
+    if (preShown) showToast('새로고침하지 못했습니다. 기존 데이터를 유지합니다. ' + msg, 'error'); else document.getElementById('main').innerHTML = retryHTML(msg);
+  }, 3e4);
+}
+
+function skeletonHTML() {
+  var cards = '';
+  for (var i = 0; i < 6; i++) cards += '<div class="sk-card"></div>';
+  var regs = '';
+  for (var j = 0; j < 10; j++) regs += '<div class="sk-card" style="min-height:52px"></div>';
+  return '<div class="main-inner"><div class="seclabel">법인별</div><div class="grid">' + cards + '</div>' + '<div class="seclabel">규정별</div><div class="reggrid">' + regs + '</div></div>';
+}
+
+function setSide(open) {
+  document.body.classList.toggle('side-hidden', !open);
+  document.getElementById('sideToggle').setAttribute('aria-expanded', open ? 'true' : 'false');
+  syncThumb();
+}
+
+function toggleSide() {
+  setSide(document.body.classList.contains('side-hidden'));
+}
+
+function openSide() {
+  setSide(true);
+}
+
+function setPv(open) {
+  document.body.classList.toggle('pv-hidden', !open);
+}
+
+var PVURL = '';
+
+var PV_MQ = window.matchMedia('(min-width:1081px)');
+
+function toPreviewUrl(u) {
+  if (!u) return '';
+  var m = u.match(/\/(document|spreadsheets|presentation)\/d\/([^/?#]+)/);
+  if (m) return 'https://docs.google.com/' + m[1] + '/d/' + m[2] + '/preview';
+  m = u.match(/drive\.google\.com\/file\/d\/([^/?#]+)/);
+  if (m) return '#dummy-drive' + m[1] + '/preview';
+  m = u.match(/[?&]id=([^&]+)/);
+  if (m && /drive\.google\.com/.test(u)) return '#dummy-drive' + m[1] + '/preview';
+  return u;
+}
+
+function markRow(el) {
+  var p = document.querySelector('tr.rowsel');
+  if (p) p.classList.remove('rowsel');
+  var tr = el && el.closest ? el.closest('tr') : null;
+  if (tr) tr.classList.add('rowsel');
+}
+
+function openPreview(url, name, el, label) {
+  if (!url) return;
+  if (!PV_MQ.matches) {
+    window.open(url, '_blank');
+    return;
+  }
+  PVURL = url;
+  setPv(true);
+  document.getElementById('pvempty').classList.add('hide');
+  document.getElementById('pvtitle').textContent = name || '문서';
+  document.getElementById('pvlabel').textContent = label || '문서 미리보기';
+  var ld = document.getElementById('pvload');
+  ld.innerHTML = '<div class="km-spinner"></div>문서 불러오는 중…';
+  ld.classList.remove('hide');
+  var fr = document.getElementById('pvframe');
+  fr.onload = function() {
+    clearTimeout(window.__pvT);
+    ld.classList.add('hide');
+  };
+  fr.src = toPreviewUrl(url);
+  clearTimeout(window.__pvT);
+  window.__pvT = setTimeout(function() {
+    if (!ld.classList.contains('hide')) ld.innerHTML = '이 문서는 미리보기를 표시할 수 없어요.<br><br><button class="km-btn" onclick="pvFull()">⤢ 새 탭에서 열기</button>';
+  }, 7e3);
+  markRow(el);
+}
+
+function pvFull() {
+  if (PVURL) window.open(PVURL, '_blank');
+}
+
+function pvClose() {
+  setPv(false);
+  document.getElementById('pvempty').classList.remove('hide');
+  document.getElementById('pvload').classList.add('hide');
+  document.getElementById('pvtitle').textContent = '선택된 문서 없음';
+  document.getElementById('pvlabel').textContent = '문서 미리보기';
+  clearTimeout(window.__pvT);
+  var fr = document.getElementById('pvframe');
+  fr.src = 'about:blank';
+  PVURL = '';
+  var p = document.querySelector('tr.rowsel');
+  if (p) p.classList.remove('rowsel');
+}
+
+PV_MQ.addEventListener('change', function(e) {
+  if (!e.matches && PVURL) pvClose();
+});
+
+function lsGet(k) {
+  try {
+    return window.localStorage.getItem(k);
+  } catch (e) {
+    return null;
+  }
+}
+
+function lsSet(k, v) {
+  try {
+    window.localStorage.setItem(k, v);
+  } catch (e) {}
+}
+
+function lsDel(k) {
+  try {
+    window.localStorage.removeItem(k);
+  } catch (e) {}
+}
+
+var PV_W_KEY = 'pv_w_v1', PV_MIN = 360;
+
+function pvMaxWidth() {
+  var reserve = 360 + (document.body.classList.contains('side-hidden') ? 0 : 224);
+  return Math.max(PV_MIN, window.innerWidth - reserve);
+}
+
+function pvApplyWidth(px, save) {
+  var w = Math.round(Math.min(pvMaxWidth(), Math.max(PV_MIN, px)));
+  document.documentElement.style.setProperty('--pv-w', w + 'px');
+  var h = document.getElementById('pvresize');
+  if (h) {
+    h.setAttribute('aria-valuenow', String(w));
+    h.setAttribute('aria-valuemin', String(PV_MIN));
+    h.setAttribute('aria-valuemax', String(pvMaxWidth()));
+  }
+  if (save) lsSet(PV_W_KEY, String(w));
+  return w;
+}
+
+function pvResetWidth() {
+  document.documentElement.style.removeProperty('--pv-w');
+  lsDel(PV_W_KEY);
+}
+
+function pvWidthNow() {
+  var el = document.getElementById('preview');
+  return el ? el.getBoundingClientRect().width : 0;
+}
+
+var PV_ZOOMS = [ 100, 110, 125, 150, 175, 200, 250, 300 ], PV_Z_KEY = 'pv_zoom_v1', PV_Z_DEFAULT = 125, pvZoom = PV_Z_DEFAULT;
+
+function pvApplyZoom(z, save) {
+  var lo = PV_ZOOMS[0], hi = PV_ZOOMS[PV_ZOOMS.length - 1];
+  pvZoom = Math.min(hi, Math.max(lo, Math.round(z) || PV_Z_DEFAULT));
+  var s = pvZoom / 100, fr = document.getElementById('pvframe');
+  if (fr) {
+    fr.style.width = 100 / s + '%';
+    fr.style.height = 100 / s + '%';
+    fr.style.transform = s === 1 ? 'none' : 'scale(' + s + ')';
+  }
+  var lab = document.getElementById('pvzval');
+  if (lab) lab.textContent = pvZoom + '%';
+  var bo = document.getElementById('pvzoomout'), bi = document.getElementById('pvzoomin');
+  if (bo) bo.disabled = pvZoom <= lo;
+  if (bi) bi.disabled = pvZoom >= hi;
+  if (save) lsSet(PV_Z_KEY, String(pvZoom));
+}
+
+function pvZoomStep(dir) {
+  var next = null, i;
+  if (dir > 0) {
+    for (i = 0; i < PV_ZOOMS.length; i++) {
+      if (PV_ZOOMS[i] > pvZoom) {
+        next = PV_ZOOMS[i];
+        break;
+      }
+    }
+  } else {
+    for (i = PV_ZOOMS.length - 1; i >= 0; i--) {
+      if (PV_ZOOMS[i] < pvZoom) {
+        next = PV_ZOOMS[i];
+        break;
+      }
+    }
+  }
+  if (next != null) pvApplyZoom(next, true);
+}
+
+(function initPvControls() {
+  var h = document.getElementById('pvresize');
+  var saved = parseInt(lsGet(PV_W_KEY) || '', 10);
+  if (isFinite(saved) && saved > 0) pvApplyWidth(saved, false);
+  pvApplyZoom(parseInt(lsGet(PV_Z_KEY) || '', 10) || PV_Z_DEFAULT, false);
+  if (!h) return;
+  var dragging = false;
+  function start(e) {
+    if (!PV_MQ.matches) return;
+    dragging = true;
+    document.body.classList.add('pv-dragging');
+    h.classList.add('dragging');
+    try {
+      h.setPointerCapture(e.pointerId);
+    } catch (err) {}
+    e.preventDefault();
+  }
+  function move(e) {
+    if (!dragging) return;
+    pvApplyWidth(window.innerWidth - e.clientX, false);
+    e.preventDefault();
+  }
+  function end(e) {
+    if (!dragging) return;
+    dragging = false;
+    document.body.classList.remove('pv-dragging');
+    h.classList.remove('dragging');
+    try {
+      h.releasePointerCapture(e.pointerId);
+    } catch (err) {}
+    pvApplyWidth(pvWidthNow(), true);
+  }
+  h.addEventListener('pointerdown', start);
+  h.addEventListener('pointermove', move);
+  h.addEventListener('pointerup', end);
+  h.addEventListener('pointercancel', end);
+  h.addEventListener('dblclick', function() {
+    pvResetWidth();
+  });
+  h.addEventListener('keydown', function(e) {
+    var step = e.shiftKey ? 64 : 24, cur = pvWidthNow();
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      pvApplyWidth(cur + step, true);
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      pvApplyWidth(cur - step, true);
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      pvResetWidth();
+    }
+  });
+  window.addEventListener('resize', debounce(function() {
+    if (!PV_MQ.matches) return;
+    var w = parseInt(lsGet(PV_W_KEY) || '', 10);
+    if (isFinite(w) && w > 0) pvApplyWidth(w, false);
+  }, 150));
+})();
+
+function boot(d, keepView) {
+  DATA = d;
+  var gmap = {}, gOrder = [];
+  (d.entities || []).forEach(function(e) {
+    if (!gmap[e.group]) {
+      gmap[e.group] = {
+        name: e.group,
+        ents: [],
+        docs: 0
+      };
+      gOrder.push(e.group);
+    }
+    gmap[e.group].ents.push(e);
+    gmap[e.group].docs += (e.docs || []).length;
+  });
+  GROUPS = gOrder.map(function(g, i) {
+    var o = gmap[g];
+    o.multi = o.ents.length > 1;
+    o.boche = o.ents.filter(function(e) {
+      return e.name === g;
+    })[0] || o.ents[0];
+    o.pal = palVars(o.name, i);
+    return o;
+  });
+  var agg = {}, regOrder = [];
+  (d.entities || []).forEach(function(e) {
+    (e.docs || []).forEach(function(x) {
+      var key = isEtcGubun(x.구분) ? '' : x.구분.trim();
+      if (!agg[key]) {
+        agg[key] = {
+          corps: {},
+          docs: []
+        };
+        if (key) regOrder.push(key);
+      }
+      agg[key].corps[e.name] = 1;
+      agg[key].docs.push(Object.assign({
+        __corp: e.name
+      }, x));
+    });
+  });
+  NAMEDREGS = [];
+  ETCDOCS = [];
+  regOrder.forEach(function(k) {
+    var r = agg[k];
+    var nc = Object.keys(r.corps).length;
+    if (nc >= REG_MIN) NAMEDREGS.push({
+      key: k,
+      corps: nc,
+      docs: r.docs
+    }); else ETCDOCS = ETCDOCS.concat(r.docs);
+  });
+  if (agg['']) ETCDOCS = ETCDOCS.concat(agg[''].docs);
+  var etcMap = {}, etcSeen = [];
+  ETCDOCS.forEach(function(doc) {
+    var raw = (doc.구분 || '').trim(), key = raw || '__미분류';
+    if (!etcMap[key]) {
+      etcMap[key] = [];
+      etcSeen.push(key);
+    }
+    etcMap[key].push(doc);
+  });
+  ETCCATS = etcSeen.map(function(key) {
+    return {
+      key: key,
+      label: key === '__미분류' ? '미분류' : key,
+      docs: etcMap[key]
+    };
+  });
+  if (!keepView) {
+    sel = {
+      type: 'overview'
+    };
+    q = '';
+    document.getElementById('q').value = '';
+  }
+  render();
+}
+
+var THMAP = {
+  corp: '법인',
+  '구분': '구분',
+  '문서명': '문서명',
+  '개정': '개정일자'
+};
+
+var CTR = {
+  '개정': 1
+};
+
+var ENT_COLS = [ '문서명', '개정' ];
+
+var REG_COLS = [ 'corp', '문서명', '개정' ];
+
+var ETC_COLS = [ 'corp', '구분', '문서명', '개정' ];
+
+function withGroupKey(docs, field) {
+  field = field || '구분';
+  var cur = '';
+  return (docs || []).map(function(d) {
+    var g = (d[field] || '').trim();
+    if (field === '구분') {
+      if (g) cur = g;
+    } else {
+      cur = g || '미분류';
+    }
+    return {
+      d: d,
+      g: cur
+    };
+  });
+}
+
+function groupedOK(tagged) {
+  var runs = 0, last = null, seen = {}, distinct = 0;
+  tagged.forEach(function(t) {
+    if (t.g !== last) {
+      runs++;
+      last = t.g;
+    }
+    if (!seen[t.g]) {
+      seen[t.g] = 1;
+      distinct++;
+    }
+  });
+  return runs === distinct && distinct > 1 && tagged.length >= distinct * 1.6;
+}
+
+function docLabel(d) {
+  var parts = [];
+  if (d.__corp) parts.push(d.__corp);
+  if (d.구분) parts.push(d.구분);
+  return parts.join(' · ') || '문서';
+}
+
+function cellHTML(c, d) {
+  if (c === 'corp') return '<td class="corp">' + markText(d.__corp, q) + '</td>';
+  if (c === '구분') return '<td class="gubun">' + markText(d.구분, q) + '</td>';
+  if (c === '문서명') return '<td class="docname wname">' + markText(d.문서명, q) + '</td>';
+  if (c === '개정') return '<td class="rev center">' + esc(d.개정) + '</td>';
+  return '<td></td>';
+}
+
+function tableHTML(docs, cols, opt) {
+  opt = opt || {};
+  docs = docs || [];
+  var field = opt.groupField || '구분';
+  var tagged = withGroupKey(docs, field);
+  var useGroups = opt.forceGroup ? tagged.length > 0 : !!opt.group && groupedOK(tagged);
+  var cs = useGroups ? cols.filter(function(c) {
+    return c !== field;
+  }) : cols;
+  var head = '<tr>' + cs.map(function(c) {
+    var cls = c === '문서명' ? 'wname' : CTR[c] ? 'center' : '';
+    return '<th' + (cls ? ' class="' + cls + '"' : '') + ' scope="col">' + THMAP[c] + '</th>';
+  }).join('') + '</tr>';
+  var rows = '', lastG = null, runCount = {};
+  if (useGroups) tagged.forEach(function(t) {
+    runCount[t.g] = (runCount[t.g] || 0) + 1;
+  });
+  tagged.forEach(function(t) {
+    var d = t.d;
+    if (useGroups && t.g !== lastG) {
+      lastG = t.g;
+      rows += '<tr class="grouprow"><td colspan="' + cs.length + '">' + markText(t.g || '기타', q) + '<span class="n">' + runCount[t.g] + '</span></td></tr>';
+    }
+    var cls = d.파일url ? ' class="clk"' : '';
+    var attr = '';
+    if (d.파일url) {
+      attr = ' tabindex="0" role="link" aria-label="' + esc((d.문서명 || d.구분 || '문서') + ' 미리보기 열기') + '"' + ' onclick="openPreview(\'' + jq(d.파일url) + '\',\'' + jq(d.문서명 || d.구분 || '문서') + '\',this,\'' + jq(docLabel(d)) + '\')"';
+    }
+    rows += '<tr' + cls + attr + '>' + cs.map(function(c) {
+      return cellHTML(c, d);
+    }).join('') + '</tr>';
+  });
+  if (!rows) rows = '<tr><td colspan="' + cs.length + '" class="emptycell">문서 없음</td></tr>';
+  return '<div class="table-wrap"><table><thead>' + head + '</thead><tbody>' + rows + '</tbody></table></div>';
+}
+
+function panel(body) {
+  return '<section class="panel">' + body + '</section>';
+}
+
+function pageHead(title, meta, avHTML) {
+  return '<div class="page-head">' + (avHTML || '') + '<h1 class="page-title">' + title + '</h1>' + (meta ? '<span class="page-meta">' + esc(meta) + '</span>' : '') + '</div>';
+}
+
+function groupLabel(g) {
+  return g.multi ? g.name + ' & 운수사' : g.name;
+}
+
+function navItem(opts) {
+  return '<div class="nav' + (opts.active ? ' active' : '') + (opts.open ? ' open' : '') + '"' + (opts.style ? ' style="' + opts.style + '"' : '') + ' onclick="' + opts.onclick + '">' + (opts.dot ? '<span class="dot"></span>' : opts.ico ? '<span class="ico">' + opts.ico + '</span>' : '') + '<span class="nm">' + esc(opts.label) + '</span>' + (opts.caret ? '<span class="car">▶</span>' : opts.count == null ? '' : '<span class="cnt">' + opts.count + '</span>') + '</div>';
+}
+
+function renderSide() {
+  var h = navItem({
+    label: '개요',
+    ico: '▦',
+    active: sel.type === 'overview' && !q,
+    onclick: 'goOverview()'
+  });
+  h += navItem({
+    label: '전체 보기',
+    ico: '▤',
+    active: sel.type === 'all' && !q,
+    onclick: 'goAll()',
+    count: allDocs().length
+  });
+  h += '<div class="slabel">법인별 상세보기</div>';
+  GROUPS.forEach(function(g) {
+    var act = !q && (sel.type === 'group' && sel.group === g.name || sel.type === 'entity' && entByName(sel.name) && entByName(sel.name).group === g.name);
+    if (!g.multi) {
+      h += navItem({
+        label: g.name,
+        dot: 1,
+        style: g.pal,
+        active: act,
+        onclick: 'goEntity(\'' + jq(g.name) + '\')',
+        count: g.docs
+      });
+    } else {
+      h += navItem({
+        label: groupLabel(g),
+        dot: 1,
+        style: g.pal,
+        active: act,
+        open: act,
+        caret: 1,
+        onclick: 'goGroup(\'' + jq(g.name) + '\')'
+      });
+      if (act) {
+        h += '<div class="subnav">';
+        g.ents.forEach(function(e) {
+          var sa = sel.type === 'group' && sel.group === g.name && (sub[g.name] || g.boche.name) === e.name;
+          h += navItem({
+            label: e.name,
+            dot: 1,
+            style: g.pal,
+            active: sa,
+            onclick: 'goSub(\'' + jq(g.name) + '\',\'' + jq(e.name) + '\')',
+            count: (e.docs || []).length
+          });
+        });
+        h += '</div>';
+      }
+    }
+  });
+  h += '<div class="slabel">규정별 상세보기</div>';
+  NAMEDREGS.forEach(function(r) {
+    var act = !q && sel.type === 'reg' && sel.reg === r.key;
+    h += navItem({
+      label: r.key,
+      ico: '§',
+      active: act,
+      onclick: 'goReg(\'' + jq(r.key) + '\')',
+      count: r.corps
+    });
+  });
+  var etcActive = !q && sel.type === 'reg' && sel.reg === '__기타';
+  h += navItem({
+    label: '기타',
+    ico: '⋯',
+    active: etcActive,
+    open: etcActive,
+    caret: 1,
+    onclick: 'goReg(\'__기타\')'
+  });
+  if (etcActive && ETCCATS.length) {
+    h += '<div class="subnav">';
+    ETCCATS.forEach(function(cat) {
+      h += navItem({
+        label: cat.label,
+        ico: '–',
+        active: sel.etcCat === cat.key,
+        onclick: 'goEtcCategory(\'' + jq(cat.key) + '\')',
+        count: cat.docs.length
+      });
+    });
+    h += '</div>';
+  }
+  document.getElementById('side').innerHTML = h;
+}
+
+function renderOverview() {
+  var cards = '';
+  GROUPS.forEach(function(g) {
+    var click = g.multi ? 'goGroup(\'' + jq(g.name) + '\')' : 'goEntity(\'' + jq(g.name) + '\')';
+    cards += '<article class="ecard" style="' + g.pal + '" onclick="' + click + '">' + '<span class="av">' + initial(g.name) + '</span>' + '<span class="nm">' + esc(g.name) + (g.multi ? '<span class="grp">운수사 포함</span>' : '') + '</span></article>';
+  });
+  var regs = '';
+  NAMEDREGS.forEach(function(r) {
+    regs += '<article class="rcard" onclick="goReg(\'' + jq(r.key) + '\')">' + '<span class="rs">§</span><span class="rn">' + esc(r.key) + '</span></article>';
+  });
+  regs += '<article class="rcard" onclick="goReg(\'__기타\')"><span class="rs">⋯</span><span class="rn">기타</span></article>';
+  return '<div class="main-inner"><div class="seclabel">법인별</div><div class="grid">' + cards + '</div>' + '<div class="seclabel">규정별</div><div class="reggrid">' + regs + '</div></div>';
+}
+
+function avHTML(name, style) {
+  return '<span class="av" style="' + (style || '') + '">' + initial(name) + '</span>';
+}
+
+function renderAll() {
+  var docs = [];
+  (DATA.entities || []).forEach(function(e) {
+    (e.docs || []).forEach(function(d) {
+      docs.push(Object.assign({
+        __corp: e.name
+      }, d));
+    });
+  });
+  return pageHead('전체 보기', docs.length + '건') + panel(tableHTML(docs, ETC_COLS));
+}
+
+function renderEntity(en) {
+  var g = GROUPS[gIndex(en.group)];
+  return pageHead(esc(en.name), (en.docs || []).length + '건', avHTML(en.name, g ? g.pal : '')) + panel(tableHTML(en.docs, ENT_COLS));
+}
+
+function renderGroup(gname) {
+  var g = GROUPS[gIndex(gname)];
+  var cur = sub[gname] || g.boche.name;
+  var en = entByName(cur) || g.boche;
+  var tabs = g.ents.map(function(e) {
+    var a = e.name === cur, bo = e.name === gname;
+    return '<button class="seg-btn' + (a ? ' active' : '') + '" type="button" role="tab" aria-selected="' + (a ? 'true' : 'false') + '" onclick="goSub(\'' + jq(gname) + '\',\'' + jq(e.name) + '\')">' + esc(e.name) + (bo ? '<span class="bo">본체</span>' : '') + '</button>';
+  }).join('');
+  return pageHead(esc(groupLabel(g)), (en.docs || []).length + '건', avHTML(g.name, g.pal)) + '<div class="segment" role="tablist" aria-label="' + esc(groupLabel(g)) + ' 법인 선택"><span class="seg-thumb" aria-hidden="true"></span>' + tabs + '</div>' + panel(tableHTML(en.docs, ENT_COLS));
+}
+
+function renderEtc() {
+  var picked = sel.etcCat ? ETCCATS.filter(function(cat) {
+    return cat.key === sel.etcCat;
+  })[0] : null;
+  var docs = picked ? picked.docs : ETCDOCS;
+  var title = picked ? '기타 · ' + picked.label : '기타';
+  var h = pageHead(esc(title), docs.length + '건', avHTML('⋯'));
+  if (!docs.length) return h + panel('<div class="km-empty"><p class="km-empty__title">기타 문서가 없습니다</p></div>');
+  if (picked) return h + panel(tableHTML(docs, REG_COLS));
+  var grouped = [];
+  ETCCATS.forEach(function(cat) {
+    grouped = grouped.concat(cat.docs);
+  });
+  return h + panel(tableHTML(grouped, ETC_COLS, {
+    groupField: '구분',
+    forceGroup: true
+  }));
+}
+
+function renderReg(key) {
+  if (key === '__기타') return renderEtc();
+  var r = NAMEDREGS.filter(function(x) {
+    return x.key === key;
+  })[0];
+  if (!r) return renderAll();
+  return pageHead(esc(key), r.docs.length + '건', '<span class="av">§</span>') + panel(tableHTML(r.docs, REG_COLS));
+}
+
+function searchRank(text, query) {
+  text = String(text || '').toLowerCase();
+  query = String(query || '').toLowerCase();
+  if (text === query) return 0;
+  if (text.indexOf(query) === 0) return 1;
+  return text.indexOf(query) >= 0 ? 2 : 3;
+}
+
+function renderSearch(query) {
+  var ql = query.toLowerCase(), res = [], seq = 0;
+  (DATA.entities || []).forEach(function(e) {
+    (e.docs || []).forEach(function(d) {
+      var fields = [ e.name, d.구분, d.문서명 ], hay = fields.join(' ').toLowerCase(), rank = 3;
+      fields.forEach(function(v) {
+        rank = Math.min(rank, searchRank(v, ql));
+      });
+      if (hay.indexOf(ql) >= 0) res.push(Object.assign({
+        __corp: e.name,
+        __rank: rank,
+        __seq: seq
+      }, d));
+      seq++;
+    });
+  });
+  res.sort(function(a, b) {
+    return a.__rank - b.__rank || a.__seq - b.__seq;
+  });
+  setCount(res.length);
+  var head = pageHead('“' + esc(query) + '”', res.length + '건');
+  if (!res.length) return head + panel('<div class="km-empty"><p class="km-empty__title">검색 결과가 없습니다</p><p>다른 규정명·문서명·법인명으로 검색해 보세요.</p><button class="km-btn km-btn--primary" type="button" onclick="clearSearch()">검색어 지우기</button></div>');
+  return head + panel(tableHTML(res, ETC_COLS));
+}
+
+function setCount(n) {
+  document.getElementById('resultCount').textContent = n == null ? '' : n + '건';
+  document.getElementById('resultStatus').textContent = n == null ? '' : '검색 결과 ' + n + '건';
+}
+
+function syncThumb() {
+  var seg = document.querySelector('.segment');
+  if (!seg) return;
+  var b = seg.querySelector('.seg-btn.active'), t = seg.querySelector('.seg-thumb');
+  if (!b || !t) return;
+  t.style.width = b.offsetWidth + 'px';
+  t.style.transform = 'translateX(' + b.offsetLeft + 'px)';
+}
+
+function mountThumb() {
+  var seg = document.querySelector('.segment');
+  if (!seg) return;
+  var t = seg.querySelector('.seg-thumb');
+  if (!t) return;
+  t.style.transition = 'none';
+  syncThumb();
+  requestAnimationFrame(function() {
+    t.style.transition = '';
+  });
+}
+
+function enhanceInteractive() {
+  document.querySelectorAll('.nav,.ecard,.rcard').forEach(function(el) {
+    el.setAttribute('role', 'button');
+    el.setAttribute('tabindex', '0');
+    if (el.classList.contains('active')) el.setAttribute('aria-current', 'true');
+  });
+}
+
+function render() {
+  q = document.getElementById('q').value.trim();
+  renderSide();
+  var m = document.getElementById('main');
+  if (q) {
+    m.innerHTML = renderSearch(q);
+  } else {
+    setCount(null);
+    if (sel.type === 'overview') m.innerHTML = renderOverview(); else if (sel.type === 'all') m.innerHTML = renderAll(); else if (sel.type === 'entity') {
+      var e = entByName(sel.name);
+      m.innerHTML = e ? renderEntity(e) : renderAll();
+    } else if (sel.type === 'group') m.innerHTML = renderGroup(sel.group); else if (sel.type === 'reg') m.innerHTML = renderReg(sel.reg);
+  }
+  enhanceInteractive();
+  mountThumb();
+  m.setAttribute('aria-busy', 'false');
+  m.scrollTop = 0;
+}
+
+function goOverview() {
+  sel = {
+    type: 'overview'
+  };
+  clearQ();
+  render();
+}
+
+function goAll() {
+  sel = {
+    type: 'all'
+  };
+  openSide();
+  clearQ();
+  render();
+}
+
+function goEntity(n) {
+  sel = {
+    type: 'entity',
+    name: n
+  };
+  openSide();
+  clearQ();
+  render();
+}
+
+function goGroup(g) {
+  sel = {
+    type: 'group',
+    group: g
+  };
+  openSide();
+  clearQ();
+  render();
+}
+
+function goSub(g, n) {
+  sub[g] = n;
+  sel = {
+    type: 'group',
+    group: g
+  };
+  openSide();
+  clearQ();
+  render();
+}
+
+function goReg(k) {
+  sel = {
+    type: 'reg',
+    reg: k
+  };
+  openSide();
+  clearQ();
+  render();
+}
+
+function goEtcCategory(k) {
+  sel = {
+    type: 'reg',
+    reg: '__기타',
+    etcCat: k
+  };
+  openSide();
+  clearQ();
+  render();
+}
+
+function clearQ() {
+  q = '';
+  document.getElementById('q').value = '';
+}
+
+function clearSearch() {
+  clearQ();
+  render();
+  document.getElementById('q').focus();
+}
+
+var debouncedRender = debounce(render, 120);
+
+document.addEventListener('DOMContentLoaded', function() {
+  document.getElementById('main').innerHTML = skeletonHTML();
+  if (BOOT_DATA && Array.isArray(BOOT_DATA.entities)) {
+    boot(BOOT_DATA, false);
+  } else {
+    load(false);
+  }
+});
+
+document.addEventListener('input', function(e) {
+  if (e.target && e.target.id === 'q') debouncedRender();
+});
+
+window.addEventListener('resize', debounce(syncThumb, 120));
+
+document.addEventListener('keydown', function(e) {
+  var active = document.activeElement, typing = active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.tagName === 'SELECT' || active.isContentEditable);
+  var hotkey = (e.metaKey || e.ctrlKey) && (e.key === 'k' || e.key === 'K');
+  if (hotkey || e.key === '/' && !typing && !e.metaKey && !e.ctrlKey && !e.altKey) {
+    e.preventDefault();
+    document.getElementById('q').focus();
+    document.getElementById('q').select();
+    return;
+  }
+  if ((e.key === 't' || e.key === 'T') && !typing && !e.metaKey && !e.ctrlKey && !e.altKey) {
+    e.preventDefault();
+    toggleSide();
+    return;
+  }
+  if (e.key === 'Escape') {
+    if (PVURL) {
+      pvClose();
+      document.getElementById('q').focus();
+    } else if (document.getElementById('q').value) {
+      clearSearch();
+    }
+    return;
+  }
+  if (PVURL && !typing && !e.metaKey && !e.ctrlKey && !e.altKey) {
+    if (e.key === '+' || e.key === '=') {
+      e.preventDefault();
+      pvZoomStep(1);
+      return;
+    }
+    if (e.key === '-' || e.key === '_') {
+      e.preventDefault();
+      pvZoomStep(-1);
+      return;
+    }
+  }
+  var el = e.target;
+  if ((e.key === 'Enter' || e.key === ' ') && el && el.matches && el.matches('.nav,.ecard,.rcard,.appbar__brand,tr.clk')) {
+    e.preventDefault();
+    el.click();
+    return;
+  }
+  if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && el && el.matches && el.matches('tr.clk')) {
+    var rows = Array.prototype.slice.call(document.querySelectorAll('tr.clk')), idx = rows.indexOf(el), next = e.key === 'ArrowDown' ? idx + 1 : idx - 1;
+    if (rows[next]) {
+      e.preventDefault();
+      rows[next].focus();
+    }
+  }
+});
+</script>
+</body>
+</html>

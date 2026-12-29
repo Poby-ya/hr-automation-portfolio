@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>행성 통합 대시보드</title>
+<meta name="description" content="카카오모빌리티 행성지원팀에서 만든 자회사 관리 대시보드를 예시 데이터로 재현했습니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block">
+<link rel="stylesheet" href="assets/hub.css">
+<link rel="stylesheet" href="assets/page.css">
+</head>
+<body>
+<header class="top">
+  <div class="w">
+    <div>
+      <h1>흩어진 자회사 자료를 한 화면에 모은 대시보드</h1>
+      <p>카카오모빌리티 행성지원팀에서 자회사 13곳의 조직도, 인력, 계약, 규정을 관리하려고 만들었습니다.</p>
+    </div>
+    <dl>
+      <dt>기간</dt><dd>2025.12 ~ 2026.08</dd>
+      <dt>만든 화면</dt><dd>통합 대시보드와 화면 8개</dd>
+      <dt>방식</dt><dd>직접 기획하고 AI로 제작</dd>
+    </dl>
+  </div>
+</header>
+
+<main>
+<div class="stage" id="dashboard">
+  <p class="stage-note w">아래 버튼을 누르면 화면이 열립니다. 이름, 법인, 숫자는 모두 예시입니다.</p>
+<div class="hubwrap">
+<div class="container" id="main-container">
+  <div class="dashboard-header">
+    <h1>
+      <span class="dashboard-title-text">행성 통합 대시보드</span>
+      <span class="preload-status">(화면 로딩 완료 <span id="preload-count">10/10</span>)</span>
+    </h1>
+    <div class="dashboard-actions" aria-label="대시보드 요청">
+      <button type="button" class="dashboard-request-btn is-secondary" data-modal="manual">설명서</button>
+      <button type="button" class="dashboard-request-btn is-secondary" data-modal="authlog">권한 로그</button>
+      <button type="button" class="dashboard-request-btn is-secondary" data-modal="accesslog">접속 로그</button>
+      <button type="button" class="dashboard-request-btn" data-modal="reqaccess">추가 권한 요청하기</button>
+      <button type="button" class="dashboard-request-btn" data-modal="reqfix">수정 요청하기</button>
+    </div>
+  </div>
+
+  <div class="menu-dashboard">
+    <!-- ── 통합 조직도 ── -->
+    <section class="menu-group-panel org-overview-panel">
+      <div class="menu-group-header">
+        <div class="section-label label-sub menu-group-title org-title-line">
+          <span class="material-icons" aria-hidden="true">account_tree</span>
+          <span>통합 조직도</span>
+          <span class="index-update-line">
+            <span>Last Updated : 2026년 7월 31일</span>
+            <button type="button" class="update-meta-btn" data-modal="editmeta">수정</button>
+          </span>
+        </div>
+        <button id="btn-main-search" data-modal="search" title="자회사 전체 근로자 검색 (Ctrl+K 또는 /)">
+          <span class="material-icons" aria-hidden="true">search</span>
+          <span class="main-search-label">자회사 전체 근로자 검색 <span class="main-search-shortcut">(단축키 : /)</span></span>
+        </button>
+      </div>
+
+      <div class="org-overview-grid">
+        <div class="org-card org-action-card">
+          <div class="menu-row org-single-row">
+            <button class="menu-btn btn-theme-hq org-action-btn" data-screen="org-hq">
+              <span class="org-icon org-icon-hq" aria-hidden="true">
+                <svg viewBox="0 0 48 48" focusable="false">
+                  <path d="M24 5c7 4.8 11 11.3 11 19.2 0 7.2-3.6 13.1-11 18.8-7.4-5.7-11-11.6-11-18.8C13 16.3 17 9.8 24 5Z" fill="currentColor" opacity=".10"/>
+                  <path d="M24 5c7 4.8 11 11.3 11 19.2 0 7.2-3.6 13.1-11 18.8-7.4-5.7-11-11.6-11-18.8C13 16.3 17 9.8 24 5Z" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"/>
+                  <circle cx="24" cy="18.5" r="4.8" fill="#fff" stroke="currentColor" stroke-width="2.5"/>
+                  <path d="M14.6 25.4 7.8 31.2l1 7.6 8.2-4.9M33.4 25.4l6.8 5.8-1 7.6-8.2-4.9M21 39.8 18 45M27 39.8l3 5.2M20 28h8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <span class="btn-label">행성성장지원실</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="org-card org-subsidiary-card">
+          <div class="org-subsidiary-head">
+            <span class="org-icon org-icon-sub" aria-hidden="true">
+              <svg viewBox="0 0 48 48" focusable="false">
+                <circle cx="24" cy="24" r="12" fill="currentColor" opacity=".10"/>
+                <path d="M37 18c5 3 7 6 6 9-2 5-13 7-24 5S1 25 4 20c2-3 7-5 14-5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
+                <circle cx="24" cy="24" r="12" fill="none" stroke="currentColor" stroke-width="2.8"/>
+                <path d="M17 22c4 2 10 3 18 2M21 14c-1 5 0 11 3 21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" opacity=".72"/>
+              </svg>
+            </span>
+            <span class="org-subsidiary-title">자회사 조직</span>
+          </div>
+          <div class="org-company-grid">
+            <button class="menu-btn btn-theme-sub" data-screen="org-a">A 법인</button>
+            <button class="menu-btn btn-theme-sub" data-screen="org-b">B 법인</button>
+            <button class="menu-btn btn-theme-sub" data-screen="org-c">C 법인</button>
+            <button class="menu-btn btn-theme-sub" data-screen="org-d">D 법인</button>
+            <button class="menu-btn btn-theme-sub" data-screen="org-e">E 법인</button>
+          </div>
+        </div>
+
+        <div class="org-card org-action-card org-quick-action-card">
+          <div class="menu-row org-single-row">
+            <button class="menu-btn btn-theme-admin concurrent-list-btn org-action-btn" data-modal="concurrent">
+              <span class="org-icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48" focusable="false">
+                  <path d="M15 34.5c2.4 2 5.4 3 9 3s6.6-1 9-3c2.5 1.8 4.1 4.5 4.8 8H10.2c.7-3.5 2.3-6.2 4.8-8Z" fill="currentColor" opacity=".10"/>
+                  <path d="M15 34.5c2.4 2 5.4 3 9 3s6.6-1 9-3c2.5 1.8 4.1 4.5 4.8 8H10.2c.7-3.5 2.3-6.2 4.8-8Z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+                  <path d="M10 22c0-8.4 6.2-14.8 14-14.8S38 13.6 38 22s-6.2 14.8-14 14.8S10 30.4 10 22Z" fill="currentColor" opacity=".10"/>
+                  <path d="M10 22c0-8.4 6.2-14.8 14-14.8S38 13.6 38 22s-6.2 14.8-14 14.8S10 30.4 10 22Z" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"/>
+                  <path d="M15.5 22c0-5.4 3.8-8.8 8.5-8.8s8.5 3.4 8.5 8.8-3.8 8.8-8.5 8.8-8.5-3.4-8.5-8.8Z" fill="#fff" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+                  <path d="M28 16.4c1.7.5 2.8 1.6 3.4 3.2M16 34h16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" opacity=".7"/>
+                  <circle cx="35.5" cy="11" r="2" fill="#fff" stroke="currentColor" stroke-width="2"/>
+                </svg>
+              </span>
+              <span class="btn-label">겸직자</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="org-card org-action-card org-quick-action-card">
+          <div class="menu-row org-single-row">
+            <button class="menu-btn btn-theme-admin major-contact-btn org-action-btn" data-modal="contacts">
+              <span class="org-icon" aria-hidden="true"><span class="material-icons">send</span></span>
+              <span class="btn-label">퀵 발송 대상</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 자회사 업무 관리 ── -->
+    <section class="menu-group-panel work-category-panel">
+      <div class="section-label label-dashboard menu-group-title">
+        <span class="material-icons" aria-hidden="true">business_center</span>
+        <span class="work-title-text">자회사 업무 관리</span>
+      </div>
+      <div class="work-category-layout">
+        <div class="menu-section-row">
+          <div class="menu-section-card category-management" style="--section-columns:2; --section-min-width:300px; --menu-columns:2">
+            <div class="section-label" style="color:#2563eb">
+              <span class="material-icons" style="font-size:16px">monitoring</span> 경영관리
+            </div>
+            <div class="menu-row">
+              <button class="menu-btn menu-card-btn other-owner" data-modal="kpi">
+                <span class="menu-card-icon" aria-hidden="true">
+                  <svg viewBox="0 0 48 48"><path d="M8 40V22M18 40V12M28 40V27M38 40V17" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/><path d="M6 8h2v34h34v2H6z" fill="currentColor" opacity=".25"/></svg>
+                </span>
+                <span class="btn-label">KPI (성과관리)<small class="owner">팀원 제작</small></span>
+              </button>
+              <button class="menu-btn menu-card-btn" data-screen="hr">
+                <span class="menu-card-icon" aria-hidden="true">
+                  <svg viewBox="0 0 48 48"><circle cx="18" cy="15" r="6.5" fill="currentColor" opacity=".12"/><circle cx="18" cy="15" r="6.5" fill="none" stroke="currentColor" stroke-width="2.8"/><path d="M6 40c1.5-9 5.6-14 12-14s10.5 5 12 14H6Z" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"/><circle cx="34" cy="18" r="5" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M30 40c.9-6.4 3.4-10 6-10s4.6 3 5 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+                </span>
+                <span class="btn-label">HR · 인력 현황</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="menu-section-card category-compliance" style="--section-columns:3; --section-min-width:414px; --menu-columns:3">
+            <div class="section-label" style="color:#0f9f6e">
+              <span class="material-icons" style="font-size:16px">verified_user</span> 컴플라이언스
+            </div>
+            <div class="menu-row">
+              <button class="menu-btn menu-card-btn" data-screen="contract">
+                <span class="menu-card-icon is-green" aria-hidden="true">
+                  <svg viewBox="0 0 48 48"><path d="M12 6h16l8 8v28H12z" fill="currentColor" opacity=".12"/><path d="M12 6h16l8 8v28H12z" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"/><path d="M28 6v8h8M18 24h12M18 31h12M18 17h5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+                </span>
+                <span class="btn-label">계약 / 공문</span>
+              </button>
+              <button class="menu-btn menu-card-btn" data-screen="loan">
+                <span class="menu-card-icon is-green" aria-hidden="true">
+                  <svg viewBox="0 0 48 48"><ellipse cx="24" cy="13" rx="14" ry="5.5" fill="currentColor" opacity=".14"/><ellipse cx="24" cy="13" rx="14" ry="5.5" fill="none" stroke="currentColor" stroke-width="2.8"/><path d="M10 13v22c0 3 6.3 5.5 14 5.5s14-2.5 14-5.5V13M10 24c0 3 6.3 5.5 14 5.5S38 27 38 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg>
+                </span>
+                <span class="btn-label">자금대여</span>
+              </button>
+              <button class="menu-btn menu-card-btn other-owner" data-modal="cash">
+                <span class="menu-card-icon is-green" aria-hidden="true">
+                  <svg viewBox="0 0 48 48"><rect x="6" y="12" width="36" height="24" rx="4" fill="currentColor" opacity=".12"/><rect x="6" y="12" width="36" height="24" rx="4" fill="none" stroke="currentColor" stroke-width="2.8"/><circle cx="24" cy="24" r="6" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M12 19v10M36 19v10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+                </span>
+                <span class="btn-label">시재 관리<small class="owner">다른 담당자 제작</small></span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="menu-section-row work-static-row">
+          <div class="menu-section-card is-governance category-governance" style="--section-columns:4; --section-min-width:576px; --menu-columns:4">
+            <div class="section-label label-gov">
+              <span class="material-icons" style="font-size:16px">account_balance</span> 거버넌스
+            </div>
+            <div class="menu-row">
+              <button class="menu-btn btn-theme-gov menu-card-btn" data-screen="governance">
+                <span class="menu-card-icon is-purple" aria-hidden="true">
+                  <svg viewBox="0 0 48 48" focusable="false">
+                    <rect x="18" y="7" width="12" height="10" rx="2.5" fill="currentColor" opacity=".12"/>
+                    <rect x="18" y="7" width="12" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.8"/>
+                    <rect x="7" y="31" width="12" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.8"/>
+                    <rect x="29" y="31" width="12" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.8"/>
+                    <path d="M24 17v8M13 31v-6h22v6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </span>
+                <span class="btn-label">지분구조</span>
+              </button>
+              <button class="menu-btn btn-theme-gov menu-card-btn" data-screen="executives">
+                <span class="menu-card-icon is-purple" aria-hidden="true">
+                  <svg viewBox="0 0 48 48" focusable="false">
+                    <circle cx="24" cy="13" r="6" fill="currentColor" opacity=".12"/>
+                    <circle cx="24" cy="13" r="6" fill="none" stroke="currentColor" stroke-width="2.8"/>
+                    <path d="M12 40c1.4-9.4 6-14.8 12-14.8S34.6 30.6 36 40H12Z" fill="currentColor" opacity=".08"/>
+                    <path d="M12 40c1.4-9.4 6-14.8 12-14.8S34.6 30.6 36 40H12Z" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"/>
+                    <path d="m20 26 4 5 4-5M22.2 31.2 21 39l3 3.5 3-3.5-1.2-7.8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </span>
+                <span class="btn-label">등기임원 현황</span>
+              </button>
+              <button class="menu-btn btn-theme-gov menu-card-btn" data-screen="minutes">
+                <span class="menu-card-icon is-purple" aria-hidden="true">
+                  <svg viewBox="0 0 48 48"><rect x="10" y="6" width="28" height="36" rx="3.5" fill="currentColor" opacity=".12"/><rect x="10" y="6" width="28" height="36" rx="3.5" fill="none" stroke="currentColor" stroke-width="2.8"/><path d="M17 16h14M17 23h14M17 30h9" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+                </span>
+                <span class="btn-label">의사록 관리</span>
+              </button>
+              <button class="menu-btn btn-theme-gov menu-card-btn" data-screen="policy">
+                <span class="menu-card-icon is-purple" aria-hidden="true">
+                  <svg viewBox="0 0 48 48"><path d="M24 5l14 6v13c0 10-6 16-14 19-8-3-14-9-14-19V11z" fill="currentColor" opacity=".12"/><path d="M24 5l14 6v13c0 10-6 16-14 19-8-3-14-9-14-19V11z" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"/><path d="m17 24 5 5 9-10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+                <span class="btn-label">규정 / 지침</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 관리자 메뉴 (마스터 계정만 노출) ── -->
+    <section class="menu-group-panel admin-menu-panel">
+      <div class="section-label label-admin menu-group-title">
+        <span class="material-icons" aria-hidden="true">settings</span> 관리자 메뉴
+      </div>
+      <div class="menu-row admin-row">
+        <button class="menu-btn btn-theme-admin backend-btn" data-modal="acl">
+          <span class="btn-label"><span class="material-icons admin-menu-icon">lock</span>권한설정</span></button>
+        <button class="menu-btn btn-theme-admin backend-btn" data-modal="dataedit">
+          <span class="btn-label"><span class="material-icons admin-menu-icon">edit_note</span>데이터 수정</span></button>
+        <button class="menu-btn btn-theme-admin backend-btn" data-modal="changelog">
+          <span class="btn-label"><span class="material-icons admin-menu-icon">history</span>업데이트 로그</span></button>
+        <button class="menu-btn btn-theme-admin backend-btn" data-modal="updstatus">
+          <span class="btn-label"><span class="material-icons admin-menu-icon">history</span>업데이트 현황</span></button>
+        <button class="menu-btn btn-theme-admin backend-btn" data-modal="notify">
+          <span class="btn-label"><span class="material-icons admin-menu-icon">notifications_active</span>알림 대상</span></button>
+      </div>
+    </section>
+  </div>
+
+  <div class="footer">Kakao Mobility Corp.</div>
+  <div class="made-by-credit" aria-hidden="true">Made by Poby</div>
+</div>
+</div>
+</div>
+
+<section class="s" id="screens">
+  <div class="w">
+    <h2>화면 8개</h2>
+    <p class="lead">그림을 누르면 직접 써 볼 수 있습니다.</p>
+    <div class="shots">
+      <a class="shot" href="#org-a">
+        <img src="docs/org.png" alt="조직도 화면. 대표이사 아래 본부와 팀이 가지 모양으로 펼쳐져 있다." width="1440" height="900" loading="lazy">
+        <h3>통합 조직도</h3>
+        <p>이름만 알면 소속과 연락처를 바로 찾습니다.<br><mark>손으로 그리던 조직도를 직원 명부에서 자동으로 그립니다.</mark></p>
+      </a>
+      <a class="shot" href="#hr">
+        <img src="docs/hr.png" alt="법인별 월 인원을 정원, 계획과 비교하는 막대 차트." width="1440" height="900" loading="lazy">
+        <h3>HR · 인력 현황</h3>
+        <p>법인별 인원과 인건비를 계획과 비교합니다.<br><mark>숫자가 다르면 어느 법인, 어느 달인지 알려 줍니다.</mark></p>
+      </a>
+      <a class="shot" href="#contract">
+        <img src="docs/contract.png" alt="계약 목록과 상태별 건수가 보이는 화면." width="1440" height="900" loading="lazy">
+        <h3>계약 / 공문</h3>
+        <p>계약 상태를 다섯 가지로 자동 분류합니다.<br><mark>자금 대여 계약은 만기 60일 전과 30일 전에 메일을 보냅니다.</mark></p>
+      </a>
+      <a class="shot" href="#loan">
+        <img src="docs/loan.png" alt="대여 잔액과 만기 예정, 월별 상환 추이가 보이는 화면." width="1440" height="900" loading="lazy">
+        <h3>자금대여</h3>
+        <p>법인별 잔액, 상환, 만기를 한 화면에서 봅니다.<br><mark>만기 3개월 전과 1개월 전에 알립니다.</mark></p>
+      </a>
+      <a class="shot" href="#governance">
+        <img src="docs/governance.png" alt="모회사와 자회사의 지분율이 나무 모양으로 연결된 화면." width="1440" height="900" loading="lazy">
+        <h3>지분구조</h3>
+        <p>지분율과 이사회 구성을 함께 봅니다.<br><mark>임원 정보는 등기임원 자료에서 가져와 두 번 입력하지 않습니다.</mark></p>
+      </a>
+      <a class="shot" href="#executives">
+        <img src="docs/executives.png" alt="임원별 임기 만료일과 남은 날짜가 보이는 화면." width="1440" height="900" loading="lazy">
+        <h3>등기임원 현황</h3>
+        <p>남은 임기를 자동으로 셉니다.<br><mark>만료 90일 전과 30일 전에 알려 변경 등기를 놓치지 않게 합니다.</mark></p>
+      </a>
+      <a class="shot" href="#minutes">
+        <img src="docs/minutes.png" alt="의사록 목록과 점검 결과가 보이는 화면." width="1440" height="900" loading="lazy">
+        <h3>의사록 관리</h3>
+        <p>이사회와 주주총회 의사록을 찾아 읽습니다.<br><mark>잘못 적힌 곳을 점검해 80건을 찾았습니다.</mark></p>
+      </a>
+      <a class="shot" href="#policy">
+        <img src="docs/policy.png" alt="법인별 규정 문서 목록과 미리보기가 보이는 화면." width="1440" height="900" loading="lazy">
+        <h3>규정 / 지침</h3>
+        <p>법인별 규정이 최신본인지 매달 확인받습니다.<br><mark>문제가 있는 문서만 따로 보류합니다.</mark></p>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="makers">
+  <div class="w">
+    <h2>누가 만들었나</h2>
+    <table class="who"><tbody>
+      <tr><th scope="row">통합 대시보드와 화면 8개</th><td>본인</td><td>무엇이 필요한지 정하고, AI로 만들고, 직접 쓰면서 고쳤습니다.</td></tr>
+      <tr><th scope="row">KPI (성과관리)</th><td>팀원</td><td><mark>제가 대시보드 만드는 방법을 알려 주었고, 팀원이 직접 만들었습니다.</mark> 통합 대시보드에 버튼으로 연결했습니다.</td></tr>
+      <tr><th scope="row">시재 관리</th><td>다른 담당자</td><td>통합 대시보드에 버튼으로 연결했습니다.</td></tr>
+    </tbody></table>
+  </div>
+</section>
+
+<section class="s" id="operation">
+  <div class="w">
+    <h2>계속 쓰기 위해 넣은 기능</h2>
+    <p class="lead">누르면 대시보드 안의 창이 열립니다.</p>
+    <div class="ops">
+      <div>
+        <h3>권한</h3>
+        <p>필요한 사람에게 필요한 화면만 보여 줍니다.</p>
+        <ul><li><button type="button" data-modal="acl">권한설정</button></li><li><button type="button" data-modal="authlog">권한 로그</button></li><li><button type="button" data-modal="reqaccess">추가 권한 요청</button></li></ul>
+      </div>
+      <div>
+        <h3>개선</h3>
+        <p>사용 기록과 요청을 보고 고쳤습니다. 고친 기록이 54건입니다.</p>
+        <ul><li><button type="button" data-modal="accesslog">접속 로그</button></li><li><button type="button" data-modal="reqfix">수정 요청</button></li><li><button type="button" data-modal="changelog">업데이트 로그</button></li></ul>
+      </div>
+      <div>
+        <h3>인수인계</h3>
+        <p>담당자가 바뀌어도 이어서 쓸 수 있습니다.</p>
+        <ul><li><button type="button" data-modal="manual">설명서</button></li><li><button type="button" data-modal="notify">알림 대상</button></li><li><button type="button" data-modal="dataedit">데이터 수정</button></li></ul>
+      </div>
+      <div>
+        <h3>찾기</h3>
+        <p>이름 하나로 모든 법인의 직원을 찾습니다.</p>
+        <ul><li><button type="button" data-modal="search">전체 근로자 검색</button></li><li><button type="button" data-modal="concurrent">겸직자</button></li><li><button type="button" data-modal="contacts">퀵 발송 대상</button></li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="end">
+  <div class="w">
+    <p>실제 업무 화면을 예시 데이터로 재현한 개인 포트폴리오입니다. 회사 시스템과 연결되어 있지 않습니다.</p>
+    <p><a href="https://github.com/Poby-ya/hr-automation-portfolio">GitHub 저장소</a></p>
+  </div>
+</footer>
+
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-labelledby="vName">
+  <div class="viewer-bar">
+    <button type="button" id="vBack">대시보드로 돌아가기</button>
+    <b id="vName"></b><span id="vDesc"></span>
+    <span class="ex">예시 데이터입니다</span>
+  </div>
+  <div class="viewer-body" id="vBody">
+    <div class="viewer-wait" id="vWait"><div class="spinner"></div>화면을 불러오는 중입니다</div>
+  </div>
+</div>
+
+<div class="mask" id="mask">
+  <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <div class="modal-header"><span id="mTitle"></span><button type="button" class="close-x-btn" id="mClose" aria-label="닫기">✕</button></div>
+    <div class="modal-body" id="mBody"></div>
+    <div class="modal-footer" id="mFoot"></div>
+  </div>
+</div>
+<script src="assets/hub.js"></script>
+</body>
+</html>

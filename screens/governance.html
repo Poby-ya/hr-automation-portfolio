@@ -1,0 +1,2941 @@
+<!DOCTYPE html>
+<html>
+  <head>
+  <meta charset="utf-8">
+<title>지분구조</title>
+    <base target="_top">
+
+<script>
+(function() {
+  var Real = Date, start = Real.UTC(2026, 7, 19, 0, 30), opened = Real.now();
+  function now() {
+    return start + (Real.now() - opened);
+  }
+  window.Date = new Proxy(Real, {
+    construct: function(t, a) {
+      return a.length ? new (Function.prototype.bind.apply(t, [ null ].concat(a))) : new Real(now());
+    },
+    apply: function() {
+      return new Real(now()).toString();
+    },
+    get: function(t, k) {
+      return k === 'now' ? now : t[k];
+    }
+  });
+})();
+</script>
+<script>
+(function() {
+  var D = window.__DUMMY__ || {};
+  function later(fn, v) {
+    setTimeout(function() {
+      try {
+        fn(v);
+      } catch (e) {
+        console.error(e);
+      }
+    }, 180);
+  }
+  function chain() {
+    var ok = null, fail = null;
+    var api = new Proxy({}, {
+      get: function(t, k) {
+        if (k === 'withSuccessHandler') return function(f) {
+          ok = f;
+          return api;
+        };
+        if (k === 'withFailureHandler') return function(f) {
+          fail = f;
+          return api;
+        };
+        if (k === 'withUserObject') return function() {
+          return api;
+        };
+        return function() {
+          var args = Array.prototype.slice.call(arguments);
+          var v = typeof D[k] === 'function' ? D[k].apply(null, args) : D[k];
+          if (v === undefined) v = null;
+          if (ok) later(ok, v);
+          return api;
+        };
+      }
+    });
+    return api;
+  }
+  window.google = window.google || {};
+  window.google.script = {
+    run: chain(),
+    host: {
+      close: function() {},
+      setHeight: function() {},
+      editor: {
+        focus: function() {}
+      }
+    },
+    url: {
+      getLocation: function(cb) {
+        later(cb, {
+          parameter: {},
+          hash: ''
+        });
+      }
+    },
+    history: {
+      push: function() {},
+      replace: function() {},
+      setChangeHandler: function() {}
+    }
+  };
+  document.addEventListener('click', function(e) {
+    var a = e.target.closest('a[href^="#dummy-"]');
+    if (!a) return;
+    e.preventDefault();
+    alert('예시 화면입니다.\n실제로는 이 버튼이 연결된 원본 문서를 새 탭으로 엽니다.\n공개용이라 원본 링크는 뺐습니다.');
+  }, true);
+})();
+</script>
+<script>
+(function() {
+  'use strict';
+  var G = window.google = window.google || {};
+  var listeners = new WeakMap;
+  function fire(obj, name) {
+    var m = listeners.get(obj);
+    if (!m || !m[name]) return;
+    m[name].forEach(function(fn) {
+      try {
+        fn();
+      } catch (e) {
+        console.error(e);
+      }
+    });
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function(c) {
+      return {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;'
+      }[c];
+    });
+  }
+  function cellVal(c) {
+    return c && typeof c === 'object' && 'v' in c ? c.v : c;
+  }
+  function cellFmt(c) {
+    if (c && typeof c === 'object') return 'f' in c && c.f != null ? c.f : esc(c.v);
+    return esc(c);
+  }
+  function DataTable() {
+    this.cols = [];
+    this.rows = [];
+  }
+  DataTable.prototype.addColumn = function(type, label) {
+    this.cols.push({
+      type: type,
+      label: label || ''
+    });
+    return this.cols.length - 1;
+  };
+  DataTable.prototype.addRow = function(row) {
+    this.rows.push(row || []);
+    return this.rows.length - 1;
+  };
+  DataTable.prototype.addRows = function(rows) {
+    var self = this;
+    (rows || []).forEach(function(r) {
+      self.rows.push(r);
+    });
+    return this.rows.length;
+  };
+  DataTable.prototype.getNumberOfRows = function() {
+    return this.rows.length;
+  };
+  DataTable.prototype.getNumberOfColumns = function() {
+    return this.cols.length;
+  };
+  DataTable.prototype.getValue = function(r, c) {
+    return cellVal((this.rows[r] || [])[c]);
+  };
+  DataTable.prototype.getFormattedValue = function(r, c) {
+    return String(cellFmt((this.rows[r] || [])[c]));
+  };
+  DataTable.prototype.getColumnLabel = function(c) {
+    return (this.cols[c] || {}).label || '';
+  };
+  function arrayToDataTable(arr, noHeader) {
+    var dt = new DataTable, src = arr || [], start = 0;
+    if (!noHeader && src.length) {
+      (src[0] || []).forEach(function(h, i) {
+        var sample = (src[1] || [])[i];
+        dt.addColumn(typeof cellVal(sample) === 'number' ? 'number' : 'string', String(h));
+      });
+      start = 1;
+    }
+    for (var i = start; i < src.length; i++) dt.addRow(src[i]);
+    return dt;
+  }
+  function OrgChart(el) {
+    this.el = el;
+    this._sel = [];
+  }
+  OrgChart.prototype.draw = function(dt, opts) {
+    opts = opts || {};
+    var self = this, el = this.el;
+    if (!el) return;
+    var byId = {}, children = {}, order = [];
+    for (var i = 0; i < dt.rows.length; i++) {
+      var r = dt.rows[i];
+      var id = String(cellVal(r[0]));
+      var parent = r[1] == null ? '' : String(cellVal(r[1]));
+      byId[id] = {
+        id: id,
+        row: i,
+        html: cellFmt(r[0]),
+        parent: parent,
+        tip: r[2] == null ? '' : String(cellVal(r[2]))
+      };
+      order.push(id);
+      (children[parent] = children[parent] || []).push(id);
+    }
+    var roots = order.filter(function(id) {
+      var p = byId[id].parent;
+      return !p || !byId[p];
+    });
+    function subtree(id) {
+      var n = byId[id], kids = (children[id] || []).filter(function(k) {
+        return byId[k];
+      });
+      var span = Math.max(1, kids.length * 2);
+      var h = '<table class="google-visualization-orgchart-table" cellpadding="0" cellspacing="0"><tbody>';
+      h += '<tr><td colspan="' + span + '" class="google-visualization-orgchart-node' + (self._sel.some(function(s) {
+        return s.row === n.row;
+      }) ? ' google-visualization-orgchart-nodesel' : '') + '" data-gv-row="' + n.row + '" style="text-align:center"' + (n.tip ? ' title="' + esc(n.tip) + '"' : '') + '><div style="display:flex;justify-content:center;align-items:flex-start">' + n.html + '</div></td></tr>';
+      if (kids.length) {
+        var C = '#bdc1c6', K = kids.length;
+        var stub = '<div style="width:0;height:15px;margin:0 auto;border-left:1px solid ' + C + '"></div>';
+        h += '<tr><td colspan="' + span + '" class="google-visualization-orgchart-linebottom"' + ' style="height:15px;padding:0">' + stub + '</td></tr>';
+        h += '<tr>';
+        for (var k = 0; k < K; k++) {
+          h += '<td class="google-visualization-orgchart-lineleft" style="height:0;padding:0;' + (k > 0 ? 'border-top:1px solid ' + C + ';' : '') + '"></td>';
+          h += '<td class="google-visualization-orgchart-lineright" style="height:0;padding:0;' + (k < K - 1 ? 'border-top:1px solid ' + C + ';' : '') + '"></td>';
+        }
+        h += '</tr>';
+        h += '<tr>';
+        kids.forEach(function(k2) {
+          h += '<td colspan="2" class="google-visualization-orgchart-childnode"' + ' style="vertical-align:top;padding:0">' + '<div class="google-visualization-orgchart-linetop" style="height:15px">' + stub + '</div>' + subtree(k2) + '</td>';
+        });
+        h += '</tr>';
+      }
+      return h + '</tbody></table>';
+    }
+    el.innerHTML = roots.map(subtree).join('');
+    el.querySelectorAll('[data-gv-row]').forEach(function(cell) {
+      cell.style.cursor = 'default';
+      cell.addEventListener('click', function() {
+        self._sel = [ {
+          row: Number(cell.getAttribute('data-gv-row')),
+          column: null
+        } ];
+        fire(self, 'select');
+      });
+    });
+    setTimeout(function() {
+      fire(self, 'ready');
+    }, 0);
+  };
+  OrgChart.prototype.getSelection = function() {
+    return this._sel.slice();
+  };
+  OrgChart.prototype.setSelection = function(s) {
+    this._sel = s || [];
+  };
+  OrgChart.prototype.collapse = function() {};
+  function PieChart(el) {
+    this.el = el;
+  }
+  PieChart.prototype.draw = function(dt, o) {
+    o = o || {};
+    var el = this.el;
+    if (!el) return;
+    var W = el.clientWidth || 320, H = el.clientHeight || 240;
+    if (H < 140) H = 240;
+    var pal = o.colors || [ '#4285f4', '#db4437', '#f4b400', '#0f9d58', '#ab47bc', '#00acc1' ];
+    var items = [];
+    for (var i = 0; i < dt.rows.length; i++) {
+      var v = Number(dt.getValue(i, 1)) || 0;
+      items.push({
+        label: String(dt.getValue(i, 0)),
+        v: v,
+        c: pal[i % pal.length]
+      });
+    }
+    var total = items.reduce(function(a, b) {
+      return a + b.v;
+    }, 0);
+    var legendBottom = !o.legend || o.legend.position !== 'none';
+    var legendH = legendBottom ? Math.ceil(items.length / 2) * 20 + 10 : 0;
+    var cx = W / 2, plotH = H - legendH, cy = plotH / 2;
+    var R = Math.max(24, Math.min(cx, cy) - 12), r0 = R * (o.pieHole || 0);
+    var s = '<svg width="100%" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" font-family="' + esc(o.fontName || 'inherit') + '">';
+    if (total <= 0) {
+      s += '<text x="' + cx + '" y="' + cy + '" text-anchor="middle" font-size="12" fill="#9aa0a6">데이터 없음</text>';
+    } else {
+      var ang = -Math.PI / 2;
+      items.forEach(function(it) {
+        if (it.v <= 0) return;
+        var sweep = it.v / total * Math.PI * 2, end = ang + sweep;
+        var x1 = cx + R * Math.cos(ang), y1 = cy + R * Math.sin(ang);
+        var x2 = cx + R * Math.cos(end), y2 = cy + R * Math.sin(end);
+        var big = sweep > Math.PI ? 1 : 0;
+        var d;
+        if (r0 > 0) {
+          var ix1 = cx + r0 * Math.cos(end), iy1 = cy + r0 * Math.sin(end);
+          var ix2 = cx + r0 * Math.cos(ang), iy2 = cy + r0 * Math.sin(ang);
+          d = 'M' + x1 + ',' + y1 + 'A' + R + ',' + R + ' 0 ' + big + ' 1 ' + x2 + ',' + y2 + 'L' + ix1 + ',' + iy1 + 'A' + r0 + ',' + r0 + ' 0 ' + big + ' 0 ' + ix2 + ',' + iy2 + 'Z';
+        } else {
+          d = 'M' + cx + ',' + cy + 'L' + x1 + ',' + y1 + 'A' + R + ',' + R + ' 0 ' + big + ' 1 ' + x2 + ',' + y2 + 'Z';
+        }
+        s += '<path d="' + d + '" fill="' + it.c + '" stroke="#fff" stroke-width="1.5"><title>' + esc(it.label) + '</title></path>';
+        ang = end;
+      });
+    }
+    if (legendBottom) {
+      items.forEach(function(it, i) {
+        var col = i % 2, rowI = Math.floor(i / 2);
+        var lx = 14 + col * (W / 2), ly = plotH + 16 + rowI * 20;
+        s += '<rect x="' + lx + '" y="' + (ly - 8) + '" width="10" height="10" rx="2" fill="' + it.c + '"/>';
+        s += '<text x="' + (lx + 15) + '" y="' + ly + '" font-size="11.5" fill="#5f6368">' + esc(it.label) + '</text>';
+      });
+    }
+    el.innerHTML = s + '</svg>';
+    var self = this;
+    setTimeout(function() {
+      fire(self, 'ready');
+    }, 0);
+  };
+  PieChart.prototype.getSelection = function() {
+    return [];
+  };
+  PieChart.prototype.setSelection = function() {};
+  function BarChart(el) {
+    this.el = el;
+  }
+  BarChart.prototype.draw = function(dt, o) {
+    o = o || {};
+    var el = this.el;
+    if (!el) return;
+    var W = el.clientWidth || 360;
+    var n = dt.rows.length;
+    var pitch = 26, pad = 16, labelW = 96;
+    var H = Math.max(120, pad * 2 + n * pitch + 18);
+    var pal = o.colors || [ '#4285f4' ];
+    var vals = [], labels = [];
+    for (var i = 0; i < n; i++) {
+      labels.push(String(dt.getValue(i, 0)));
+      vals.push(Number(dt.getValue(i, 1)) || 0);
+    }
+    var max = Math.max.apply(null, vals.concat([ 1 ]));
+    var plotW = Math.max(40, W - labelW - 46);
+    var s = '<svg width="100%" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" font-family="' + esc(o.fontName || 'inherit') + '">';
+    s += '<line x1="' + labelW + '" y1="' + pad + '" x2="' + labelW + '" y2="' + (H - pad) + '" stroke="#dadce0"/>';
+    for (var j = 0; j < n; j++) {
+      var y = pad + j * pitch + 4, bw = vals[j] / max * plotW;
+      s += '<text x="' + (labelW - 8) + '" y="' + (y + 12) + '" text-anchor="end" font-size="11.5" fill="#5f6368">' + esc(labels[j]) + '</text>';
+      s += '<rect x="' + labelW + '" y="' + y + '" width="' + bw.toFixed(1) + '" height="16" rx="2" fill="' + pal[0] + '"><title>' + esc(labels[j]) + ': ' + vals[j] + '</title></rect>';
+      s += '<text x="' + (labelW + bw + 6) + '" y="' + (y + 12) + '" font-size="11" fill="#3c4043">' + vals[j] + '</text>';
+    }
+    el.innerHTML = s + '</svg>';
+    var self = this;
+    setTimeout(function() {
+      fire(self, 'ready');
+    }, 0);
+  };
+  BarChart.prototype.getSelection = function() {
+    return [];
+  };
+  BarChart.prototype.setSelection = function() {};
+  var ColumnChart = BarChart;
+  G.visualization = {
+    DataTable: DataTable,
+    arrayToDataTable: arrayToDataTable,
+    OrgChart: OrgChart,
+    PieChart: PieChart,
+    BarChart: BarChart,
+    ColumnChart: ColumnChart,
+    events: {
+      addListener: function(obj, name, fn) {
+        var m = listeners.get(obj) || {};
+        (m[name] = m[name] || []).push(fn);
+        listeners.set(obj, m);
+        return {
+          obj: obj,
+          name: name,
+          fn: fn
+        };
+      },
+      addOneTimeListener: function(obj, name, fn) {
+        var wrapped = function() {
+          G.visualization.events.removeListener({
+            obj: obj,
+            name: name,
+            fn: wrapped
+          });
+          fn();
+        };
+        return G.visualization.events.addListener(obj, name, wrapped);
+      },
+      removeListener: function(h) {
+        if (!h || !h.obj) return;
+        var m = listeners.get(h.obj);
+        if (!m || !m[h.name]) return;
+        m[h.name] = m[h.name].filter(function(f) {
+          return f !== h.fn;
+        });
+        listeners.set(h.obj, m);
+      },
+      removeAllListeners: function(obj) {
+        listeners.set(obj, {});
+      },
+      trigger: function(obj, name) {
+        fire(obj, name);
+      }
+    }
+  };
+  G.charts = {
+    load: function() {
+      return {
+        then: function(cb) {
+          cb && cb();
+        }
+      };
+    },
+    setOnLoadCallback: function(cb) {
+      setTimeout(cb, 0);
+    }
+  };
+})();
+</script>
+<script type="text/javascript" src=""></script>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+<style>
+      body {
+        font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+        margin: 0;
+        padding: 0;
+        background-color: #f8f9fa;
+        overflow: auto;
+        user-select: none;
+      }
+
+      body.grab-cursor {
+        cursor: grab;
+      }
+
+      body.grabbing-cursor {
+        cursor: grabbing;
+      }
+
+      body.dashboard-open {
+        overflow: hidden;
+      }
+
+      #wrapper {
+        padding: 40px;
+        display: inline-block;
+        min-width: 100%;
+        min-height: 100vh;
+        text-align: center;
+        box-sizing: border-box;
+      }
+
+      #chart_div {
+        display: inline-block;
+        padding-bottom: 50px;
+        text-align: center;
+      }
+
+      .gov-card {
+        background-color: #fff;
+        border: 1px solid #d6dbe3;
+        border-radius: 10px;
+        width: 270px;
+
+        min-height: 200px;
+        height: 100% !important;
+        box-shadow: 0 3px 8px rgba(15, 23, 42, 0.06);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        text-align: left;
+        position: relative;
+        margin: 0;
+        box-sizing: border-box;
+        transition: box-shadow 0.2s ease, border-color 0.2s ease;
+      }
+
+      .gov-card.is-collapsible {
+        cursor: pointer;
+      }
+
+      .gov-card.is-collapsible:hover {
+        border-color: #7aa8dd;
+        box-shadow: 0 8px 18px rgba(25, 118, 210, 0.14);
+      }
+
+      body.grabbing-cursor .gov-card.is-collapsible:hover {
+        border-color: #d6dbe3;
+        box-shadow: 0 3px 8px rgba(15, 23, 42, 0.06);
+      }
+
+      .gov-card.is-collapsed {
+        border-style: dashed;
+      }
+
+      .gov-header {
+        color: #fff;
+        padding: 10px 12px;
+        font-size: 15px;
+        font-weight: 700;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        flex-shrink: 0;
+      }
+
+      .gov-header-content {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .gov-header-title-wrap {
+        min-width: 0;
+        flex: 1;
+      }
+
+      .gov-header-title {
+        display: block;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .gov-detail-btn {
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        border: 1px solid rgba(255, 255, 255, 0.45);
+        background: rgba(255, 255, 255, 0.16);
+        color: #fff;
+        border-radius: 999px;
+        padding: 3px 9px;
+        font-size: 11px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background-color 0.2s ease, transform 0.2s ease;
+      }
+
+      .gov-detail-btn:hover {
+        background: rgba(255, 255, 255, 0.3);
+        transform: translateY(-1px);
+      }
+
+      .gov-detail-btn .material-icons {
+        font-size: 14px;
+      }
+
+      .bg-level-0 { background-color: #2c3e50; }
+      .bg-level-1 { background-color: #1976d2; }
+      .bg-level-2 { background-color: #388e3c; }
+      .bg-level-3 { background-color: #7b1fa2; }
+      .bg-default { background-color: #546e7a; }
+
+      .gov-body {
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        flex-grow: 1;
+        gap: 8px;
+        color: #333;
+        font-size: 13px;
+      }
+
+      .row-ceo {
+        display: flex;
+        align-items: center;
+        border-bottom: 1px solid #f0f0f0;
+        padding-bottom: 5px;
+      }
+
+      .label-ceo {
+        background-color: #eee;
+        color: #444;
+        font-weight: bold;
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-size: 11px;
+        margin-right: 8px;
+        white-space: nowrap;
+      }
+
+      .val-ceo {
+        font-weight: bold;
+        font-size: 14px;
+        color: #000;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .row-stake {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #f0f0f0;
+        padding-bottom: 5px;
+      }
+
+      .label-common {
+        font-size: 12px;
+        color: #666;
+        font-weight: 600;
+      }
+
+      .val-stake {
+        color: #d32f2f;
+        font-weight: 800;
+        font-size: 14px;
+      }
+
+      .row-split {
+        display: flex;
+        flex-grow: 1;
+        margin-top: 2px;
+        padding-top: 4px;
+      }
+
+      .col-half {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        text-align: center;
+      }
+
+      .v-line {
+        width: 1px;
+        background-color: #e0e0e0;
+        margin: 0 4px;
+      }
+
+      .col-header {
+        font-size: 12px;
+        color: #1565c0;
+        font-weight: 700;
+        margin-bottom: 4px;
+        white-space: nowrap;
+      }
+
+      .col-content {
+        font-size: 12px;
+        line-height: 1.4;
+        color: #444;
+        margin-top: 0;
+        white-space: pre-wrap;
+        word-break: keep-all;
+      }
+
+      .col-content .officer-name {
+        display: block;
+      }
+
+      .col-content.is-dense {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0 6px;
+        font-size: 11px;
+        text-align: left;
+        justify-items: center;
+      }
+
+      .gov-manual-btn {
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        border: 1px dashed rgba(255, 255, 255, 0.5);
+        background: rgba(255, 255, 255, 0.1);
+        color: #fff;
+        border-radius: 999px;
+        padding: 3px 9px;
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+        transition: background-color 0.2s ease, transform 0.2s ease;
+      }
+
+      .gov-manual-btn .material-icons {
+        font-size: 14px;
+      }
+
+      .gov-manual-btn.is-editable {
+        cursor: pointer;
+      }
+
+      .gov-manual-btn.is-editable:hover {
+        background: rgba(255, 255, 255, 0.28);
+        border-style: solid;
+        transform: translateY(-1px);
+      }
+
+      .gov-manual-btn.is-readonly {
+        cursor: help;
+        opacity: 0.75;
+      }
+
+      .officer-edit-backdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.45);
+        z-index: 1200;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .officer-edit-backdrop.open { display: flex; }
+
+      .officer-edit-panel {
+        width: min(420px, calc(100vw - 32px));
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 18px 48px rgba(15, 23, 42, 0.28);
+        padding: 20px;
+        box-sizing: border-box;
+      }
+
+      .officer-edit-panel h3 {
+        margin: 0 0 4px;
+        font-size: 17px;
+        color: #1f2937;
+      }
+
+      .officer-edit-hint {
+        margin: 0 0 16px;
+        font-size: 12px;
+        color: #6b7280;
+        line-height: 1.5;
+      }
+
+      .officer-edit-field { margin-bottom: 12px; }
+
+      .officer-edit-field label {
+        display: block;
+        font-size: 12px;
+        font-weight: 700;
+        color: #374151;
+        margin-bottom: 4px;
+      }
+
+      .officer-edit-field textarea {
+        width: 100%;
+        box-sizing: border-box;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        padding: 8px 10px;
+        font-size: 13px;
+        font-family: inherit;
+        line-height: 1.5;
+        resize: vertical;
+        min-height: 38px;
+      }
+
+      .officer-edit-field textarea:focus {
+        outline: none;
+        border-color: #1976d2;
+        box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.15);
+      }
+
+      .officer-edit-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 16px;
+      }
+
+      .officer-edit-actions button {
+        border-radius: 8px;
+        padding: 8px 16px;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        border: 1px solid transparent;
+      }
+
+      .officer-edit-actions .is-cancel {
+        background: #fff;
+        border-color: #d1d5db;
+        color: #4b5563;
+      }
+
+      .officer-edit-actions .is-save {
+        background: #1976d2;
+        color: #fff;
+      }
+
+      .officer-edit-actions button:disabled {
+        opacity: 0.6;
+        cursor: default;
+      }
+
+      .officer-edit-error {
+        margin: 10px 0 0;
+        font-size: 12px;
+        color: #b3261e;
+        white-space: pre-wrap;
+      }
+
+      table.google-visualization-orgchart-table {
+        border-collapse: separate !important;
+        margin: 0 auto;
+      }
+
+      .google-visualization-orgchart-node {
+        padding: 0 !important;
+        border: none !important;
+        background: none !important;
+        box-shadow: none !important;
+
+        vertical-align: top !important;
+      }
+
+      .google-visualization-orgchart-linebottom,
+      .google-visualization-orgchart-linetop,
+      .google-visualization-orgchart-lineleft,
+      .google-visualization-orgchart-lineright {
+        border-color: #90a4ae !important;
+        border-width: 2px !important;
+      }
+
+      #controls {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        display: flex;
+        gap: 8px;
+        z-index: 100;
+      }
+
+      .btn-ctrl {
+        background: #fff;
+        border: 1px solid #cfd7e3;
+        min-width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        cursor: pointer;
+        color: #4f5b6b;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+        text-decoration: none;
+      }
+
+      .btn-ctrl:hover {
+        background-color: #1976d2;
+        border-color: #1976d2;
+        color: #fff;
+      }
+
+      .btn-ctrl-dashboard {
+        width: auto;
+        padding: 0 14px;
+        border-radius: 999px;
+        gap: 6px;
+        font-size: 13px;
+        font-weight: 800;
+      }
+
+      .btn-ctrl-dashboard .material-icons {
+        font-size: 18px;
+      }
+
+      .dashboard-modal {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.36);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 300;
+        padding: 24px;
+        backdrop-filter: blur(3px);
+      }
+
+      .dashboard-modal.open {
+        display: flex;
+      }
+
+      .dashboard-panel {
+        position: relative;
+        box-sizing: border-box;
+        width: min(1280px, calc(100vw - 48px));
+        height: min(88vh, 920px);
+        max-width: calc(100vw - 20px);
+        max-height: calc(100vh - 20px);
+        background: #fff;
+        border-radius: 24px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 30px 60px rgba(15, 23, 42, 0.28);
+      }
+
+      .dashboard-resize-grip {
+        position: absolute;
+        right: 4px;
+        bottom: 4px;
+        width: 24px;
+        height: 24px;
+        z-index: 30;
+        border: 0;
+        border-radius: 0 0 16px 0;
+        background:
+          linear-gradient(135deg,
+            transparent 0 43%,
+            rgba(95, 99, 104, 0.28) 44% 50%,
+            transparent 51% 61%,
+            rgba(95, 99, 104, 0.52) 62% 68%,
+            transparent 69%);
+        cursor: nwse-resize;
+        touch-action: none;
+      }
+      .dashboard-resize-grip:hover {
+        background:
+          linear-gradient(135deg,
+            transparent 0 43%,
+            rgba(25, 118, 210, 0.38) 44% 50%,
+            transparent 51% 61%,
+            rgba(25, 118, 210, 0.8) 62% 68%,
+            transparent 69%);
+      }
+      body.modal-resizing,
+      body.modal-resizing * {
+        cursor: nwse-resize !important;
+        user-select: none !important;
+      }
+
+      .dashboard-panel.detail-mode {
+        width: min(1120px, calc(100vw - 48px));
+        min-width: min(420px, calc(100vw - 20px));
+        height: min(82vh, 820px);
+      }
+
+      .dashboard-panel.detail-mode .dashboard-detail-hidden {
+        display: none !important;
+      }
+
+      .dashboard-header {
+        padding: 24px 28px 20px;
+        background: linear-gradient(135deg, #16395f 0%, #0d5ea6 100%);
+        color: #fff;
+      }
+
+      .dashboard-heading {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .dashboard-kicker {
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.72);
+        margin-bottom: 8px;
+      }
+
+      .dashboard-title {
+        margin: 0;
+        font-size: 28px;
+        line-height: 1.15;
+      }
+
+      .dashboard-subtitle {
+        margin: 8px 0 0;
+        font-size: 14px;
+        color: rgba(255, 255, 255, 0.84);
+        font-weight: 600;
+      }
+
+      .dashboard-close-btn {
+        flex-shrink: 0;
+        width: 40px;
+        height: 40px;
+        border: none;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.14);
+        color: #fff;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: background-color 0.2s ease;
+      }
+
+      .dashboard-close-btn:hover {
+        background: rgba(255, 255, 255, 0.24);
+      }
+
+      .dashboard-content {
+        flex: 1;
+        overflow: auto;
+        padding: 22px 24px 24px;
+        background:
+          radial-gradient(circle at top left, rgba(25, 118, 210, 0.08), transparent 28%),
+          linear-gradient(180deg, #f7f9fc 0%, #eff4fa 100%);
+      }
+
+      .dashboard-summary {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+
+      .summary-card {
+        background: #fff;
+        border: 1px solid #dde4ef;
+        border-radius: 18px;
+        padding: 16px 18px;
+        box-shadow: 0 8px 20px rgba(31, 45, 61, 0.05);
+      }
+
+      .summary-label {
+        display: block;
+        font-size: 12px;
+        color: #607286;
+        font-weight: 700;
+        margin-bottom: 8px;
+      }
+
+      .summary-value {
+        display: block;
+        font-size: 28px;
+        line-height: 1;
+        color: #143759;
+        font-weight: 800;
+      }
+
+      .summary-subtext {
+        display: block;
+        margin-top: 6px;
+        font-size: 11px;
+        color: #7c8b9a;
+        font-weight: 600;
+      }
+
+      .dashboard-chart-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 16px;
+        margin-bottom: 16px;
+      }
+
+      .dashboard-card {
+        background: #fff;
+        border: 1px solid #dde4ef;
+        border-radius: 20px;
+        padding: 18px;
+        box-shadow: 0 8px 20px rgba(31, 45, 61, 0.05);
+      }
+
+      .dashboard-card-title {
+        margin: 0 0 12px;
+        font-size: 16px;
+        font-weight: 800;
+        color: #193656;
+      }
+
+      .chart-shell {
+        min-height: 300px;
+      }
+
+      .dashboard-controls-card {
+        margin-bottom: 14px;
+      }
+
+      .dashboard-controls-row {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .dashboard-toggle-btn {
+        height: 40px;
+        padding: 0 14px;
+        border-radius: 12px;
+        border: 1px solid #ccd6e3;
+        background: #fff;
+        color: #27415f;
+        font-size: 13px;
+        font-weight: 800;
+        cursor: pointer;
+        transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+        align-self: flex-end;
+      }
+
+      .dashboard-toggle-btn:hover {
+        border-color: #1976d2;
+        color: #1976d2;
+      }
+
+      .dashboard-toggle-btn.active {
+        background: #1976d2;
+        border-color: #1976d2;
+        color: #fff;
+      }
+
+      .dashboard-toggle-btn.history-mode {
+        border-color: #efb3b3;
+        background: #fff5f5;
+        color: #a63c3c;
+      }
+
+      .dashboard-toggle-btn.history-mode:hover {
+        border-color: #d86d6d;
+        color: #912f2f;
+      }
+
+      .dashboard-toggle-btn.history-mode.active {
+        background: #d9534f;
+        border-color: #d9534f;
+        color: #fff;
+      }
+
+      .control-field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 180px;
+        flex: 1 1 180px;
+      }
+
+      .control-field label {
+        font-size: 12px;
+        font-weight: 800;
+        color: #5b6b7c;
+      }
+
+      .control-field select,
+      .control-field input {
+        height: 40px;
+        border-radius: 12px;
+        border: 1px solid #ccd6e3;
+        padding: 0 12px;
+        font-size: 14px;
+        color: #233447;
+        background: #fff;
+        box-sizing: border-box;
+      }
+
+      .control-field select:focus,
+      .control-field input:focus {
+        outline: none;
+        border-color: #1976d2;
+        box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.12);
+      }
+
+      .dashboard-error-log {
+        display: none;
+        margin-bottom: 14px;
+        padding: 14px 16px;
+        border-radius: 16px;
+        background: #fff4e5;
+        border: 1px solid #f1d4a8;
+        color: #8b5a12;
+        font-size: 13px;
+        line-height: 1.5;
+        font-weight: 700;
+      }
+
+      .dashboard-error-log.visible {
+        display: block;
+      }
+
+      .table-shell {
+        overflow: hidden;
+      }
+
+      .dashboard-table-wrap {
+        overflow: auto;
+      }
+
+      .dashboard-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 900px;
+      }
+
+      .dashboard-table th,
+      .dashboard-table td {
+        border-bottom: 1px solid #e8edf4;
+        padding: 12px 10px;
+        text-align: center;
+        vertical-align: middle;
+        white-space: nowrap;
+      }
+
+      .dashboard-table th {
+        background: #f3f6fa;
+        color: #4d6177;
+        font-size: 12px;
+        font-weight: 800;
+        position: sticky;
+        top: 0;
+        z-index: 1;
+      }
+
+      .dashboard-table tbody tr:hover {
+        background: #f9fbfe;
+      }
+
+      .dashboard-table tbody tr.executive-expired-row td {
+        background: #f6f8fb;
+        color: #6f7c8b;
+      }
+
+      .dashboard-table tbody tr.executive-expired-row:hover td {
+        background: #eef3f8;
+      }
+
+      .company-start-row td {
+        border-top: 3px solid #1a5f7a;
+      }
+
+      .d-day-cell {
+        font-weight: 800;
+      }
+
+      .critical { color: #d9534f; }
+      .warning { color: #f0ad4e; }
+      .notice { color: #4f97d1; }
+      .expired { color: #7a7a7a; font-style: italic; }
+
+      .dashboard-placeholder {
+        min-height: 220px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        color: #748395;
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .dashboard-footer {
+        text-align: right;
+        margin-top: 12px;
+        font-size: 12px;
+        color: #718191;
+        font-weight: 700;
+      }
+
+      @media (max-width: 1100px) {
+        .dashboard-summary {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .dashboard-chart-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 720px) {
+        #controls {
+          left: 12px;
+          right: 12px;
+          justify-content: flex-end;
+          flex-wrap: wrap;
+        }
+
+        .btn-ctrl-dashboard {
+          order: -1;
+        }
+
+        .dashboard-modal {
+          padding: 10px;
+        }
+
+        .dashboard-panel {
+          width: 100%;
+          height: 94vh;
+          border-radius: 20px;
+        }
+
+        .dashboard-header {
+          padding: 18px 18px 16px;
+        }
+
+        .dashboard-title {
+          font-size: 24px;
+        }
+
+        .dashboard-content {
+          padding: 16px;
+        }
+
+        .dashboard-summary {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media print {
+        @page {
+          size: landscape;
+          margin: 10mm;
+        }
+
+        body {
+          -webkit-print-color-adjust: exact !important;
+          print-color-adjust: exact !important;
+          background-color: #fff !important;
+          overflow: visible !important;
+        }
+
+        #controls,
+        .dashboard-modal {
+          display: none !important;
+        }
+
+        .gov-card {
+          box-shadow: none !important;
+          border: 1px solid #ccc !important;
+          page-break-inside: avoid;
+        }
+
+        #wrapper {
+          transform: scale(1) !important;
+          width: 100% !important;
+          margin: 0 !important;
+          padding: 0 !important;
+        }
+      }
+</style>
+  </head>
+    <body class="grab-cursor">
+      <div id="controls">
+      <a class="btn-ctrl btn-ctrl-dashboard" href="#dummy-sheet" target="_blank" rel="noopener noreferrer" title="지분구조 원본 시트 열기"><span class="material-icons">table_view</span><span>원본 시트</span></a>
+      <button class="btn-ctrl" onclick="handleZoom(-0.1)" title="축소"><span class="material-icons">remove</span></button>
+      <button class="btn-ctrl" onclick="handleZoom(0.1)" title="확대"><span class="material-icons">add</span></button>
+      <button class="btn-ctrl" onclick="window.print()" title="인쇄"><span class="material-icons">print</span></button>
+    </div>
+
+    <div id="wrapper">
+      <div id="chart_div"></div>
+    </div>
+
+    <div id="dashboardModal" class="dashboard-modal" onclick="handleDashboardBackdropClick(event)">
+      <div id="dashboard-panel" class="dashboard-panel">
+        <div class="dashboard-header">
+          <div class="dashboard-heading">
+            <div>
+              <div class="dashboard-kicker">Registered Executives</div>
+              <h2 id="dashboard-title" class="dashboard-title">자회사 등기임원 현황</h2>
+              <p class="dashboard-subtitle" id="dashboard-subtitle">전체 법인 보기</p>
+            </div>
+            <button class="dashboard-close-btn" type="button" onclick="closeExecutiveDashboard()" title="닫기">
+              <span class="material-icons">close</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="dashboard-content">
+          <div class="dashboard-summary dashboard-detail-hidden">
+            <div class="summary-card">
+              <span class="summary-label">법인 수</span>
+              <strong class="summary-value" id="summary-company-count">-</strong>
+              <span class="summary-subtext">현재 필터 기준</span>
+            </div>
+            <div class="summary-card">
+              <span class="summary-label">등기임원 수</span>
+              <strong class="summary-value" id="summary-executive-count">-</strong>
+              <span class="summary-subtext">재임 중 기준</span>
+            </div>
+            <div class="summary-card">
+              <span class="summary-label">30일 이하 만료</span>
+              <strong class="summary-value" id="summary-critical-count">-</strong>
+              <span class="summary-subtext">D-30 이하</span>
+            </div>
+            <div class="summary-card">
+              <span class="summary-label">만료 임원</span>
+              <strong class="summary-value" id="summary-expired-count">-</strong>
+              <span class="summary-subtext">종료 처리 포함</span>
+            </div>
+          </div>
+
+          <div class="dashboard-chart-grid dashboard-detail-hidden">
+            <div class="dashboard-card">
+              <h3 class="dashboard-card-title">임기 만료 임박 분포</h3>
+              <div id="pie_chart_div" class="chart-shell">
+                <div class="dashboard-placeholder">데이터를 불러오는 중입니다.</div>
+              </div>
+            </div>
+            <div class="dashboard-card">
+              <h3 class="dashboard-card-title">법인별 등기임원 수</h3>
+              <div id="bar_chart_div" class="chart-shell">
+                <div class="dashboard-placeholder">데이터를 불러오는 중입니다.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="dashboard-card dashboard-controls-card">
+            <div class="dashboard-controls-row">
+              <div class="control-field">
+                <label for="company-filter">법인 선택</label>
+                <select id="company-filter">
+                  <option value="전체">전체보기</option>
+                </select>
+              </div>
+              <div class="control-field dashboard-detail-hidden">
+                <label for="name-search">임원명 검색</label>
+                <input id="name-search" type="text" placeholder="이름 또는 직위로 검색">
+              </div>
+              <div class="control-field dashboard-detail-hidden">
+                <label for="expiry-filter">임기만료 구분</label>
+                <select id="expiry-filter">
+                  <option value="전체">전체</option>
+                  <option value="30">30일 이하</option>
+                  <option value="31-90">31-90일</option>
+                  <option value="91+">91일 이상</option>
+                </select>
+              </div>
+              <button id="history-toggle-btn" type="button" class="dashboard-toggle-btn history-mode dashboard-detail-hidden" onclick="togglePastExecutives()">
+                임기 만료 임원 보기
+              </button>
+            </div>
+          </div>
+
+          <div id="dashboard-error-log" class="dashboard-error-log"></div>
+
+          <div class="dashboard-card table-shell">
+            <h3 id="dashboard-table-title" class="dashboard-card-title">등기임원 상세 현황</h3>
+            <div class="dashboard-table-wrap">
+              <table class="dashboard-table">
+                <thead>
+                  <tr>
+                    <th>법인명</th>
+                    <th>임원명</th>
+                    <th>직위</th>
+                    <th>취임일</th>
+                    <th>임기만료일</th>
+                    <th>임기만료 D-Day</th>
+                    <th>중임횟수</th>
+                    <th>최근중임일</th>
+                  </tr>
+                </thead>
+                <tbody id="exec-table-body">
+                  <tr><td colspan="8">데이터를 불러오는 중입니다.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="dashboard-footer" id="dashboard-footer"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="officerEditModal" class="officer-edit-backdrop" onclick="handleOfficerEditBackdropClick(event)">
+      <div class="officer-edit-panel" role="dialog" aria-modal="true" aria-labelledby="officer-edit-title">
+        <h3 id="officer-edit-title">임원 정보 수정</h3>
+        <p class="officer-edit-hint">
+          등기임원 시트에 없는 법인이라 여기서 직접 관리합니다.<br>
+          여러 명은 쉼표(,)나 줄바꿈으로 구분하세요. 비우면 '-'로 저장됩니다.
+        </p>
+        <div class="officer-edit-field">
+          <label for="officer-edit-ceo">대표이사</label>
+          <textarea id="officer-edit-ceo" rows="1"></textarea>
+        </div>
+        <div class="officer-edit-field">
+          <label for="officer-edit-directors">이사회</label>
+          <textarea id="officer-edit-directors" rows="4"></textarea>
+        </div>
+        <div class="officer-edit-field">
+          <label for="officer-edit-auditors">감사</label>
+          <textarea id="officer-edit-auditors" rows="1"></textarea>
+        </div>
+        <p class="officer-edit-error" id="officer-edit-error" hidden></p>
+        <div class="officer-edit-actions">
+          <button type="button" class="is-cancel" onclick="closeOfficerEditor()">취소</button>
+          <button type="button" class="is-save" id="officer-edit-save" onclick="saveOfficerEditor()">저장</button>
+        </div>
+      </div>
+    </div>
+
+<script>
+const TARGET_SHEET_NAME = "지분구조";
+
+const INITIAL_EXECUTIVE_DATA = {
+  executives: [ {
+    company: "A 법인",
+    companyKey: "A 법인",
+    companySortOrder: 1,
+    name: "송예린",
+    position: "대표이사",
+    startDate: "2024-03-20",
+    endDate: "2027-03-19",
+    daysRemaining: 212,
+    isActive: true,
+    reappointmentCount: 1,
+    latestReappointmentDate: "2024-03-20"
+  }, {
+    company: "A 법인",
+    companyKey: "A 법인",
+    companySortOrder: 1,
+    name: "임태호",
+    position: "사내이사",
+    startDate: "2024-03-20",
+    endDate: "2027-03-19",
+    daysRemaining: 212,
+    isActive: true,
+    reappointmentCount: 0,
+    latestReappointmentDate: ""
+  }, {
+    company: "A 법인",
+    companyKey: "A 법인",
+    companySortOrder: 1,
+    name: "조은비",
+    position: "감사",
+    startDate: "2023-09-01",
+    endDate: "2026-08-31",
+    daysRemaining: 12,
+    isActive: true,
+    reappointmentCount: 1,
+    latestReappointmentDate: "2023-09-01"
+  }, {
+    company: "A 법인",
+    companyKey: "A 법인",
+    companySortOrder: 1,
+    name: "한지호",
+    position: "사내이사",
+    startDate: "2021-03-19",
+    endDate: "2024-03-18",
+    daysRemaining: -884,
+    isActive: false,
+    reappointmentCount: 0,
+    latestReappointmentDate: ""
+  }, {
+    company: "B 법인",
+    companyKey: "B 법인",
+    companySortOrder: 2,
+    name: "장하윤",
+    position: "대표이사",
+    startDate: "2023-11-01",
+    endDate: "2026-10-31",
+    daysRemaining: 73,
+    isActive: true,
+    reappointmentCount: 1,
+    latestReappointmentDate: "2023-11-01"
+  }, {
+    company: "B 법인",
+    companyKey: "B 법인",
+    companySortOrder: 2,
+    name: "표시현",
+    position: "사내이사",
+    startDate: "2024-11-01",
+    endDate: "2027-10-31",
+    daysRemaining: 438,
+    isActive: true,
+    reappointmentCount: 0,
+    latestReappointmentDate: ""
+  }, {
+    company: "B 법인",
+    companyKey: "B 법인",
+    companySortOrder: 2,
+    name: "연도현",
+    position: "감사",
+    startDate: "2022-06-01",
+    endDate: "2026-08-25",
+    daysRemaining: 6,
+    isActive: true,
+    reappointmentCount: 2,
+    latestReappointmentDate: "2022-06-01"
+  }, {
+    company: "C 법인",
+    companyKey: "C 법인",
+    companySortOrder: 3,
+    name: "고은서",
+    position: "대표이사",
+    startDate: "2025-03-25",
+    endDate: "2028-03-24",
+    daysRemaining: 583,
+    isActive: true,
+    reappointmentCount: 0,
+    latestReappointmentDate: ""
+  }, {
+    company: "C 법인",
+    companyKey: "C 법인",
+    companySortOrder: 3,
+    name: "서윤슬",
+    position: "사내이사",
+    startDate: "2023-03-28",
+    endDate: "2026-09-10",
+    daysRemaining: 22,
+    isActive: true,
+    reappointmentCount: 2,
+    latestReappointmentDate: "2023-03-28"
+  }, {
+    company: "C 법인",
+    companyKey: "C 법인",
+    companySortOrder: 3,
+    name: "노아린",
+    position: "감사",
+    startDate: "2024-03-25",
+    endDate: "2027-03-24",
+    daysRemaining: 217,
+    isActive: true,
+    reappointmentCount: 0,
+    latestReappointmentDate: ""
+  }, {
+    company: "D 법인",
+    companyKey: "D 법인",
+    companySortOrder: 4,
+    name: "민준호",
+    position: "대표이사",
+    startDate: "2024-02-15",
+    endDate: "2027-02-14",
+    daysRemaining: 179,
+    isActive: true,
+    reappointmentCount: 1,
+    latestReappointmentDate: "2024-02-15"
+  }, {
+    company: "D 법인",
+    companyKey: "D 법인",
+    companySortOrder: 4,
+    name: "허윤재",
+    position: "사내이사",
+    startDate: "2025-02-15",
+    endDate: "2028-02-14",
+    daysRemaining: 544,
+    isActive: true,
+    reappointmentCount: 0,
+    latestReappointmentDate: ""
+  }, {
+    company: "D 법인",
+    companyKey: "D 법인",
+    companySortOrder: 4,
+    name: "심다온",
+    position: "감사",
+    startDate: "2021-02-14",
+    endDate: "2024-02-13",
+    daysRemaining: -918,
+    isActive: false,
+    reappointmentCount: 0,
+    latestReappointmentDate: ""
+  }, {
+    company: "E 법인",
+    companyKey: "E 법인",
+    companySortOrder: 5,
+    name: "방소율",
+    position: "대표이사",
+    startDate: "2025-01-10",
+    endDate: "2028-01-09",
+    daysRemaining: 508,
+    isActive: true,
+    reappointmentCount: 0,
+    latestReappointmentDate: ""
+  }, {
+    company: "E 법인",
+    companyKey: "E 법인",
+    companySortOrder: 5,
+    name: "설지환",
+    position: "사내이사",
+    startDate: "2024-01-10",
+    endDate: "2027-01-09",
+    daysRemaining: 143,
+    isActive: true,
+    reappointmentCount: 1,
+    latestReappointmentDate: "2024-01-10"
+  }, {
+    company: "F 법인",
+    companyKey: "F 법인",
+    companySortOrder: 6,
+    name: "Alex Mercer",
+    position: "대표이사",
+    startDate: "2025-06-01",
+    endDate: "2028-05-31",
+    daysRemaining: 651,
+    isActive: true,
+    reappointmentCount: 0,
+    latestReappointmentDate: ""
+  } ],
+  updatedAt: "2026-08-19 07:40",
+  errorLogs: []
+};
+
+const CAN_EDIT_GOVERNANCE_OFFICERS = false;
+
+const manualOfficerCache = {};
+
+let currentScale = 1;
+
+let chart;
+
+let dataTable;
+
+let fullNodes = [];
+
+let fullEdges = [];
+
+let depthMap = {};
+
+let parentMap = {};
+
+let childMap = new Map;
+
+let collapsibleParentIds = new Set;
+
+let collapsedParentIds = new Set;
+
+let executiveData = null;
+
+let executiveDataLoading = false;
+
+let executiveCompanyKeySet = new Set;
+
+let preferredDashboardCompanyKey = '전체';
+
+let showPastExecutives = false;
+
+let dashboardViewMode = 'dashboard';
+
+let chartInitialRenderCompleted = false;
+
+let dashboardResizeBackdropGuardUntil = 0;
+
+const body = document.body;
+
+const dashboardModal = document.getElementById('dashboardModal');
+
+const officerEditModal = document.getElementById('officerEditModal');
+
+const dashboardPanel = document.getElementById('dashboard-panel');
+
+const dashboardTitleEl = document.getElementById('dashboard-title');
+
+const companyFilterEl = document.getElementById('company-filter');
+
+const nameSearchEl = document.getElementById('name-search');
+
+const expiryFilterEl = document.getElementById('expiry-filter');
+
+const DRAG_THRESHOLD = 4;
+
+const dragState = {
+  active: false,
+  pointerId: null,
+  startX: 0,
+  startY: 0,
+  startScrollLeft: 0,
+  startScrollTop: 0,
+  moved: false
+};
+
+let rafId = 0;
+
+let pendingScrollLeft = 0;
+
+let pendingScrollTop = 0;
+
+let suppressNextCardClick = false;
+
+google.charts.load('current', {
+  packages: [ 'orgchart', 'corechart' ]
+});
+
+google.charts.setOnLoadCallback(initPage);
+
+function initPage() {
+  bindDashboardControls();
+  initDashboardPanelResize();
+  bindChartDrag();
+  document.addEventListener('keydown', handleGlobalKeydown);
+  if (INITIAL_EXECUTIVE_DATA && typeof INITIAL_EXECUTIVE_DATA === 'object') {
+    applyExecutiveData(INITIAL_EXECUTIVE_DATA, false);
+  }
+  initChart();
+}
+
+function initDashboardPanelResize() {
+  if (!dashboardPanel || dashboardPanel.dataset.resizeBound === 'true') return;
+  const grip = document.createElement('div');
+  grip.className = 'dashboard-resize-grip';
+  grip.setAttribute('role', 'separator');
+  grip.setAttribute('aria-label', '팝업 크기 조절');
+  grip.title = '드래그하여 팝업 크기 조절';
+  dashboardPanel.appendChild(grip);
+  dashboardPanel.dataset.resizeBound = 'true';
+  grip.addEventListener('pointerdown', function(event) {
+    if (event.button !== undefined && event.button !== 0) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const rect = dashboardPanel.getBoundingClientRect();
+    const pointerId = event.pointerId;
+    const startX = event.clientX;
+    const startY = event.clientY;
+    const startWidth = rect.width;
+    const startHeight = rect.height;
+    const margin = 10;
+    const maxWidth = Math.max(240, window.innerWidth - Math.max(margin, rect.left) - margin);
+    const maxHeight = Math.max(180, window.innerHeight - Math.max(margin, rect.top) - margin);
+    const minWidth = Math.min(420, maxWidth);
+    const minHeight = Math.min(320, maxHeight);
+    body.classList.add('modal-resizing');
+    function resizeDashboard(moveEvent) {
+      if (moveEvent.pointerId !== pointerId) return;
+      moveEvent.preventDefault();
+      const nextWidth = Math.min(maxWidth, Math.max(minWidth, startWidth + moveEvent.clientX - startX));
+      const nextHeight = Math.min(maxHeight, Math.max(minHeight, startHeight + moveEvent.clientY - startY));
+      dashboardPanel.style.setProperty('width', nextWidth + 'px', 'important');
+      dashboardPanel.style.setProperty('height', nextHeight + 'px', 'important');
+    }
+    function stopDashboardResize(endEvent) {
+      if (endEvent && endEvent.pointerId !== pointerId) return;
+      document.removeEventListener('pointermove', resizeDashboard);
+      document.removeEventListener('pointerup', stopDashboardResize);
+      document.removeEventListener('pointercancel', stopDashboardResize);
+      body.classList.remove('modal-resizing');
+      dashboardResizeBackdropGuardUntil = Date.now() + 600;
+      if (dashboardModal.classList.contains('open') && executiveData) {
+        renderExecutiveDashboard();
+      }
+    }
+    document.addEventListener('pointermove', resizeDashboard);
+    document.addEventListener('pointerup', stopDashboardResize);
+    document.addEventListener('pointercancel', stopDashboardResize);
+  });
+}
+
+function bindDashboardControls() {
+  companyFilterEl.addEventListener('change', renderExecutiveDashboard);
+  let nameSearchDebounceTimer = null;
+  nameSearchEl.addEventListener('input', function() {
+    if (nameSearchDebounceTimer) clearTimeout(nameSearchDebounceTimer);
+    nameSearchDebounceTimer = setTimeout(function() {
+      nameSearchDebounceTimer = null;
+      renderExecutiveDashboard();
+    }, 180);
+  });
+  expiryFilterEl.addEventListener('change', renderExecutiveDashboard);
+}
+
+function showChartLoadError(reason) {
+  console.error('[governance] 조직도 데이터 오류:', reason);
+  const wrapperEl = document.getElementById('wrapper');
+  if (!wrapperEl) return;
+  const existing = document.getElementById('gov-chart-error');
+  if (existing) existing.remove();
+  const banner = document.createElement('div');
+  banner.id = 'gov-chart-error';
+  banner.style.cssText = 'margin:40px auto; max-width:520px; padding:24px; background:#fdecea; border:1px solid #f5c6c1; border-radius:10px; text-align:center; color:#b3261e; font-weight:bold;';
+  banner.innerHTML = '⚠️ 지분구조 데이터를 불러오지 못했습니다.<br><span style="font-weight:normal; font-size:13px;">' + String(reason || '잠시 후 다시 시도해 주세요.') + '</span><br>';
+  const retryBtn = document.createElement('button');
+  retryBtn.type = 'button';
+  retryBtn.textContent = '다시 시도';
+  retryBtn.style.cssText = 'margin-top:12px; padding:8px 20px; border:1px solid #b3261e; border-radius:8px; background:#fff; color:#b3261e; font-weight:bold; cursor:pointer;';
+  retryBtn.onclick = function() {
+    banner.remove();
+    loadChartFromServer();
+  };
+  banner.appendChild(retryBtn);
+  wrapperEl.appendChild(banner);
+}
+
+function loadChartFromServer() {
+  google.script.run.withSuccessHandler(function(jsonString) {
+    let parsed = null;
+    try {
+      parsed = JSON.parse(jsonString);
+    } catch (e) {
+      showChartLoadError('응답 해석 실패: ' + e.message);
+      return;
+    }
+    processData(parsed);
+  }).withFailureHandler(function(err) {
+    showChartLoadError(err && err.message ? err.message : err);
+  }).getOrgChartDataFast(TARGET_SHEET_NAME);
+}
+
+function initChart() {
+  const initialJson = {
+    nodes: [ [ "g0", "", "카카오모빌리티", "모회사", "", "", "", "", "", "" ], [ "g1", "g0", "A 법인", 100, "", "", "", "송예린", "임태호", "조은비" ], [ "g4", "g0", "B 법인", 100, "", "", "", "장하윤", "표시현", "연도현" ], [ "g2", "g0", "C 법인", 100, "", "", "", "고은서", "서윤슬", "노아린" ], [ "g3", "g0", "D 법인", 100, "", "", "", "민준호", "허윤재", "" ], [ "g5", "g0", "E 법인", 73.5, "", "", "", "방소율", "설지환", "" ], [ "g6", "g0", "F 법인", 100, "", "", "", "Alex Mercer", "Dana Reid", "" ], [ "g7", "g4", "운수1", 100, "", "", "", "", "", "" ], [ "g8", "g4", "운수2", 100, "", "", "", "", "", "" ], [ "g9", "g4", "운수7", 100, "", "", "", "", "", "" ] ],
+    edges: [ [ "g0", "g1" ], [ "g0", "g4" ], [ "g0", "g2" ], [ "g0", "g3" ], [ "g0", "g5" ], [ "g0", "g6" ], [ "g4", "g7" ], [ "g4", "g8" ], [ "g4", "g9" ] ],
+    isOptimized: false,
+    revision: "dummy-rev-1",
+    updatedAt: "2026-08-19 07:40"
+  };
+  if (initialJson && initialJson.nodes) {
+    processData(initialJson);
+  } else if (initialJson && initialJson.error) {
+    showChartLoadError(initialJson.error);
+  } else {
+    loadChartFromServer();
+  }
+}
+
+function processData(rawObj) {
+  if (rawObj && rawObj.error) {
+    showChartLoadError(rawObj.error);
+    return;
+  }
+  fullNodes = Array.isArray(rawObj.nodes) ? rawObj.nodes : [];
+  fullEdges = Array.isArray(rawObj.edges) ? rawObj.edges : [];
+  parentMap = buildParentMap(fullEdges);
+  childMap = buildChildMap(fullEdges);
+  depthMap = calculateDepthMap(fullNodes, parentMap);
+  collapsibleParentIds = findBottomLayerParents(childMap);
+  collapsedParentIds = new Set;
+  drawChart();
+}
+
+function buildRows() {
+  const rows = [];
+  fullNodes.forEach(function(item) {
+    const id = item[0];
+    if (isBottomLayerHidden(id)) return;
+    const parentId = findParent(id);
+    const name = item[2];
+    const ownership = formatPercentage(item[3]);
+    const officers = getGovernanceOfficers(name);
+    const isManual = !officers;
+    const ceoList = officers ? officers.ceo : splitOfficerNames(item[7]);
+    const directorList = officers ? officers.directors : splitOfficerNames(item[8]);
+    const auditorList = officers ? officers.auditors : splitOfficerNames(item[9]);
+    const depth = depthMap[id] || 0;
+    const isBottomLayerParent = collapsibleParentIds.has(id);
+    const isCollapsed = collapsedParentIds.has(id);
+    manualOfficerCache[id] = {
+      company: name,
+      isManual: isManual,
+      ceo: ceoList,
+      directors: directorList,
+      auditors: auditorList
+    };
+    rows.push([ {
+      v: id,
+      f: createGovCard(id, name, formatNameList(ceoList), ownership, formatNameList(directorList), formatNameList(auditorList), depth, isBottomLayerParent, isCollapsed, isManual, shouldUseDenseDirectors(directorList))
+    }, parentId, name ]);
+  });
+  return rows;
+}
+
+let officerEditNodeId = '';
+
+let officerEditSaving = false;
+
+function openOfficerEditorFromButton(buttonEl, event) {
+  if (event) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+  openOfficerEditor(buttonEl ? buttonEl.getAttribute('data-node-id') : '');
+}
+
+function openOfficerEditor(nodeId) {
+  if (!CAN_EDIT_GOVERNANCE_OFFICERS) return;
+  const entry = manualOfficerCache[nodeId];
+  if (!entry || !entry.isManual) return;
+  officerEditNodeId = nodeId;
+  document.getElementById('officer-edit-title').textContent = entry.company + ' 임원 정보 수정';
+  document.getElementById('officer-edit-ceo').value = entry.ceo.join(', ');
+  document.getElementById('officer-edit-directors').value = entry.directors.join('\n');
+  document.getElementById('officer-edit-auditors').value = entry.auditors.join(', ');
+  setOfficerEditError('');
+  setOfficerEditSaving(false);
+  document.getElementById('officerEditModal').classList.add('open');
+  document.getElementById('officer-edit-ceo').focus();
+}
+
+function closeOfficerEditor() {
+  if (officerEditSaving) return;
+  officerEditNodeId = '';
+  document.getElementById('officerEditModal').classList.remove('open');
+}
+
+function handleOfficerEditBackdropClick(event) {
+  if (event.target === document.getElementById('officerEditModal')) closeOfficerEditor();
+}
+
+function setOfficerEditError(message) {
+  const el = document.getElementById('officer-edit-error');
+  el.textContent = message || '';
+  el.hidden = !message;
+}
+
+function setOfficerEditSaving(saving) {
+  officerEditSaving = saving;
+  const button = document.getElementById('officer-edit-save');
+  button.disabled = saving;
+  button.textContent = saving ? '저장 중...' : '저장';
+}
+
+function saveOfficerEditor() {
+  if (officerEditSaving || !officerEditNodeId) return;
+  const nodeId = officerEditNodeId;
+  setOfficerEditError('');
+  setOfficerEditSaving(true);
+  google.script.run.withSuccessHandler(function(result) {
+    setOfficerEditSaving(false);
+    if (!result || !result.ok) {
+      setOfficerEditError('저장에 실패했습니다.');
+      return;
+    }
+    applyOfficerEditToNode(nodeId, result);
+    officerEditNodeId = '';
+    document.getElementById('officerEditModal').classList.remove('open');
+    drawChart();
+  }).withFailureHandler(function(err) {
+    setOfficerEditSaving(false);
+    setOfficerEditError(err && err.message ? err.message : String(err));
+  }).saveGovernanceOfficersForCompany({
+    nodeId: nodeId,
+    ceo: document.getElementById('officer-edit-ceo').value,
+    directors: document.getElementById('officer-edit-directors').value,
+    auditors: document.getElementById('officer-edit-auditors').value
+  });
+}
+
+function applyOfficerEditToNode(nodeId, result) {
+  for (let i = 0; i < fullNodes.length; i++) {
+    if (fullNodes[i][0] !== nodeId) continue;
+    fullNodes[i][7] = result.ceo;
+    fullNodes[i][8] = result.directors;
+    fullNodes[i][9] = result.auditors;
+    break;
+  }
+}
+
+function getGovernanceOfficers(companyName) {
+  const officerMap = executiveData && executiveData.officers;
+  if (!officerMap) return null;
+  const bucket = officerMap[normalizeCompanyKey(companyName)];
+  if (!bucket) return null;
+  const ceo = Array.isArray(bucket.ceo) ? bucket.ceo : [];
+  const directors = Array.isArray(bucket.directors) ? bucket.directors : [];
+  const auditors = Array.isArray(bucket.auditors) ? bucket.auditors : [];
+  if (ceo.length === 0 && directors.length === 0 && auditors.length === 0) return null;
+  return {
+    ceo: ceo,
+    directors: directors,
+    auditors: auditors
+  };
+}
+
+const DENSE_NAME_MAX_LENGTH = 5;
+
+function shouldUseDenseDirectors(names) {
+  if (!Array.isArray(names) || names.length < 4) return false;
+  return names.every(function(name) {
+    return String(name || '').trim().length <= DENSE_NAME_MAX_LENGTH;
+  });
+}
+
+function splitOfficerNames(value) {
+  return String(value == null ? '' : value).split(/[\n,]+/).map(function(item) {
+    return item.trim();
+  }).filter(function(item) {
+    return item && item !== '-';
+  });
+}
+
+function formatNameList(names) {
+  const list = Array.isArray(names) ? names.filter(Boolean) : [];
+  if (list.length === 0) return '-';
+  return list.map(function(name) {
+    return '<span class="officer-name">' + escapeHtml(name) + '</span>';
+  }).join('');
+}
+
+function escapeHtml(value) {
+  return String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function buildParentMap(edges) {
+  const lookup = {};
+  edges.forEach(function(edge) {
+    lookup[edge[1]] = edge[0];
+  });
+  return lookup;
+}
+
+function buildChildMap(edges) {
+  const lookup = new Map;
+  edges.forEach(function(edge) {
+    const parentId = edge[0];
+    const childId = edge[1];
+    if (!lookup.has(parentId)) lookup.set(parentId, []);
+    lookup.get(parentId).push(childId);
+  });
+  return lookup;
+}
+
+function findParent(childId) {
+  return parentMap[childId] || '';
+}
+
+function findBottomLayerParents(childrenLookup) {
+  const result = new Set;
+  childrenLookup.forEach(function(children, parentId) {
+    if (!children || children.length === 0) return;
+    const hasOnlyLeafChildren = children.every(function(childId) {
+      return (childrenLookup.get(childId) || []).length === 0;
+    });
+    if (hasOnlyLeafChildren) result.add(parentId);
+  });
+  return result;
+}
+
+function isBottomLayerHidden(nodeId) {
+  const parentId = findParent(nodeId);
+  return !!(parentId && collapsedParentIds.has(parentId));
+}
+
+function calculateDepthMap(nodes, parentLookup) {
+  const lookup = {};
+  nodes.forEach(function(node) {
+    const id = node[0];
+    let currentId = id;
+    let depth = 0;
+    while (parentLookup[currentId] && depth < 10) {
+      currentId = parentLookup[currentId];
+      depth++;
+    }
+    lookup[id] = depth;
+  });
+  return lookup;
+}
+
+function formatPercentage(value) {
+  if (value == null || value === '') return '-';
+  const num = parseFloat(value);
+  if (isNaN(num)) return String(value);
+  if (num <= 1) return (num * 100).toFixed(0) + '%';
+  return String(value) + '%';
+}
+
+function hasExecutiveDataForCompany(companyName) {
+  return executiveCompanyKeySet.has(normalizeCompanyKey(companyName));
+}
+
+function createGovCard(nodeId, name, ceo, ownership, directors, auditor, depth, isBottomLayerParent, isCollapsed, isManualOfficerSource, useDenseDirectors) {
+  let colorClass = 'bg-default';
+  if (depth === 0) colorClass = 'bg-level-0'; else if (depth === 1) colorClass = 'bg-level-1'; else if (depth === 2) colorClass = 'bg-level-2'; else if (depth >= 3) colorClass = 'bg-level-3';
+  let headerActionHtml = '';
+  if (isManualOfficerSource) {
+    headerActionHtml = CAN_EDIT_GOVERNANCE_OFFICERS ? `\n                <button\n                  type="button"\n                  class="gov-manual-btn is-editable"\n                  data-node-id="${escapeHtml(nodeId)}"\n                  onclick="openOfficerEditorFromButton(this, event)"\n                  title="${escapeHtml(name)} 임원 정보 직접 수정"\n                >\n                  <span class="material-icons">edit</span>\n                  <span>수기 입력</span>\n                </button>\n              ` : `\n                <span\n                  class="gov-manual-btn is-readonly"\n                  title="등기임원 시트에 이 법인 정보가 없어 지분구조 시트에 직접 입력된 값을 표시합니다."\n                >\n                  <span class="material-icons">edit_note</span>\n                  <span>수기 입력</span>\n                </span>\n              `;
+  } else if (hasExecutiveDataForCompany(name)) {
+    headerActionHtml = `\n                <button\n                  type="button"\n                  class="gov-detail-btn"\n                  data-company="${escapeHtml(name)}"\n                  onclick="openExecutiveDashboardFromButton(this, event)"\n                  title="${escapeHtml(name)} 등기임원 상세 보기"\n                >\n                  <span class="material-icons">open_in_new</span>\n                  <span>상세보기</span>\n                </button>\n              `;
+  }
+  const directorClass = useDenseDirectors ? 'col-content is-dense' : 'col-content';
+  return `\n          <div\n            class="gov-card ${isBottomLayerParent ? 'is-collapsible' : ''}${isCollapsed ? ' is-collapsed' : ''}"\n            data-node-id="${escapeHtml(nodeId)}"\n            onclick="handleGovCardClick(this, event)"\n          >\n            <div class="gov-header ${colorClass}">\n              <div class="gov-header-content">\n                <div class="gov-header-title-wrap">\n                  <span class="gov-header-title">${escapeHtml(name)}</span>\n                </div>\n                ${headerActionHtml}\n              </div>\n            </div>\n            <div class="gov-body">\n              <div class="row-ceo">\n                <div class="label-ceo">대표이사</div>\n                <div class="val-ceo">${ceo}</div>\n              </div>\n              <div class="row-stake">\n                <span class="label-common">지분율</span>\n                <span class="val-stake">${escapeHtml(ownership)}</span>\n              </div>\n              <div class="row-split">\n                <div class="col-half">\n                  <div class="col-header">이사회</div>\n                  <div class="${directorClass}">${directors}</div>\n                </div>\n                <div class="v-line"></div>\n                <div class="col-half">\n                  <div class="col-header">감사</div>\n                  <div class="col-content">${auditor}</div>\n                </div>\n              </div>\n            </div>\n          </div>\n        `;
+}
+
+function handleGovCardClick(cardEl, event) {
+  if (!cardEl) return;
+  if (suppressNextCardClick) return;
+  if (event && event.target && event.target.closest('.gov-detail-btn, .gov-manual-btn')) return;
+  const nodeId = cardEl.getAttribute('data-node-id') || '';
+  toggleLeafChildren(nodeId);
+}
+
+function toggleLeafChildren(nodeId) {
+  if (!nodeId || !collapsibleParentIds.has(nodeId)) return;
+  if (collapsedParentIds.has(nodeId)) {
+    collapsedParentIds.delete(nodeId);
+  } else {
+    collapsedParentIds.add(nodeId);
+  }
+  drawChart();
+}
+
+function drawChart() {
+  dataTable = new google.visualization.DataTable;
+  dataTable.addColumn('string', 'Node');
+  dataTable.addColumn('string', 'Parent');
+  dataTable.addColumn('string', 'ToolTip');
+  dataTable.addRows(buildRows());
+  chart = new google.visualization.OrgChart(document.getElementById('chart_div'));
+  google.visualization.events.addOneTimeListener(chart, 'ready', handleChartReady);
+  chart.draw(dataTable, {
+    allowHtml: true,
+    allowCollapse: false,
+    nodeClass: 'google-visualization-orgchart-node',
+    selectedNodeClass: 'google-visualization-orgchart-node'
+  });
+  applyScale();
+}
+
+function handleChartReady() {
+  applyScale();
+  if (!chartInitialRenderCompleted) {
+    chartInitialRenderCompleted = true;
+  }
+}
+
+function applyScale() {
+  const chartEl = document.getElementById('chart_div');
+  chartEl.style.transform = 'scale(' + currentScale + ')';
+  chartEl.style.transformOrigin = 'top center';
+}
+
+function handleZoom(delta) {
+  currentScale += delta;
+  if (currentScale < .3) currentScale = .3;
+  if (currentScale > 2) currentScale = 2;
+  applyScale();
+}
+
+function isDragBlockedTarget(target) {
+  if (!target || !target.closest) return false;
+  return Boolean(dashboardModal.classList.contains('open') || officerEditModal.classList.contains('open') || target.closest('.gov-detail-btn') || target.closest('.gov-manual-btn') || target.closest('.officer-edit-panel') || target.closest('.dashboard-panel') || target.closest('button') || target.closest('input') || target.closest('select') || target.closest('textarea') || target.closest('label') || target.closest('[contenteditable="true"]'));
+}
+
+function scheduleScroll(left, top) {
+  pendingScrollLeft = left;
+  pendingScrollTop = top;
+  if (rafId) return;
+  rafId = window.requestAnimationFrame(function() {
+    rafId = 0;
+    window.scrollTo(pendingScrollLeft, pendingScrollTop);
+  });
+}
+
+function beginDrag(x, y, pointerId) {
+  dragState.active = true;
+  dragState.pointerId = pointerId;
+  dragState.startX = x;
+  dragState.startY = y;
+  dragState.startScrollLeft = window.scrollX || document.documentElement.scrollLeft;
+  dragState.startScrollTop = window.scrollY || document.documentElement.scrollTop;
+  dragState.moved = false;
+  body.classList.remove('grab-cursor');
+  body.classList.add('grabbing-cursor');
+}
+
+function moveDrag(x, y, event) {
+  if (!dragState.active) return;
+  const deltaX = x - dragState.startX;
+  const deltaY = y - dragState.startY;
+  if (!dragState.moved && Math.abs(deltaX) + Math.abs(deltaY) < DRAG_THRESHOLD) {
+    return;
+  }
+  dragState.moved = true;
+  scheduleScroll(dragState.startScrollLeft - deltaX, dragState.startScrollTop - deltaY);
+  if (event && event.cancelable) {
+    event.preventDefault();
+  }
+}
+
+function bindChartDrag() {
+  if ('PointerEvent' in window) {
+    document.addEventListener('pointerdown', function(e) {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (isDragBlockedTarget(e.target)) return;
+      beginDrag(e.clientX, e.clientY, e.pointerId);
+      if (e.cancelable) e.preventDefault();
+    }, {
+      passive: false
+    });
+    document.addEventListener('pointermove', function(e) {
+      if (!dragState.active) return;
+      if (dragState.pointerId !== null && e.pointerId !== dragState.pointerId) return;
+      moveDrag(e.clientX, e.clientY, e);
+    }, {
+      passive: false
+    });
+    document.addEventListener('pointerup', function(e) {
+      if (dragState.pointerId !== null && e.pointerId !== dragState.pointerId) return;
+      stopDrag();
+    });
+    document.addEventListener('pointercancel', stopDrag);
+  } else {
+    document.addEventListener('mousedown', function(e) {
+      if (e.button !== 0) return;
+      if (isDragBlockedTarget(e.target)) return;
+      beginDrag(e.pageX, e.pageY, null);
+      if (e.cancelable) e.preventDefault();
+    });
+    document.addEventListener('mousemove', function(e) {
+      if (!dragState.active) return;
+      moveDrag(e.pageX, e.pageY, e);
+    });
+    document.addEventListener('mouseup', stopDrag);
+    document.addEventListener('touchstart', function(e) {
+      if (e.touches.length !== 1) return;
+      if (isDragBlockedTarget(e.target)) return;
+      const touch = e.touches[0];
+      beginDrag(touch.pageX, touch.pageY, null);
+      if (e.cancelable) e.preventDefault();
+    }, {
+      passive: false
+    });
+    document.addEventListener('touchmove', function(e) {
+      if (!dragState.active || e.touches.length !== 1) return;
+      const touch = e.touches[0];
+      moveDrag(touch.pageX, touch.pageY, e);
+    }, {
+      passive: false
+    });
+    document.addEventListener('touchend', stopDrag);
+    document.addEventListener('touchcancel', stopDrag);
+  }
+  document.addEventListener('mouseleave', stopDrag);
+  window.addEventListener('blur', stopDrag);
+}
+
+function stopDrag() {
+  const moved = dragState.moved;
+  dragState.active = false;
+  dragState.pointerId = null;
+  dragState.moved = false;
+  if (rafId) {
+    window.cancelAnimationFrame(rafId);
+    rafId = 0;
+    window.scrollTo(pendingScrollLeft, pendingScrollTop);
+  }
+  if (moved) {
+    suppressNextCardClick = true;
+    setTimeout(function() {
+      suppressNextCardClick = false;
+    }, 0);
+  }
+  body.classList.remove('grabbing-cursor');
+  body.classList.add('grab-cursor');
+}
+
+function normalizeCompanyKey(value) {
+  const info = parseCompanyOrderInfo(value);
+  return String(info.label || value || '').trim().toLowerCase().replace(/주식회사/g, '').replace(/\(주\)|㈜/g, '').replace(/[()]/g, '').replace(/\s+/g, '');
+}
+
+function parseCompanyOrderInfo(value) {
+  const raw = String(value || '').trim();
+  if (!raw) return {
+    order: null,
+    label: ''
+  };
+  const patterns = [ /^\s*(\d+)\s*[\.\)]\s*(.+)$/, /^\s*(\d+)\s*-\s*(.+)$/, /^\s*(\d+)\s+(.+)$/ ];
+  for (let i = 0; i < patterns.length; i++) {
+    const match = raw.match(patterns[i]);
+    if (!match) continue;
+    const order = Number(match[1]);
+    const label = String(match[2] || '').trim();
+    if (!label) break;
+    return {
+      order: isNaN(order) ? null : order,
+      label: label
+    };
+  }
+  return {
+    order: null,
+    label: raw
+  };
+}
+
+function updateExecutiveCompanyKeySet() {
+  executiveCompanyKeySet = new Set;
+  const executives = executiveData && Array.isArray(executiveData.executives) ? executiveData.executives : [];
+  executives.forEach(function(exec) {
+    const key = normalizeCompanyKey(exec.companyKey || exec.company);
+    if (key) executiveCompanyKeySet.add(key);
+  });
+}
+
+function applyExecutiveData(result, shouldRedrawChart) {
+  executiveData = {
+    executives: Array.isArray(result && result.executives) ? result.executives : [],
+    officers: result && result.officers && typeof result.officers === 'object' ? result.officers : {},
+    errorLogs: Array.isArray(result && result.errorLogs) ? result.errorLogs : [],
+    updatedAt: result && result.updatedAt ? String(result.updatedAt) : ''
+  };
+  updateExecutiveCompanyKeySet();
+  if (shouldRedrawChart && fullNodes.length > 0) {
+    drawChart();
+  }
+}
+
+function setDashboardViewMode(mode) {
+  dashboardViewMode = mode === 'detail' ? 'detail' : 'dashboard';
+  dashboardPanel.classList.toggle('detail-mode', dashboardViewMode === 'detail');
+}
+
+function getDashboardSelectedLabel(selectedCompanyKey) {
+  return selectedCompanyKey === '전체' ? '전체 법인' : (companyFilterEl.options[companyFilterEl.selectedIndex] || {}).text || '상세 보기';
+}
+
+function openExecutiveDashboardFromButton(buttonEl, event) {
+  if (event) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+  openExecutiveDashboard(buttonEl ? buttonEl.getAttribute('data-company') : '전체', null, 'detail');
+}
+
+function openExecutiveDashboard(companyName, event, viewMode) {
+  if (event) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+  setDashboardViewMode(viewMode);
+  preferredDashboardCompanyKey = companyName && companyName !== '전체' ? normalizeCompanyKey(companyName) : '전체';
+  nameSearchEl.value = '';
+  expiryFilterEl.value = '전체';
+  showPastExecutives = false;
+  dashboardModal.classList.add('open');
+  body.classList.add('dashboard-open');
+  ensureExecutiveDataLoaded();
+}
+
+function closeExecutiveDashboard() {
+  dashboardModal.classList.remove('open');
+  body.classList.remove('dashboard-open');
+}
+
+function handleDashboardBackdropClick(event) {
+  if (event.target === dashboardModal) {
+    if (dashboardResizeBackdropGuardUntil > Date.now()) {
+      dashboardResizeBackdropGuardUntil = 0;
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
+    dashboardResizeBackdropGuardUntil = 0;
+    closeExecutiveDashboard();
+  }
+}
+
+function handleGlobalKeydown(event) {
+  if (event.key !== 'Escape') return;
+  if (officerEditModal.classList.contains('open')) {
+    closeOfficerEditor();
+    return;
+  }
+  if (dashboardModal.classList.contains('open')) {
+    closeExecutiveDashboard();
+  }
+}
+
+function ensureExecutiveDataLoaded() {
+  if (executiveData) {
+    populateDashboardCompanyFilter();
+    applyPreferredDashboardCompany();
+    renderExecutiveDashboard();
+    return;
+  }
+  if (executiveDataLoading) return;
+  executiveDataLoading = true;
+  setDashboardLoadingState('등기임원 데이터를 불러오는 중입니다.');
+  google.script.run.withSuccessHandler(function(result) {
+    executiveDataLoading = false;
+    applyExecutiveData(result, true);
+    populateDashboardCompanyFilter();
+    applyPreferredDashboardCompany();
+    renderExecutiveDashboard();
+  }).withFailureHandler(function(err) {
+    executiveDataLoading = false;
+    applyExecutiveData({
+      executives: [],
+      errorLogs: [ String(err && err.message ? err.message : err) ],
+      updatedAt: ''
+    }, false);
+    populateDashboardCompanyFilter();
+    applyPreferredDashboardCompany();
+    renderExecutiveDashboard();
+  }).getExecutiveData();
+}
+
+function setDashboardLoadingState(message) {
+  updateDashboardHeading(companyFilterEl.value || preferredDashboardCompanyKey || '전체');
+  syncHistoryToggleButton();
+  document.getElementById('summary-company-count').textContent = '-';
+  document.getElementById('summary-executive-count').textContent = '-';
+  document.getElementById('summary-critical-count').textContent = '-';
+  document.getElementById('summary-expired-count').textContent = '-';
+  document.getElementById('pie_chart_div').innerHTML = '<div class="dashboard-placeholder">' + escapeHtml(message) + '</div>';
+  document.getElementById('bar_chart_div').innerHTML = '<div class="dashboard-placeholder">' + escapeHtml(message) + '</div>';
+  document.getElementById('exec-table-body').innerHTML = '<tr><td colspan="8">' + escapeHtml(message) + '</td></tr>';
+  document.getElementById('dashboard-footer').textContent = '';
+  renderDashboardErrorLogs([]);
+}
+
+function populateDashboardCompanyFilter() {
+  const companyMeta = new Map;
+  const executives = executiveData && Array.isArray(executiveData.executives) ? executiveData.executives : [];
+  executives.forEach(function(exec) {
+    const key = normalizeCompanyKey(exec.companyKey || exec.company);
+    if (!key || companyMeta.has(key)) return;
+    companyMeta.set(key, {
+      label: exec.company || '-',
+      order: typeof exec.companySortOrder === 'number' ? exec.companySortOrder : null
+    });
+  });
+  const options = Array.from(companyMeta.entries()).sort(function(a, b) {
+    const aOrder = typeof a[1].order === 'number' ? a[1].order : Number.POSITIVE_INFINITY;
+    const bOrder = typeof b[1].order === 'number' ? b[1].order : Number.POSITIVE_INFINITY;
+    if (aOrder !== bOrder) return aOrder - bOrder;
+    return String(a[1].label).localeCompare(String(b[1].label), 'ko-KR');
+  });
+  companyFilterEl.innerHTML = '<option value="전체">전체보기</option>';
+  options.forEach(function(entry) {
+    const option = document.createElement('option');
+    option.value = entry[0];
+    option.textContent = entry[1].label;
+    companyFilterEl.appendChild(option);
+  });
+}
+
+function applyPreferredDashboardCompany() {
+  const nextValue = Array.from(companyFilterEl.options).some(function(option) {
+    return option.value === preferredDashboardCompanyKey;
+  }) ? preferredDashboardCompanyKey : '전체';
+  companyFilterEl.value = nextValue;
+}
+
+function renderExecutiveDashboard() {
+  if (!executiveData) {
+    setDashboardLoadingState('등기임원 데이터를 불러오는 중입니다.');
+    return;
+  }
+  const allExecutives = Array.isArray(executiveData.executives) ? executiveData.executives : [];
+  const baseExecutives = showPastExecutives ? allExecutives : allExecutives.filter(function(exec) {
+    return exec && exec.isActive !== false;
+  });
+  const selectedCompanyKey = companyFilterEl.value || '전체';
+  const searchTerm = dashboardViewMode === 'dashboard' ? String(nameSearchEl.value || '').trim().toLowerCase() : '';
+  const selectedExpiry = dashboardViewMode === 'dashboard' ? expiryFilterEl.value || '전체' : '전체';
+  function matchesDashboardScope(exec) {
+    const matchesCompany = selectedCompanyKey === '전체' || normalizeCompanyKey(exec.companyKey || exec.company) === selectedCompanyKey;
+    const matchesSearch = !searchTerm || String(exec.name || '').toLowerCase().indexOf(searchTerm) !== -1 || String(exec.position || '').toLowerCase().indexOf(searchTerm) !== -1;
+    return matchesCompany && matchesSearch;
+  }
+  const filteredExecutives = baseExecutives.filter(function(exec) {
+    return matchesDashboardScope(exec) && matchesExpiryFilter(exec, selectedExpiry);
+  }).sort(compareExecutivesForDisplay);
+  const expiredSummaryExecutives = allExecutives.filter(function(exec) {
+    return matchesDashboardScope(exec) && isExecutiveExpiredForDashboard(exec);
+  });
+  updateDashboardHeading(selectedCompanyKey);
+  updateSummaryCards(filteredExecutives, expiredSummaryExecutives);
+  drawExpiryPieChart(filteredExecutives);
+  drawCompanyBarChart(showPastExecutives ? allExecutives : baseExecutives, selectedCompanyKey, showPastExecutives);
+  drawExecutiveTable(filteredExecutives, selectedCompanyKey);
+  syncHistoryToggleButton();
+  renderDashboardErrorLogs(executiveData.errorLogs || []);
+  document.getElementById('dashboard-footer').textContent = executiveData.updatedAt ? '최종 업데이트: ' + executiveData.updatedAt : '';
+}
+
+function togglePastExecutives() {
+  showPastExecutives = !showPastExecutives;
+  renderExecutiveDashboard();
+}
+
+function syncHistoryToggleButton() {
+  const button = document.getElementById('history-toggle-btn');
+  if (!button) return;
+  button.classList.toggle('active', showPastExecutives);
+  button.textContent = showPastExecutives ? '현재 등기임원만 보기' : '임기 만료 임원 보기';
+}
+
+function matchesExpiryFilter(exec, filterValue) {
+  if (filterValue === '전체') return true;
+  if (isExecutiveExpiredForDashboard(exec)) return false;
+  const daysRemaining = exec && exec.daysRemaining;
+  if (typeof daysRemaining !== 'number') return false;
+  if (filterValue === '30') return daysRemaining >= 0 && daysRemaining <= 30;
+  if (filterValue === '31-90') return daysRemaining >= 31 && daysRemaining <= 90;
+  if (filterValue === '91+') return daysRemaining >= 91;
+  return true;
+}
+
+function updateDashboardHeading(selectedCompanyKey) {
+  const label = getDashboardSelectedLabel(selectedCompanyKey);
+  const tableTitleEl = document.getElementById('dashboard-table-title');
+  if (dashboardViewMode === 'detail') {
+    dashboardTitleEl.textContent = label + ' 등기임원';
+    document.getElementById('dashboard-subtitle').textContent = '법인 선택 후 표로 바로 확인할 수 있습니다.';
+    tableTitleEl.textContent = label + ' 등기임원 목록';
+    return;
+  }
+  dashboardTitleEl.textContent = '자회사 등기임원 현황';
+  document.getElementById('dashboard-subtitle').textContent = label === '전체 법인' ? '전체 법인 보기' : label;
+  tableTitleEl.textContent = '등기임원 상세 현황';
+}
+
+function getPositionRankForDisplay(position) {
+  const normalized = String(position || '').replace(/\s+/g, '').trim();
+  if (!normalized) return 99;
+  if (normalized.indexOf('대표이사') !== -1) return 0;
+  if (normalized.indexOf('사내이사') !== -1) return 1;
+  if (normalized.indexOf('기타비상무이사') !== -1 || normalized.indexOf('기타비상무') !== -1) return 2;
+  if (normalized.indexOf('감사') !== -1) return 3;
+  return 9;
+}
+
+function compareExecutivesForDisplay(a, b) {
+  const aOrder = typeof a.companySortOrder === 'number' ? a.companySortOrder : Number.POSITIVE_INFINITY;
+  const bOrder = typeof b.companySortOrder === 'number' ? b.companySortOrder : Number.POSITIVE_INFINITY;
+  if (aOrder !== bOrder) return aOrder - bOrder;
+  const companyCompare = String(a.company || '').localeCompare(String(b.company || ''), 'ko-KR');
+  if (companyCompare !== 0) return companyCompare;
+  const activeCompare = (b && b.isActive === false ? 0 : 1) - (a && a.isActive === false ? 0 : 1);
+  if (activeCompare !== 0) return activeCompare;
+  const rankCompare = getPositionRankForDisplay(a.position) - getPositionRankForDisplay(b.position);
+  if (rankCompare !== 0) return rankCompare;
+  const aDays = typeof a.daysRemaining === 'number' ? a.daysRemaining : Number.POSITIVE_INFINITY;
+  const bDays = typeof b.daysRemaining === 'number' ? b.daysRemaining : Number.POSITIVE_INFINITY;
+  if (aDays !== bDays) {
+    if (a && a.isActive === false) return bDays - aDays;
+    return aDays - bDays;
+  }
+  return String(a.name || '').localeCompare(String(b.name || ''), 'ko-KR');
+}
+
+function normalizeExecutiveNameKey(name) {
+  return String(name || '').trim().toLowerCase().replace(/\s+/g, '');
+}
+
+function getExecutiveIdentityKey(exec) {
+  const companyKey = normalizeCompanyKey(exec && (exec.companyKey || exec.company));
+  const nameKey = normalizeExecutiveNameKey(exec && exec.name);
+  return companyKey && nameKey ? companyKey + '|' + nameKey : '';
+}
+
+function isExecutiveExpiredForDashboard(exec) {
+  return !!(exec && (exec.isActive === false || typeof exec.daysRemaining === 'number' && exec.daysRemaining < 0));
+}
+
+function shouldPreferExecutiveForCount(current, incoming) {
+  const currentActive = current && current.isActive !== false;
+  const incomingActive = incoming && incoming.isActive !== false;
+  if (currentActive !== incomingActive) return incomingActive;
+  const currentHasDays = current && typeof current.daysRemaining === 'number';
+  const incomingHasDays = incoming && typeof incoming.daysRemaining === 'number';
+  if (currentHasDays !== incomingHasDays) return incomingHasDays;
+  if (currentHasDays && incomingHasDays) {
+    const currentFuture = current.daysRemaining >= 0;
+    const incomingFuture = incoming.daysRemaining >= 0;
+    if (currentFuture !== incomingFuture) return incomingFuture;
+    if (incomingFuture) return incoming.daysRemaining < current.daysRemaining;
+    return incoming.daysRemaining > current.daysRemaining;
+  }
+  return getPositionRankForDisplay(incoming && incoming.position) < getPositionRankForDisplay(current && current.position);
+}
+
+function getUniqueExecutivesForCount(executives) {
+  const uniqueByKey = {};
+  const uniqueExecutives = [];
+  (executives || []).forEach(function(exec) {
+    const identityKey = getExecutiveIdentityKey(exec);
+    if (!identityKey) {
+      uniqueExecutives.push(exec);
+      return;
+    }
+    const current = uniqueByKey[identityKey];
+    if (!current) {
+      uniqueByKey[identityKey] = exec;
+      uniqueExecutives.push(exec);
+      return;
+    }
+    if (shouldPreferExecutiveForCount(current, exec)) {
+      const index = uniqueExecutives.indexOf(current);
+      uniqueByKey[identityKey] = exec;
+      if (index > -1) uniqueExecutives[index] = exec;
+    }
+  });
+  return uniqueExecutives;
+}
+
+function getUniqueExecutivePeopleForCount(executives) {
+  const uniqueByKey = {};
+  const uniqueExecutives = [];
+  (executives || []).forEach(function(exec) {
+    const identityKey = normalizeExecutiveNameKey(exec && exec.name);
+    if (!identityKey) {
+      uniqueExecutives.push(exec);
+      return;
+    }
+    const current = uniqueByKey[identityKey];
+    if (!current) {
+      uniqueByKey[identityKey] = exec;
+      uniqueExecutives.push(exec);
+      return;
+    }
+    if (shouldPreferExecutiveForCount(current, exec)) {
+      const index = uniqueExecutives.indexOf(current);
+      uniqueByKey[identityKey] = exec;
+      if (index > -1) uniqueExecutives[index] = exec;
+    }
+  });
+  return uniqueExecutives;
+}
+
+function updateSummaryCards(executives, expiredExecutives) {
+  const countableExecutives = getUniqueExecutivesForCount(executives);
+  const countablePeople = getUniqueExecutivePeopleForCount(executives);
+  const countableExpiredExecutives = getUniqueExecutivesForCount(Array.isArray(expiredExecutives) ? expiredExecutives : executives);
+  const companyCount = new Set(countableExecutives.map(function(exec) {
+    return normalizeCompanyKey(exec.companyKey || exec.company);
+  }).filter(Boolean)).size;
+  const criticalCount = countableExecutives.filter(function(exec) {
+    return !isExecutiveExpiredForDashboard(exec) && typeof exec.daysRemaining === 'number' && exec.daysRemaining >= 0 && exec.daysRemaining <= 30;
+  }).length;
+  const expiredCount = countableExpiredExecutives.filter(function(exec) {
+    return isExecutiveExpiredForDashboard(exec);
+  }).length;
+  document.getElementById('summary-company-count').textContent = String(companyCount);
+  document.getElementById('summary-executive-count').textContent = String(countablePeople.length);
+  document.getElementById('summary-critical-count').textContent = String(criticalCount);
+  document.getElementById('summary-expired-count').textContent = String(expiredCount);
+}
+
+function drawExpiryPieChart(executives) {
+  const pieTarget = document.getElementById('pie_chart_div');
+  if (dashboardViewMode === 'detail') return;
+  let expired = 0;
+  let critical = 0;
+  let warning = 0;
+  let safe = 0;
+  getUniqueExecutivesForCount(executives).forEach(function(exec) {
+    if (isExecutiveExpiredForDashboard(exec)) {
+      expired++;
+      return;
+    }
+    if (typeof exec.daysRemaining !== 'number') return;
+    if (exec.daysRemaining <= 30) critical++; else if (exec.daysRemaining <= 90) warning++; else safe++;
+  });
+  if (expired + critical + warning + safe === 0) {
+    pieTarget.innerHTML = '<div class="dashboard-placeholder">표시할 임기 데이터가 없습니다.</div>';
+    return;
+  }
+  const data = google.visualization.arrayToDataTable([ [ '현황', '인원' ], [ '만료 (' + expired + '명)', expired ], [ '30일 이하 (' + critical + '명)', critical ], [ '31-90일 (' + warning + '명)', warning ], [ '91일 이상 (' + safe + '명)', safe ] ]);
+  new google.visualization.PieChart(pieTarget).draw(data, {
+    title: '',
+    fontName: 'Malgun Gothic',
+    pieHole: .45,
+    colors: [ '#a7b0bc', '#d9534f', '#f0ad4e', '#5cb85c' ],
+    legend: {
+      position: 'bottom'
+    },
+    chartArea: {
+      width: '90%',
+      height: '78%'
+    }
+  });
+}
+
+function drawCompanyBarChart(allExecutives, selectedCompanyKey, includeExpiredExecutives) {
+  const barTarget = document.getElementById('bar_chart_div');
+  if (dashboardViewMode === 'detail') return;
+  const companyCounts = {};
+  getUniqueExecutivesForCount(allExecutives).forEach(function(exec) {
+    const isExpired = isExecutiveExpiredForDashboard(exec);
+    if (!includeExpiredExecutives && isExpired) return;
+    const key = normalizeCompanyKey(exec.companyKey || exec.company);
+    if (!key) return;
+    if (!companyCounts[key]) {
+      companyCounts[key] = {
+        label: exec.company,
+        order: typeof exec.companySortOrder === 'number' ? exec.companySortOrder : null,
+        activeCount: 0,
+        expiredCount: 0
+      };
+    }
+    if (isExpired) {
+      companyCounts[key].expiredCount++;
+    } else {
+      companyCounts[key].activeCount++;
+    }
+  });
+  const rows = Object.keys(companyCounts).map(function(key) {
+    const activeCount = companyCounts[key].activeCount;
+    const expiredCount = companyCounts[key].expiredCount;
+    const totalCount = activeCount + expiredCount;
+    return [ companyCounts[key].label, activeCount, expiredCount, totalCount, totalCount + '명', key === selectedCompanyKey && selectedCompanyKey !== '전체' ? '#1976d2' : '#97b7d9', '#a7b0bc', companyCounts[key].order ];
+  }).sort(function(a, b) {
+    const aOrder = typeof a[7] === 'number' ? a[7] : Number.POSITIVE_INFINITY;
+    const bOrder = typeof b[7] === 'number' ? b[7] : Number.POSITIVE_INFINITY;
+    if (aOrder !== bOrder) return aOrder - bOrder;
+    return String(a[0]).localeCompare(String(b[0]), 'ko-KR');
+  });
+  if (rows.length === 0) {
+    barTarget.innerHTML = '<div class="dashboard-placeholder">법인 데이터가 없습니다.</div>';
+    return;
+  }
+  const data = includeExpiredExecutives ? google.visualization.arrayToDataTable([ [ '법인명', '재임', {
+    role: 'style'
+  }, '만료', {
+    role: 'style'
+  }, {
+    role: 'annotation'
+  } ], ...rows.map(function(row) {
+    return [ row[0], row[1], row[5], row[2], row[6], row[4] ];
+  }) ]) : google.visualization.arrayToDataTable([ [ '법인명', '임원 수', {
+    role: 'annotation'
+  }, {
+    role: 'style'
+  } ], ...rows.map(function(row) {
+    return [ row[0], row[3], row[4], row[5] ];
+  }) ]);
+  const maxValue = Math.max.apply(null, rows.map(function(row) {
+    return row[3];
+  }));
+  new google.visualization.BarChart(barTarget).draw(data, {
+    title: '',
+    fontName: 'Malgun Gothic',
+    isStacked: includeExpiredExecutives,
+    legend: {
+      position: includeExpiredExecutives ? 'bottom' : 'none'
+    },
+    chartArea: {
+      width: '62%',
+      height: '82%'
+    },
+    hAxis: {
+      title: '임원 수',
+      minValue: 0,
+      gridlines: {
+        color: '#edf2f7'
+      },
+      viewWindow: {
+        max: maxValue + 1
+      }
+    },
+    vAxis: {
+      title: ''
+    },
+    annotations: {
+      alwaysOutside: true,
+      textStyle: {
+        fontSize: 12,
+        color: '#233447',
+        auraColor: 'none'
+      }
+    }
+  });
+}
+
+function drawExecutiveTable(executives, selectedCompanyKey) {
+  const tableBody = document.getElementById('exec-table-body');
+  if (!executives || executives.length === 0) {
+    tableBody.innerHTML = '<tr><td colspan="8">선택한 조건에 해당하는 데이터가 없습니다.</td></tr>';
+    return;
+  }
+  tableBody.innerHTML = '';
+  let previousCompanyKey = '';
+  executives.forEach(function(exec) {
+    const row = document.createElement('tr');
+    const companyKey = normalizeCompanyKey(exec.companyKey || exec.company);
+    if (selectedCompanyKey === '전체' && previousCompanyKey && previousCompanyKey !== companyKey) {
+      row.classList.add('company-start-row');
+    }
+    if (isExecutiveExpiredForDashboard(exec)) {
+      row.classList.add('executive-expired-row');
+    }
+    const dDayInfo = formatDday(exec);
+    row.innerHTML = `\n            <td>${escapeHtml(exec.company || '-')}</td>\n            <td>${escapeHtml(exec.name || '-')}</td>\n            <td>${escapeHtml(exec.position || '-')}</td>\n            <td>${escapeHtml(exec.startDate || '-')}</td>\n            <td>${escapeHtml(exec.endDate || '-')}</td>\n            <td class="d-day-cell ${dDayInfo.className}">${escapeHtml(dDayInfo.label)}</td>\n            <td>${escapeHtml(String(exec.reappointmentCount || '0'))}</td>\n            <td>${escapeHtml(exec.latestReappointmentDate || '-')}</td>\n          `;
+    tableBody.appendChild(row);
+    previousCompanyKey = companyKey;
+  });
+}
+
+function formatDday(exec) {
+  const daysRemaining = exec && exec.daysRemaining;
+  if (exec && exec.isActive === false) {
+    if (typeof daysRemaining === 'number' && daysRemaining < 0) {
+      return {
+        label: '만료 ' + Math.abs(daysRemaining) + '일 경과',
+        className: 'expired'
+      };
+    }
+    return {
+      label: '사임',
+      className: 'expired'
+    };
+  }
+  if (typeof daysRemaining !== 'number') {
+    return {
+      label: '-',
+      className: ''
+    };
+  }
+  if (daysRemaining < 0) {
+    return {
+      label: '만료 ' + Math.abs(daysRemaining) + '일 경과',
+      className: 'expired'
+    };
+  }
+  if (daysRemaining === 0) {
+    return {
+      label: 'D-Day',
+      className: 'critical'
+    };
+  }
+  if (daysRemaining <= 30) {
+    return {
+      label: 'D-' + daysRemaining,
+      className: 'critical'
+    };
+  }
+  if (daysRemaining <= 60) {
+    return {
+      label: 'D-' + daysRemaining,
+      className: 'warning'
+    };
+  }
+  if (daysRemaining <= 90) {
+    return {
+      label: 'D-' + daysRemaining,
+      className: 'notice'
+    };
+  }
+  return {
+    label: 'D-' + daysRemaining,
+    className: ''
+  };
+}
+
+function renderDashboardErrorLogs(logs) {
+  const container = document.getElementById('dashboard-error-log');
+  if (!logs || logs.length === 0) {
+    container.classList.remove('visible');
+    container.innerHTML = '';
+    return;
+  }
+  container.classList.add('visible');
+  container.innerHTML = '<strong>확인 필요</strong><br>' + logs.map(function(log) {
+    return escapeHtml(log);
+  }).join('<br>');
+}
+</script>
+<script>
+(function fit(n) {
+  var c = document.getElementById('chart_div');
+  if (!c.querySelector('table')) {
+    if (n < 40) setTimeout(function() {
+      fit(n + 1);
+    }, 100);
+    return;
+  }
+  currentScale = Math.max(.55, Math.min(1, (window.innerWidth - 80) / c.scrollWidth));
+  applyScale();
+  window.scrollTo((document.documentElement.scrollWidth - window.innerWidth) / 2, 0);
+})(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,2203 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+<title>의사록 관리</title>
+  <base target="_top">
+<style>
+  html, body { height: 100%; }
+  body {
+    font-family: 'IBM Plex Sans KR', -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", sans-serif;
+    background-color: var(--bg-page, #f4f7f9);
+    color: var(--text-strong, #333);
+    margin: 0;
+    padding: 0;
+  }
+
+  .container {
+    max-width: 2400px;
+    margin: 0 auto;
+    height: 100vh;
+    padding: 20px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    font-family: 'IBM Plex Sans KR', -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", sans-serif;
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  header h1 {
+    color: var(--text-strong, #2c3e50);
+    font-size: 24px;
+    margin: 0;
+  }
+  .header-actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .dashboard-source-link { display:inline-flex; align-items:center; min-height:40px; padding:0 14px; border:1px solid var(--border, #dfe5ee); border-radius:var(--radius-btn, 8px); background:var(--bg-card, #fff); color:var(--text-strong, #2c3e50); font-size:13px; font-weight:700; text-decoration:none; }
+  .dashboard-source-link:hover { background:var(--bg-panel, #f5f7fa); }
+  header, #filters, #kpis, .kpi-note { flex: 0 0 auto; }
+
+  #filters {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 20px;
+    background-color: var(--bg-card, white);
+    padding: 15px;
+    border-radius: var(--radius-card, 8px);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    flex-wrap: wrap;
+  }
+  #filters select, #filters input {
+    padding: 8px 12px;
+    border: 1px solid var(--border, #ddd);
+    border-radius: var(--radius-btn, 5px);
+    font-size: 14px;
+    font-family: inherit;
+  }
+  #filters input {
+    flex-grow: 1;
+    min-width: 160px;
+  }
+  #filters .urgent-only-control {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 0 4px;
+    color: #b91c1c;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  #filters .urgent-only-control input {
+    flex: 0 0 auto;
+    width: 16px;
+    height: 16px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    accent-color: #dc2626;
+  }
+
+  #filters input#search-input {
+    flex-grow: 1;
+    min-width: 240px;
+    padding: 10px 14px 10px 40px;
+    border: 2px solid var(--border, #cfd8e3);
+    border-radius: var(--radius-btn, 8px);
+    font-size: 14px;
+    background-color: #fff;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237f8c8d' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><circle cx='11' cy='11' r='7'/><line x1='21' y1='21' x2='16.65' y2='16.65'/></svg>");
+    background-repeat: no-repeat;
+    background-position: 14px center;
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  #filters input#search-input::placeholder { color: #94a3b8; }
+  #filters input#search-input:focus {
+    outline: none;
+    border-color: var(--focus-ring, #3498db);
+    box-shadow: 0 0 0 3px var(--focus-halo, rgba(52,152,219,0.18));
+  }
+  #kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+  }
+  .kpi-card {
+    background-color: var(--bg-card, white);
+    padding: 10px 18px;
+    border-radius: var(--radius-card, 8px);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 12px;
+  }
+  .kpi-card h2 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-muted, #555);
+    white-space: nowrap;
+  }
+  .kpi-card p {
+    margin: 0;
+    font-size: 22px;
+    font-weight: bold;
+    color: var(--text-strong, #2c3e50);
+  }
+  .kpi-note {
+    font-size: 12px;
+    color: var(--text-muted, #999);
+    text-align: left;
+    margin-top: 5px;
+    margin-bottom: 20px;
+    padding-left: 5px;
+  }
+  .risk-note-error { color: #b91c1c; font-weight: 700; }
+
+  #main-content {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    gap: 20px;
+    align-items: stretch;
+  }
+  #table-container {
+    flex: 1 1 100%;
+    min-width: 0;
+    height: 100%;
+    overflow: auto;
+    background-color: var(--bg-card, white);
+    border-radius: var(--radius-card, 8px);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+  }
+  #main-content.split #table-container {
+    flex: 1 1 55%;
+  }
+
+  #viewer-panel {
+    display: none;
+    flex: 1 1 45%;
+    min-width: 0;
+    height: 100%;
+    flex-direction: column;
+    background-color: var(--bg-card, white);
+    border-radius: var(--radius-card, 8px);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    overflow: hidden;
+  }
+  #main-content.split #viewer-panel {
+    display: flex;
+  }
+  #main-content.risk-open #table-container {
+    flex-basis: 38%;
+  }
+  #main-content.risk-open #viewer-panel {
+    flex-basis: 62%;
+  }
+  #viewer-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    background-color: var(--bg-panel, #f8f9fa);
+    border-bottom: 1px solid var(--border-soft, #eee);
+    flex: 0 0 auto;
+  }
+  #viewer-title {
+    font-weight: bold;
+    color: var(--text-strong, #2c3e50);
+    font-size: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .viewer-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+  #viewer-open {
+    font-size: 12px;
+    font-weight: bold;
+    color: #3498db;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  #viewer-open:hover { text-decoration: underline; }
+  #viewer-close {
+    border: none;
+    background: none;
+    cursor: pointer;
+    font-size: 16px;
+    line-height: 1;
+    color: var(--text-muted, #7f8c8d);
+    padding: 2px 4px;
+  }
+  #viewer-close:hover { color: #e74c3c; }
+  #viewer-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    position: relative;
+    background-color: #fbfbfb;
+  }
+  #minutes-iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+    display: none;
+  }
+  .risk-detail {
+    height: 100%;
+    overflow: auto;
+    box-sizing: border-box;
+    padding: 14px;
+    background: #f8fafc;
+  }
+  .risk-detail[hidden] { display: none; }
+  .risk-finding-card {
+    margin-bottom: 10px;
+    padding: 13px;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #f59e0b;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(15,23,42,.04);
+  }
+  .risk-finding-card.is-urgent { border-left-color: #dc2626; background: #fffafa; }
+  .risk-finding-card__heading { display: flex; align-items: center; gap: 8px; }
+  .risk-finding-card p { margin: 9px 0 0; color: #475569; font-size: 13px; line-height: 1.55; white-space: pre-line; }
+  .risk-level {
+    display: inline-flex;
+    padding: 3px 7px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    color: #475569;
+    font-size: 10px;
+    font-weight: 800;
+  }
+  .risk-level--high { background: #fee2e2; color: #b91c1c; }
+  .risk-level--medium { background: #ffedd5; color: #c2410c; }
+  .risk-level--low { background: #fef9c3; color: #854d0e; }
+  .risk-source-link { margin-top: 4px; text-decoration: none; }
+  .risk-manual-card {
+    margin-bottom: 12px;
+    padding: 13px;
+    border: 1px solid #fecaca;
+    border-radius: 10px;
+    background: #fff7f7;
+  }
+  .risk-manual-card.is-normal { border-color: #bbf7d0; background: #f0fdf4; }
+  .risk-manual-card p { margin: 7px 0 10px; color: #475569; font-size: 12px; line-height: 1.55; }
+  .risk-manual-card small { display: block; margin: -3px 0 10px; color: #64748b; }
+  button.risk-manual-confirm { background: #16a34a; border-color: #16a34a; color: #fff; }
+  button.risk-manual-confirm:hover { background: #15803d; }
+  .risk-manual-undo { background: #fff; }
+  .duplicate-group {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid #cbd5e1;
+  }
+  .duplicate-group h3 {
+    margin: 0 0 5px;
+    color: #0f172a;
+    font-size: 15px;
+  }
+  .duplicate-group__note {
+    margin: 0 0 10px;
+    color: #64748b;
+    font-size: 12px;
+  }
+  .duplicate-compare {
+    overflow-x: auto;
+    border: 1px solid #dbe3ec;
+    border-radius: 10px;
+    background: #fff;
+  }
+  .duplicate-table {
+    min-width: 620px;
+    table-layout: fixed;
+  }
+  table.duplicate-table th,
+  table.duplicate-table td {
+    padding: 9px 10px;
+    font-size: 12px;
+    text-align: left;
+    vertical-align: top;
+  }
+  .duplicate-table thead th {
+    position: static;
+    background: #f1f5f9;
+  }
+  .duplicate-table th:first-child {
+    width: 92px;
+    color: #64748b;
+    text-align: left;
+  }
+  .duplicate-table .is-current {
+    color: #1d4ed8;
+  }
+  .duplicate-table tr.is-differing td {
+    background: #fff7ed;
+  }
+  .duplicate-table tr.is-differing th::after {
+    content: ' 다름';
+    color: #c2410c;
+    font-size: 10px;
+  }
+  .duplicate-row-link {
+    color: inherit;
+    text-decoration: none;
+  }
+  .duplicate-row-link:hover { text-decoration: underline; }
+  .duplicate-previews {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .duplicate-previews.is-single { grid-template-columns: minmax(0, 1fr); }
+  .duplicate-preview-slot {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid #dbe3ec;
+    border-radius: 10px;
+    background: #fff;
+  }
+  .duplicate-preview-slot__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    border-bottom: 1px solid #e2e8f0;
+    background: #f8fafc;
+    color: #334155;
+    font-size: 12px;
+    font-weight: 800;
+  }
+  .duplicate-preview-slot__head a {
+    flex-shrink: 0;
+    font-size: 11px;
+    text-decoration: none;
+  }
+  .duplicate-preview-frame {
+    display: block;
+    width: 100%;
+    height: clamp(560px, 66vh, 860px);
+    border: 0;
+    background: #f8fafc;
+  }
+  .duplicate-previews.is-single .duplicate-preview-frame {
+    height: clamp(650px, 72vh, 980px);
+  }
+  .duplicate-preview-empty {
+    display: grid;
+    place-items: center;
+    height: 120px;
+    padding: 12px;
+    color: #94a3b8;
+    font-size: 12px;
+    text-align: center;
+  }
+  #viewer-placeholder {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    padding: 24px;
+    text-align: center;
+    color: var(--text-muted, #7f8c8d);
+    font-size: 14px;
+    line-height: 1.7;
+  }
+  #viewer-placeholder .ph-icon { font-size: 34px; margin-bottom: 10px; opacity: 0.7; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+  th, td {
+    padding: 12px 15px;
+    border-bottom: 1px solid var(--border-soft, #eee);
+    border-right: 1px solid var(--border-soft, #f0f0f0);
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    vertical-align: top;
+    text-align: left;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  th:last-child, td:last-child {
+    border-right: none;
+  }
+
+  #table-container > table > thead th:nth-child(1),
+  #table-container > table > thead th:nth-child(2),
+  #minutes-table-body td:nth-child(1),
+  #minutes-table-body td:nth-child(2) {
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background-color: var(--bg-panel, #f8f9fa);
+    box-shadow: inset 0 -1px 0 var(--border, #e5e5e5);
+  }
+  .data-row { cursor: pointer; }
+  .details-cell { position: relative; padding-right: 34px; }
+  .details-cell:hover { z-index: 4; }
+  .risk-dot {
+    position: absolute;
+    top: 9px;
+    right: 10px;
+    width: 10px;
+    height: 10px;
+    box-sizing: border-box;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #94a3b8;
+  }
+  button.risk-dot { cursor: pointer; }
+  .risk-dot--normal { background: #22c55e; }
+  .risk-dot--error { background: #ef4444; }
+  .risk-dot--recognition { background: #f59e0b; }
+  .risk-dot--pending { background: #cbd5e1; }
+  .risk-dot::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    z-index: 20;
+    top: 17px;
+    right: -2px;
+    width: max-content;
+    max-width: 240px;
+    padding: 7px 9px;
+    border-radius: 7px;
+    background: #1f2937;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.4;
+    text-align: left;
+    white-space: normal;
+    box-shadow: 0 5px 16px rgba(15,23,42,.24);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(-2px);
+    transition: opacity .12s, transform .12s;
+  }
+  .risk-dot:hover::after,
+  .risk-dot:focus-visible::after {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+
+  #minutes-table-body tr:nth-child(even) { background-color: var(--bg-panel, #f6f8fa); }
+  #minutes-table-body tr:hover { background-color: #e8f0f7; }
+  #minutes-table-body tr.selected {
+    background-color: #d6e8f7 !important;
+    box-shadow: inset 4px 0 0 #2980b9;
+  }
+
+  .pill, .type-pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    line-height: 1.5;
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .type-pill { color: #fff; }
+  .type-board { background-color: #3949ab; }
+  .type-share { background-color: #00897b; }
+  .type-other { background-color: #90a4ae; }
+  td a {
+    color: #3498db;
+    font-weight: bold;
+  }
+  td a:hover {
+    text-decoration: underline;
+  }
+  #table-container > table > thead th:nth-child(1), #minutes-table-body td:nth-child(1) { width: 7%; }
+  #table-container > table > thead th:nth-child(2), #minutes-table-body td:nth-child(2) { width: 8%; }
+  #table-container > table > thead th:nth-child(3), #minutes-table-body td:nth-child(3) { width: 13%; }
+  #table-container > table > thead th:nth-child(4), #minutes-table-body td:nth-child(4) { width: 30%; }
+  #table-container > table > thead th:nth-child(5), #minutes-table-body td:nth-child(5) { width: 42%; }
+
+  #main-content.split #table-container > table > thead th,
+  #main-content.split #minutes-table-body td { padding-left: 8px; padding-right: 8px; }
+  #main-content.split #table-container > table > thead th:nth-child(1),
+  #main-content.split #minutes-table-body td:nth-child(1) { width: 18%; }
+  #main-content.split #table-container > table > thead th:nth-child(2),
+  #main-content.split #minutes-table-body td:nth-child(2) { width: 20%; }
+  #main-content.split #minutes-table-body td:nth-child(1),
+  #main-content.split #minutes-table-body td:nth-child(2) { overflow: hidden; padding-left: 4px; padding-right: 4px; }
+  #main-content.split #table-container > table > thead th:nth-child(3),
+  #main-content.split #minutes-table-body td:nth-child(3) { width: 16%; }
+  #main-content.split #table-container > table > thead th:nth-child(4),
+  #main-content.split #minutes-table-body td:nth-child(4) { width: 22%; }
+  #main-content.split #table-container > table > thead th:nth-child(5),
+  #main-content.split #minutes-table-body td:nth-child(5) { width: 24%; }
+  #main-content.split .pill,
+  #main-content.split .type-pill { padding-left: 6px; padding-right: 6px; }
+
+  @media (max-width: 900px) {
+    .container { height: auto; }
+    #main-content { flex-direction: column; }
+    #table-container { height: auto; max-height: 65vh; }
+    #main-content.split #table-container,
+    #main-content.split #viewer-panel { flex-basis: auto; width: 100%; }
+    #main-content.split #viewer-panel { height: 70vh; }
+    .duplicate-previews { grid-template-columns: 1fr; }
+    .duplicate-preview-frame { height: 62vh; min-height: 480px; }
+    .duplicate-previews.is-single .duplicate-preview-frame { height: 68vh; min-height: 520px; }
+  }
+</style>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block" rel="stylesheet">
+<style>
+
+:root{
+  --km-yellow:#FEE500; --km-ink:#191919; --focus-ring:#191919; --focus-halo:rgba(254,229,0,.45);
+  --card-hover-border:#ecd46d; --card-hover-shadow:rgba(254,229,0,.22);
+  --bg-page:#f5f6f8; --bg-card:#ffffff; --bg-panel:#f5f7fa;
+  --text-strong:#1f2937; --text-muted:#64748b; --border:#dfe5ee; --border-soft:#e7ebf1;
+  --radius-card:12px; --radius-btn:10px;
+  --shadow-card:0 1px 2px rgba(15,23,42,.04),0 6px 18px rgba(15,23,42,.06);
+  --shadow-card-hover:0 10px 26px rgba(254,229,0,.22);
+}
+
+.km-font{ font-family:'IBM Plex Sans KR',-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","맑은 고딕",sans-serif; }
+.km-icon{ font-family:'Material Symbols Rounded'; font-weight:normal; font-style:normal; line-height:1; letter-spacing:normal; text-transform:none; white-space:nowrap; direction:ltr; -webkit-font-smoothing:antialiased; font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; vertical-align:middle; }
+
+.km-loader{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:15px; padding:32px; }
+.km-spinner{ width:50px; height:50px; border:4px solid #f3f3f3; border-top:4px solid var(--km-yellow); border-radius:50%; animation:km-spin 1s linear infinite; }
+.km-loader .km-text{ color:#666; font-size:14px; font-weight:500; }
+@keyframes km-spin{ to{ transform:rotate(360deg); } }
+
+.km-toast{ visibility:hidden; min-width:250px; max-width:80vw; background:#333; color:#fff; text-align:center; border-radius:8px; padding:12px 16px; position:fixed; z-index:99999; left:50%; bottom:30px; transform:translateX(-50%); font-size:14px; opacity:0; transition:opacity .3s,bottom .3s; box-shadow:var(--shadow-card); }
+.km-toast.show{ visibility:visible; opacity:1; bottom:50px; }
+.km-toast.km-toast--error{ background:#b91c1c; }
+.km-toast.km-toast--ok{ background:#15803d; }
+
+.km-btn{ display:inline-flex; align-items:center; gap:6px; font:inherit; font-weight:700; border-radius:var(--radius-btn); border:1px solid var(--border); background:var(--bg-card); color:var(--text-strong); padding:8px 14px; cursor:pointer; transition:background .15s,border-color .15s,box-shadow .15s; }
+.km-btn:hover{ background:var(--bg-panel); }
+.km-btn--primary{ background:var(--km-yellow); border-color:var(--km-yellow); color:var(--km-ink); }
+.km-btn--primary:hover{ box-shadow:var(--shadow-card-hover); }
+.km-btn--ghost{ background:transparent; border-color:transparent; }
+.km-btn--ghost:hover{ background:var(--bg-panel); }
+.km-btn:disabled{ opacity:.55; cursor:default; }
+
+.km-focus:focus-visible,.km-scope :focus-visible{ outline:2px solid var(--focus-ring); outline-offset:2px; border-radius:6px; }
+
+mark,.km-mark{ background:var(--km-yellow); color:var(--km-ink); border-radius:3px; padding:0 1px; }
+
+.km-count{ color:var(--text-muted); font-size:13px; font-weight:600; }
+.km-empty{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; padding:40px 16px; color:var(--text-muted); text-align:center; }
+.km-empty .km-empty__title{ font-weight:700; color:var(--text-strong); }
+.km-retry{ display:flex; flex-direction:column; align-items:center; gap:12px; padding:28px 16px; color:var(--text-muted); text-align:center; }
+@media (prefers-reduced-motion: reduce){ .km-spinner{ animation-duration:2s; } .km-toast{ transition:none; } }
+</style>
+</head>
+<body class="km-font">
+  <div class="container">
+    <header>
+      <h1>📑 자회사 주주총회/이사회 의사록 대시보드</h1>
+      <div class="header-actions">
+        <a class="dashboard-source-link km-focus" href="#dummy-sheet" target="_blank" rel="noopener noreferrer">원본 시트 ↗</a>
+        <button id="refresh-btn" class="km-btn km-btn--primary km-focus" type="button">새로고침</button>
+      </div>
+    </header>
+
+    <div id="filters">
+      <select id="corp-filter">
+        <option value="">-- 법인명 전체 --</option>
+      </select>
+      <select id="type-filter">
+        <option value="">-- 회의 구분 전체 --</option>
+      </select>
+      <select id="year-filter">
+        <option value="">-- 연도 전체 --</option>
+      </select>
+      <select id="month-filter">
+        <option value="">-- 월 전체 --</option>
+        <option value="1">1월</option><option value="2">2월</option><option value="3">3월</option>
+        <option value="4">4월</option><option value="5">5월</option><option value="6">6월</option>
+        <option value="7">7월</option><option value="8">8월</option><option value="9">9월</option>
+        <option value="10">10월</option><option value="11">11월</option><option value="12">12월</option>
+      </select>
+      <select id="risk-filter">
+        <option value="">-- 점검 결과 전체 --</option>
+        <option value="정상">정상</option>
+        <option value="오류">오류</option>
+        <option value="인식실패">인식 실패</option>
+      </select>
+      <input type="text" id="search-input" placeholder="안건/내용 검색...">
+      <label class="urgent-only-control"><input id="urgent-only-filter" type="checkbox"> 긴급 오류만</label>
+    </div>
+
+    <div id="kpis">
+      <div class="kpi-card">
+        <h2>총 개최 건수</h2>
+        <p id="kpi-total">0</p>
+      </div>
+      <div class="kpi-card">
+        <h2>이사회 건수</h2>
+        <p id="kpi-board">0</p>
+      </div>
+      <div class="kpi-card">
+        <h2>주주총회 건수</h2>
+        <p id="kpi-shareholder">0</p>
+      </div>
+    </div>
+
+    <p class="kpi-note">※ 위 숫자는 선택된 법인·기간 등 필터 조건에 따라 변경됩니다. &nbsp;·&nbsp; <span id="risk-published-note">점검 결과를 불러오는 중입니다.</span> &nbsp;·&nbsp; 행 오른쪽 위 상태점에 마우스를 올리면 오류 이유가 표시됩니다.</p>
+
+    <div id="main-content" class="split">
+      <div id="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>법인명</th>
+              <th>회의 구분</th>
+              <th>개최 일자</th>
+              <th>안건</th>
+              <th>주요 내용</th>
+            </tr>
+          </thead>
+          <tbody id="minutes-table-body">
+            <tr>
+              <td colspan="5" style="text-align:center;">데이터를 불러오는 중입니다...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div id="viewer-panel">
+        <div id="viewer-header">
+          <span id="viewer-title">의사록</span>
+          <span class="viewer-actions">
+            <a id="viewer-open" href="#" target="_blank" rel="noopener" title="새 탭에서 열기">↗ 새 탭</a>
+            <button id="viewer-close" type="button" title="닫기">✕</button>
+          </span>
+        </div>
+        <div id="viewer-body">
+          <iframe id="minutes-iframe" title="의사록"></iframe>
+          <div id="risk-detail" class="risk-detail" hidden></div>
+          <div id="viewer-placeholder">
+            <span class="ph-icon">👈📑</span>
+            왼쪽 표에서 <b>행을 클릭</b>하면<br>여기에서 바로 의사록을 볼 수 있습니다.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function() {
+  var Real = Date, start = Real.UTC(2026, 7, 19, 0, 30), opened = Real.now();
+  function now() {
+    return start + (Real.now() - opened);
+  }
+  window.Date = new Proxy(Real, {
+    construct: function(t, a) {
+      return a.length ? new (Function.prototype.bind.apply(t, [ null ].concat(a))) : new Real(now());
+    },
+    apply: function() {
+      return new Real(now()).toString();
+    },
+    get: function(t, k) {
+      return k === 'now' ? now : t[k];
+    }
+  });
+})();
+</script>
+<script>
+(function() {
+  var D = window.__DUMMY__ || {};
+  function later(fn, v) {
+    setTimeout(function() {
+      try {
+        fn(v);
+      } catch (e) {
+        console.error(e);
+      }
+    }, 180);
+  }
+  function chain() {
+    var ok = null, fail = null;
+    var api = new Proxy({}, {
+      get: function(t, k) {
+        if (k === 'withSuccessHandler') return function(f) {
+          ok = f;
+          return api;
+        };
+        if (k === 'withFailureHandler') return function(f) {
+          fail = f;
+          return api;
+        };
+        if (k === 'withUserObject') return function() {
+          return api;
+        };
+        return function() {
+          var args = Array.prototype.slice.call(arguments);
+          var v = typeof D[k] === 'function' ? D[k].apply(null, args) : D[k];
+          if (v === undefined) v = null;
+          if (ok) later(ok, v);
+          return api;
+        };
+      }
+    });
+    return api;
+  }
+  window.google = window.google || {};
+  window.google.script = {
+    run: chain(),
+    host: {
+      close: function() {},
+      setHeight: function() {},
+      editor: {
+        focus: function() {}
+      }
+    },
+    url: {
+      getLocation: function(cb) {
+        later(cb, {
+          parameter: {},
+          hash: ''
+        });
+      }
+    },
+    history: {
+      push: function() {},
+      replace: function() {},
+      setChangeHandler: function() {}
+    }
+  };
+  document.addEventListener('click', function(e) {
+    var a = e.target.closest('a[href^="#dummy-"]');
+    if (!a) return;
+    e.preventDefault();
+    alert('예시 화면입니다.\n실제로는 이 버튼이 연결된 원본 문서를 새 탭으로 엽니다.\n공개용이라 원본 링크는 뺐습니다.');
+  }, true);
+})();
+</script>
+<script>
+(function(g) {
+  'use strict';
+  function escapeHtml(s) {
+    if (s == null) return '';
+    return String(s).replace(/[&<>"']/g, function(c) {
+      return {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[c];
+    });
+  }
+  function debounce(fn, ms) {
+    ms = ms == null ? 120 : ms;
+    var t;
+    return function() {
+      var a = arguments, c = this;
+      clearTimeout(t);
+      t = setTimeout(function() {
+        fn.apply(c, a);
+      }, ms);
+    };
+  }
+  var __toastEl = null, __toastTimer = null;
+  function showToast(msg, type) {
+    if (!__toastEl) {
+      __toastEl = document.createElement('div');
+      __toastEl.className = 'km-toast';
+      __toastEl.setAttribute('role', 'status');
+      __toastEl.setAttribute('aria-live', 'polite');
+      document.body.appendChild(__toastEl);
+    }
+    __toastEl.textContent = msg;
+    __toastEl.className = 'km-toast show' + (type === 'error' ? ' km-toast--error' : type === 'ok' ? ' km-toast--ok' : '');
+    if (__toastTimer) clearTimeout(__toastTimer);
+    __toastTimer = setTimeout(function() {
+      __toastEl.className = __toastEl.className.replace('show', '').trim();
+    }, 3e3);
+  }
+  function renderRetry(el, msg, onRetry) {
+    if (!el) return;
+    el.innerHTML = '';
+    var box = document.createElement('div');
+    box.className = 'km-retry';
+    var p = document.createElement('div');
+    p.textContent = msg || '불러오지 못했습니다.';
+    box.appendChild(p);
+    var btn = document.createElement('button');
+    btn.className = 'km-btn km-btn--primary km-focus';
+    btn.type = 'button';
+    btn.textContent = '다시 시도';
+    btn.onclick = function() {
+      el.innerHTML = '<div class="km-loader"><div class="km-spinner"></div><div class="km-text">다시 불러오는 중...</div></div>';
+      onRetry();
+    };
+    box.appendChild(btn);
+    el.appendChild(box);
+  }
+  function callServer(method, args, opts) {
+    opts = opts || {};
+    var settled = false, watchdog;
+    function settle() {
+      if (settled) return false;
+      settled = true;
+      if (watchdog) clearTimeout(watchdog);
+      return true;
+    }
+    function onOk(res) {
+      if (!settle()) return;
+      if (opts.onOk) opts.onOk(res);
+    }
+    function onFail(err) {
+      if (!settle()) return;
+      if (opts.retryTargetEl) renderRetry(opts.retryTargetEl, err && err.message || '불러오지 못했습니다.', function() {
+        callServer(method, args, opts);
+      });
+      if (opts.onFail) opts.onFail(err);
+    }
+    watchdog = setTimeout(function() {
+      onFail(new Error('요청 시간이 초과되었습니다. 네트워크를 확인한 뒤 다시 시도해 주세요.'));
+    }, opts.timeoutMs || 2e4);
+    try {
+      var r = google.script.run.withSuccessHandler(onOk).withFailureHandler(onFail);
+      r[method].apply(r, args || []);
+    } catch (e) {
+      onFail(e);
+    }
+  }
+  function appendHighlightedText(el, text, term) {
+    var raw = text == null ? '' : String(text);
+    var t = (term || '').toLowerCase();
+    var idx = t ? raw.toLowerCase().indexOf(t) : -1;
+    if (idx === -1) {
+      el.appendChild(document.createTextNode(raw));
+      return;
+    }
+    el.appendChild(document.createTextNode(raw.slice(0, idx)));
+    var m = document.createElement('mark');
+    m.textContent = raw.slice(idx, idx + t.length);
+    el.appendChild(m);
+    el.appendChild(document.createTextNode(raw.slice(idx + t.length)));
+  }
+  function getSearchMatchRank(hay, term) {
+    if (!term) return 3;
+    hay = (hay || '').toLowerCase();
+    term = ('' + term).toLowerCase();
+    if (hay === term) return 0;
+    if (hay.indexOf(term) === 0) return 1;
+    if (hay.indexOf(term) !== -1) return 2;
+    return 3;
+  }
+  function bindSearchHotkey(openFn) {
+    document.addEventListener('keydown', function(e) {
+      var a = document.activeElement, typing = a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT' || a.isContentEditable);
+      var cmdK = (e.metaKey || e.ctrlKey) && (e.key === 'k' || e.key === 'K');
+      var slash = e.key === '/' && !typing && !e.metaKey && !e.ctrlKey && !e.altKey;
+      if (!cmdK && !slash) return;
+      e.preventDefault();
+      if (typeof openFn === 'function') openFn();
+    }, true);
+  }
+  function attachListKeyboardNav(inputEl, ctx) {
+    if (!inputEl) return;
+    inputEl.addEventListener('keydown', function(e) {
+      var n = ctx.count();
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (!n) return;
+        var i = ctx.getActive();
+        i = e.key === 'ArrowDown' ? i + 1 : i - 1;
+        if (i < 0) i = 0;
+        if (i >= n) i = n - 1;
+        ctx.setActive(i);
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        var a = ctx.getActive();
+        ctx.onEnter(a >= 0 ? a : 0);
+      }
+    });
+  }
+  g.KM = {
+    escapeHtml: escapeHtml,
+    debounce: debounce,
+    showToast: showToast,
+    callServer: callServer,
+    renderRetry: renderRetry,
+    appendHighlightedText: appendHighlightedText,
+    getSearchMatchRank: getSearchMatchRank,
+    bindSearchHotkey: bindSearchHotkey,
+    attachListKeyboardNav: attachListKeyboardNav
+  };
+})(window);
+</script>
+<script>
+const INITIAL_DATA = [ {
+  rowNumber: 10,
+  corpName: "A 법인",
+  meetingType: "이사회",
+  meetingDate: "2026. 3. 14",
+  originalDate: "2026-03-14",
+  isoDate: "2026-03-14",
+  meetingYear: "2026",
+  agenda: "제1호 2025년도 재무제표 승인의 건",
+  details: "재무제표 및 이익잉여금처분계산서 원안 승인",
+  link: "sample-doc.html?title=%EC%9D%B4%EC%82%AC%ED%9A%8C+%EC%9D%98%EC%82%AC%EB%A1%9D&corp=A+%EB%B2%95%EC%9D%B8&date=2026.+3.+14&agenda=%EC%A0%9C1%ED%98%B8+2025%EB%85%84%EB%8F%84+%EC%9E%AC%EB%AC%B4%EC%A0%9C%ED%91%9C+%EC%8A%B9%EC%9D%B8%EC%9D%98+%EA%B1%B4&details=%EC%9E%AC%EB%AC%B4%EC%A0%9C%ED%91%9C+%EB%B0%8F+%EC%9D%B4%EC%9D%B5%EC%9E%89%EC%97%AC%EA%B8%88%EC%B2%98%EB%B6%84%EA%B3%84%EC%82%B0%EC%84%9C+%EC%9B%90%EC%95%88+%EC%8A%B9%EC%9D%B8"
+}, {
+  rowNumber: 11,
+  corpName: "C 법인",
+  meetingType: "주주총회",
+  meetingDate: "2026. 3. 27",
+  originalDate: "2026-03-27",
+  isoDate: "2026-03-27",
+  meetingYear: "2026",
+  agenda: "제1호 이사 선임의 건",
+  details: "사내이사 1인 신규 선임",
+  link: "sample-doc.html?title=%EC%A3%BC%EC%A3%BC%EC%B4%9D%ED%9A%8C+%EC%9D%98%EC%82%AC%EB%A1%9D&corp=C+%EB%B2%95%EC%9D%B8&date=2026.+3.+27&agenda=%EC%A0%9C1%ED%98%B8+%EC%9D%B4%EC%82%AC+%EC%84%A0%EC%9E%84%EC%9D%98+%EA%B1%B4&details=%EC%82%AC%EB%82%B4%EC%9D%B4%EC%82%AC+1%EC%9D%B8+%EC%8B%A0%EA%B7%9C+%EC%84%A0%EC%9E%84"
+}, {
+  rowNumber: 12,
+  corpName: "D 법인",
+  meetingType: "이사회",
+  meetingDate: "2026. 2. 19",
+  originalDate: "2026-02-19",
+  isoDate: "2026-02-19",
+  meetingYear: "2026",
+  agenda: "제1호 자금 차입 승인의 건",
+  details: "운영자금 목적 차입 한도 승인",
+  link: "sample-doc.html?title=%EC%9D%B4%EC%82%AC%ED%9A%8C+%EC%9D%98%EC%82%AC%EB%A1%9D&corp=D+%EB%B2%95%EC%9D%B8&date=2026.+2.+19&agenda=%EC%A0%9C1%ED%98%B8+%EC%9E%90%EA%B8%88+%EC%B0%A8%EC%9E%85+%EC%8A%B9%EC%9D%B8%EC%9D%98+%EA%B1%B4&details=%EC%9A%B4%EC%98%81%EC%9E%90%EA%B8%88+%EB%AA%A9%EC%A0%81+%EC%B0%A8%EC%9E%85+%ED%95%9C%EB%8F%84+%EC%8A%B9%EC%9D%B8"
+}, {
+  rowNumber: 13,
+  corpName: "B 법인",
+  meetingType: "이사회",
+  meetingDate: "2026. 5. 8",
+  originalDate: "2026-05-08",
+  isoDate: "2026-05-08",
+  meetingYear: "2026",
+  agenda: "제1호 대표이사와의 자금대차 승인의 건",
+  details: "상법 제398조 대상 거래",
+  link: "sample-doc.html?title=%EC%9D%B4%EC%82%AC%ED%9A%8C+%EC%9D%98%EC%82%AC%EB%A1%9D&corp=B+%EB%B2%95%EC%9D%B8&date=2026.+5.+8&agenda=%EC%A0%9C1%ED%98%B8+%EB%8C%80%ED%91%9C%EC%9D%B4%EC%82%AC%EC%99%80%EC%9D%98+%EC%9E%90%EA%B8%88%EB%8C%80%EC%B0%A8+%EC%8A%B9%EC%9D%B8%EC%9D%98+%EA%B1%B4&details=%EC%83%81%EB%B2%95+%EC%A0%9C398%EC%A1%B0+%EB%8C%80%EC%83%81+%EA%B1%B0%EB%9E%98"
+}, {
+  rowNumber: 14,
+  corpName: "A 법인",
+  meetingType: "이사회",
+  meetingDate: "2026. 5. 15",
+  originalDate: "2026-05-15",
+  isoDate: "2026-05-15",
+  meetingYear: "2026",
+  agenda: "제1호 사업계획 변경의 건",
+  details: "하반기 사업계획 일부 변경",
+  link: "sample-doc.html?title=%EC%9D%B4%EC%82%AC%ED%9A%8C+%EC%9D%98%EC%82%AC%EB%A1%9D&corp=A+%EB%B2%95%EC%9D%B8&date=2026.+5.+15&agenda=%EC%A0%9C1%ED%98%B8+%EC%82%AC%EC%97%85%EA%B3%84%ED%9A%8D+%EB%B3%80%EA%B2%BD%EC%9D%98+%EA%B1%B4&details=%ED%95%98%EB%B0%98%EA%B8%B0+%EC%82%AC%EC%97%85%EA%B3%84%ED%9A%8D+%EC%9D%BC%EB%B6%80+%EB%B3%80%EA%B2%BD"
+}, {
+  rowNumber: 15,
+  corpName: "C 법인",
+  meetingType: "이사회",
+  meetingDate: "2026. 4. 22",
+  originalDate: "2026-04-22",
+  isoDate: "2026-04-22",
+  meetingYear: "2026",
+  agenda: "제1호 임원 보수 한도 승인의 건",
+  details: "2026년 임원 보수 한도 승인",
+  link: "sample-doc.html?title=%EC%9D%B4%EC%82%AC%ED%9A%8C+%EC%9D%98%EC%82%AC%EB%A1%9D&corp=C+%EB%B2%95%EC%9D%B8&date=2026.+4.+22&agenda=%EC%A0%9C1%ED%98%B8+%EC%9E%84%EC%9B%90+%EB%B3%B4%EC%88%98+%ED%95%9C%EB%8F%84+%EC%8A%B9%EC%9D%B8%EC%9D%98+%EA%B1%B4&details=2026%EB%85%84+%EC%9E%84%EC%9B%90+%EB%B3%B4%EC%88%98+%ED%95%9C%EB%8F%84+%EC%8A%B9%EC%9D%B8"
+}, {
+  rowNumber: 16,
+  corpName: "E 법인",
+  meetingType: "이사회",
+  meetingDate: "2026. 6. 11",
+  originalDate: "2026-06-11",
+  isoDate: "2026-06-11",
+  meetingYear: "2026",
+  agenda: "제1호 정관 일부 개정의 건",
+  details: "사업목적 추가를 위한 정관 개정",
+  link: "sample-doc.html?title=%EC%9D%B4%EC%82%AC%ED%9A%8C+%EC%9D%98%EC%82%AC%EB%A1%9D&corp=E+%EB%B2%95%EC%9D%B8&date=2026.+6.+11&agenda=%EC%A0%9C1%ED%98%B8+%EC%A0%95%EA%B4%80+%EC%9D%BC%EB%B6%80+%EA%B0%9C%EC%A0%95%EC%9D%98+%EA%B1%B4&details=%EC%82%AC%EC%97%85%EB%AA%A9%EC%A0%81+%EC%B6%94%EA%B0%80%EB%A5%BC+%EC%9C%84%ED%95%9C+%EC%A0%95%EA%B4%80+%EA%B0%9C%EC%A0%95"
+}, {
+  rowNumber: 17,
+  corpName: "A 법인",
+  meetingType: "이사회",
+  meetingDate: "2026. 6. 19",
+  originalDate: "2026-06-19",
+  isoDate: "2026-06-19",
+  meetingYear: "2026",
+  agenda: "제1호 신규 사업 진출의 건",
+  details: "신규 서비스 영역 진출 검토",
+  link: "sample-doc.html?title=%EC%9D%B4%EC%82%AC%ED%9A%8C+%EC%9D%98%EC%82%AC%EB%A1%9D&corp=A+%EB%B2%95%EC%9D%B8&date=2026.+6.+19&agenda=%EC%A0%9C1%ED%98%B8+%EC%8B%A0%EA%B7%9C+%EC%82%AC%EC%97%85+%EC%A7%84%EC%B6%9C%EC%9D%98+%EA%B1%B4&details=%EC%8B%A0%EA%B7%9C+%EC%84%9C%EB%B9%84%EC%8A%A4+%EC%98%81%EC%97%AD+%EC%A7%84%EC%B6%9C+%EA%B2%80%ED%86%A0"
+}, {
+  rowNumber: 18,
+  corpName: "A 법인",
+  meetingType: "이사회",
+  meetingDate: "2026. 7. 24",
+  originalDate: "2026-07-24",
+  isoDate: "2026-07-24",
+  meetingYear: "2026",
+  agenda: "제1호 조직 개편의 건",
+  details: "본부 단위 조직 개편",
+  link: "sample-doc.html?title=%EC%9D%B4%EC%82%AC%ED%9A%8C+%EC%9D%98%EC%82%AC%EB%A1%9D&corp=A+%EB%B2%95%EC%9D%B8&date=2026.+7.+24&agenda=%EC%A0%9C1%ED%98%B8+%EC%A1%B0%EC%A7%81+%EA%B0%9C%ED%8E%B8%EC%9D%98+%EA%B1%B4&details=%EB%B3%B8%EB%B6%80+%EB%8B%A8%EC%9C%84+%EC%A1%B0%EC%A7%81+%EA%B0%9C%ED%8E%B8"
+}, {
+  rowNumber: 19,
+  corpName: "B 법인",
+  meetingType: "주주총회",
+  meetingDate: "2026. 3. 25",
+  originalDate: "2026-03-25",
+  isoDate: "2026-03-25",
+  meetingYear: "2026",
+  agenda: "제1호 재무제표 승인의 건",
+  details: "2025년도 재무제표 승인",
+  link: "sample-doc.html?title=%EC%A3%BC%EC%A3%BC%EC%B4%9D%ED%9A%8C+%EC%9D%98%EC%82%AC%EB%A1%9D&corp=B+%EB%B2%95%EC%9D%B8&date=2026.+3.+25&agenda=%EC%A0%9C1%ED%98%B8+%EC%9E%AC%EB%AC%B4%EC%A0%9C%ED%91%9C+%EC%8A%B9%EC%9D%B8%EC%9D%98+%EA%B1%B4&details=2025%EB%85%84%EB%8F%84+%EC%9E%AC%EB%AC%B4%EC%A0%9C%ED%91%9C+%EC%8A%B9%EC%9D%B8"
+}, {
+  rowNumber: 20,
+  corpName: "A 법인",
+  meetingType: "주주총회",
+  meetingDate: "2026. 3. 26",
+  originalDate: "2026-03-26",
+  isoDate: "2026-03-26",
+  meetingYear: "2026",
+  agenda: "제1호 재무제표 승인 / 제2호 이사 보수 한도",
+  details: "정기주주총회 2개 의안 원안 승인",
+  link: "sample-doc.html?title=%EC%A3%BC%EC%A3%BC%EC%B4%9D%ED%9A%8C+%EC%9D%98%EC%82%AC%EB%A1%9D&corp=A+%EB%B2%95%EC%9D%B8&date=2026.+3.+26&agenda=%EC%A0%9C1%ED%98%B8+%EC%9E%AC%EB%AC%B4%EC%A0%9C%ED%91%9C+%EC%8A%B9%EC%9D%B8+%2F+%EC%A0%9C2%ED%98%B8+%EC%9D%B4%EC%82%AC+%EB%B3%B4%EC%88%98+%ED%95%9C%EB%8F%84&details=%EC%A0%95%EA%B8%B0%EC%A3%BC%EC%A3%BC%EC%B4%9D%ED%9A%8C+2%EA%B0%9C+%EC%9D%98%EC%95%88+%EC%9B%90%EC%95%88+%EC%8A%B9%EC%9D%B8"
+}, {
+  rowNumber: 21,
+  corpName: "D 법인",
+  meetingType: "주주총회",
+  meetingDate: "2026. 3. 20",
+  originalDate: "2026-03-20",
+  isoDate: "2026-03-20",
+  meetingYear: "2026",
+  agenda: "제1호 재무제표 승인의 건",
+  details: "2025년도 재무제표 승인",
+  link: "sample-doc.html?title=%EC%A3%BC%EC%A3%BC%EC%B4%9D%ED%9A%8C+%EC%9D%98%EC%82%AC%EB%A1%9D&corp=D+%EB%B2%95%EC%9D%B8&date=2026.+3.+20&agenda=%EC%A0%9C1%ED%98%B8+%EC%9E%AC%EB%AC%B4%EC%A0%9C%ED%91%9C+%EC%8A%B9%EC%9D%B8%EC%9D%98+%EA%B1%B4&details=2025%EB%85%84%EB%8F%84+%EC%9E%AC%EB%AC%B4%EC%A0%9C%ED%91%9C+%EC%8A%B9%EC%9D%B8"
+}, {
+  rowNumber: 22,
+  corpName: "C 법인",
+  meetingType: "이사회",
+  meetingDate: "2026. 7. 9",
+  originalDate: "2026-07-09",
+  isoDate: "2026-07-09",
+  meetingYear: "2026",
+  agenda: "제1호 차입 한도 승인의 건",
+  details: "차입 한도 증액 승인",
+  link: "sample-doc.html?title=%EC%9D%B4%EC%82%AC%ED%9A%8C+%EC%9D%98%EC%82%AC%EB%A1%9D&corp=C+%EB%B2%95%EC%9D%B8&date=2026.+7.+9&agenda=%EC%A0%9C1%ED%98%B8+%EC%B0%A8%EC%9E%85+%ED%95%9C%EB%8F%84+%EC%8A%B9%EC%9D%B8%EC%9D%98+%EA%B1%B4&details=%EC%B0%A8%EC%9E%85+%ED%95%9C%EB%8F%84+%EC%A6%9D%EC%95%A1+%EC%8A%B9%EC%9D%B8"
+}, {
+  rowNumber: 23,
+  corpName: "F 법인",
+  meetingType: "이사회",
+  meetingDate: "2026. 5. 30",
+  originalDate: "2026-05-30",
+  isoDate: "2026-05-30",
+  meetingYear: "2026",
+  agenda: "FY2026 Budget Approval",
+  details: "Annual budget approved as proposed",
+  link: "sample-doc.html?title=%EC%9D%B4%EC%82%AC%ED%9A%8C+%EC%9D%98%EC%82%AC%EB%A1%9D&corp=F+%EB%B2%95%EC%9D%B8&date=2026.+5.+30&agenda=FY2026+Budget+Approval&details=Annual+budget+approved+as+proposed"
+}, {
+  rowNumber: 24,
+  corpName: "E 법인",
+  meetingType: "주주총회",
+  meetingDate: "2026. 3. 24",
+  originalDate: "2026-03-24",
+  isoDate: "2026-03-24",
+  meetingYear: "2026",
+  agenda: "제1호 재무제표 승인의 건",
+  details: "2025년도 재무제표 승인",
+  link: "sample-doc.html?title=%EC%A3%BC%EC%A3%BC%EC%B4%9D%ED%9A%8C+%EC%9D%98%EC%82%AC%EB%A1%9D&corp=E+%EB%B2%95%EC%9D%B8&date=2026.+3.+24&agenda=%EC%A0%9C1%ED%98%B8+%EC%9E%AC%EB%AC%B4%EC%A0%9C%ED%91%9C+%EC%8A%B9%EC%9D%B8%EC%9D%98+%EA%B1%B4&details=2025%EB%85%84%EB%8F%84+%EC%9E%AC%EB%AC%B4%EC%A0%9C%ED%91%9C+%EC%8A%B9%EC%9D%B8"
+}, {
+  rowNumber: 25,
+  corpName: "B 법인",
+  meetingType: "이사회",
+  meetingDate: "2026. 6. 26",
+  originalDate: "2026-06-26",
+  isoDate: "2026-06-26",
+  meetingYear: "2026",
+  agenda: "제1호 차고지 임대차 계약 승인의 건",
+  details: "차고지 임대차 계약 체결 승인",
+  link: "sample-doc.html?title=%EC%9D%B4%EC%82%AC%ED%9A%8C+%EC%9D%98%EC%82%AC%EB%A1%9D&corp=B+%EB%B2%95%EC%9D%B8&date=2026.+6.+26&agenda=%EC%A0%9C1%ED%98%B8+%EC%B0%A8%EA%B3%A0%EC%A7%80+%EC%9E%84%EB%8C%80%EC%B0%A8+%EA%B3%84%EC%95%BD+%EC%8A%B9%EC%9D%B8%EC%9D%98+%EA%B1%B4&details=%EC%B0%A8%EA%B3%A0%EC%A7%80+%EC%9E%84%EB%8C%80%EC%B0%A8+%EA%B3%84%EC%95%BD+%EC%B2%B4%EA%B2%B0+%EC%8A%B9%EC%9D%B8"
+}, {
+  rowNumber: 26,
+  corpName: "D 법인",
+  meetingType: "이사회",
+  meetingDate: "2026. 7. 31",
+  originalDate: "2026-07-31",
+  isoDate: "2026-07-31",
+  meetingYear: "2026",
+  agenda: "제1호 운송 단가 조정의 건",
+  details: "하반기 운송 단가 조정",
+  link: "sample-doc.html?title=%EC%9D%B4%EC%82%AC%ED%9A%8C+%EC%9D%98%EC%82%AC%EB%A1%9D&corp=D+%EB%B2%95%EC%9D%B8&date=2026.+7.+31&agenda=%EC%A0%9C1%ED%98%B8+%EC%9A%B4%EC%86%A1+%EB%8B%A8%EA%B0%80+%EC%A1%B0%EC%A0%95%EC%9D%98+%EA%B1%B4&details=%ED%95%98%EB%B0%98%EA%B8%B0+%EC%9A%B4%EC%86%A1+%EB%8B%A8%EA%B0%80+%EC%A1%B0%EC%A0%95"
+}, {
+  rowNumber: 27,
+  corpName: "A 법인",
+  meetingType: "이사회",
+  meetingDate: "2026. 8. 14",
+  originalDate: "2026-08-14",
+  isoDate: "2026-08-14",
+  meetingYear: "2026",
+  agenda: "제1호 하반기 투자 계획의 건",
+  details: "하반기 설비 투자 계획 승인",
+  link: "sample-doc.html?title=%EC%9D%B4%EC%82%AC%ED%9A%8C+%EC%9D%98%EC%82%AC%EB%A1%9D&corp=A+%EB%B2%95%EC%9D%B8&date=2026.+8.+14&agenda=%EC%A0%9C1%ED%98%B8+%ED%95%98%EB%B0%98%EA%B8%B0+%ED%88%AC%EC%9E%90+%EA%B3%84%ED%9A%8D%EC%9D%98+%EA%B1%B4&details=%ED%95%98%EB%B0%98%EA%B8%B0+%EC%84%A4%EB%B9%84+%ED%88%AC%EC%9E%90+%EA%B3%84%ED%9A%8D+%EC%8A%B9%EC%9D%B8"
+}, {
+  rowNumber: 28,
+  corpName: "C 법인",
+  meetingType: "주주총회",
+  meetingDate: "2026. 3. 27",
+  originalDate: "2026-03-27",
+  isoDate: "2026-03-27",
+  meetingYear: "2026",
+  agenda: "제2호 감사 선임의 건",
+  details: "감사 1인 신규 선임",
+  link: "sample-doc.html?title=%EC%A3%BC%EC%A3%BC%EC%B4%9D%ED%9A%8C+%EC%9D%98%EC%82%AC%EB%A1%9D&corp=C+%EB%B2%95%EC%9D%B8&date=2026.+3.+27&agenda=%EC%A0%9C2%ED%98%B8+%EA%B0%90%EC%82%AC+%EC%84%A0%EC%9E%84%EC%9D%98+%EA%B1%B4&details=%EA%B0%90%EC%82%AC+1%EC%9D%B8+%EC%8B%A0%EA%B7%9C+%EC%84%A0%EC%9E%84"
+}, {
+  rowNumber: 29,
+  corpName: "D 법인",
+  meetingType: "이사회",
+  meetingDate: "2026. 1. 23",
+  originalDate: "2026-01-23",
+  isoDate: "2026-01-23",
+  meetingYear: "2026",
+  agenda: "제1호 2026년 사업계획 승인의 건",
+  details: "연간 사업계획 및 예산 승인",
+  link: "sample-doc.html?title=%EC%9D%B4%EC%82%AC%ED%9A%8C+%EC%9D%98%EC%82%AC%EB%A1%9D&corp=D+%EB%B2%95%EC%9D%B8&date=2026.+1.+23&agenda=%EC%A0%9C1%ED%98%B8+2026%EB%85%84+%EC%82%AC%EC%97%85%EA%B3%84%ED%9A%8D+%EC%8A%B9%EC%9D%B8%EC%9D%98+%EA%B1%B4&details=%EC%97%B0%EA%B0%84+%EC%82%AC%EC%97%85%EA%B3%84%ED%9A%8D+%EB%B0%8F+%EC%98%88%EC%82%B0+%EC%8A%B9%EC%9D%B8"
+} ];
+
+const INITIAL_RISK_DATA = {
+  publishedAt: "2026-08-19 07:40",
+  error: "",
+  items: [ {
+    rowNumber: 10,
+    category: "오류",
+    originalCategory: "오류",
+    urgent: true,
+    issueCount: 1,
+    issueTitles: "의사 진행 경과 기재 확인 불가 (필수 5항목 중 4항목만 확인)",
+    issueSummary: "의사 진행 경과 기재 확인 불가 (필수 5항목 중 4항목만 확인)",
+    issues: [ {
+      ruleId: "LAW.BOARD_MINUTES.REQUIRED_CONTENT",
+      title: "의사 진행 경과 기재 확인 불가 (필수 5항목 중 4항목만 확인)",
+      severity: "HIGH",
+      summary: "의사 진행 경과 기재 확인 불가 (필수 5항목 중 4항목만 확인)",
+      confidence: .86,
+      ruleVersion: "rules v2026.07.2"
+    } ],
+    issuesLoaded: true,
+    manualNormal: false,
+    manualActor: "",
+    manualUpdatedAt: "",
+    sourceUrl: ""
+  }, {
+    rowNumber: 11,
+    category: "오류",
+    originalCategory: "오류",
+    urgent: true,
+    issueCount: 1,
+    issueTitles: "통지일 2026-03-16 / 개최일 2026-03-27",
+    issueSummary: "통지일 2026-03-16 / 개최일 2026-03-27 · 기준 15일 대비 11일",
+    issues: [ {
+      ruleId: "SOP.SHAREHOLDER.NOTICE.D15",
+      title: "통지일 2026-03-16 / 개최일 2026-03-27",
+      severity: "HIGH",
+      summary: "통지일 2026-03-16 / 개최일 2026-03-27 · 기준 15일 대비 11일",
+      confidence: .86,
+      ruleVersion: "rules v2026.07.2"
+    } ],
+    issuesLoaded: true,
+    manualNormal: false,
+    manualActor: "",
+    manualUpdatedAt: "",
+    sourceUrl: ""
+  }, {
+    rowNumber: 12,
+    category: "오류",
+    originalCategory: "오류",
+    urgent: true,
+    issueCount: 1,
+    issueTitles: "임기만료 2026-01-31 임원이 결의에 참여한 것으로 보임",
+    issueSummary: "임기만료 2026-01-31 임원이 결의에 참여한 것으로 보임",
+    issues: [ {
+      ruleId: "OFFICER.ACTION_OUTSIDE_TERM",
+      title: "임기만료 2026-01-31 임원이 결의에 참여한 것으로 보임",
+      severity: "HIGH",
+      summary: "임기만료 2026-01-31 임원이 결의에 참여한 것으로 보임",
+      confidence: .86,
+      ruleVersion: "rules v2026.07.2"
+    } ],
+    issuesLoaded: true,
+    manualNormal: false,
+    manualActor: "",
+    manualUpdatedAt: "",
+    sourceUrl: ""
+  }, {
+    rowNumber: 13,
+    category: "오류",
+    originalCategory: "오류",
+    urgent: true,
+    issueCount: 1,
+    issueTitles: "사전 승인 증빙 후보 0건 (동일 폴더 검색)",
+    issueSummary: "사전 승인 증빙 후보 0건 (동일 폴더 검색)",
+    issues: [ {
+      ruleId: "LAW.RELATED_PARTY",
+      title: "사전 승인 증빙 후보 0건 (동일 폴더 검색)",
+      severity: "HIGH",
+      summary: "사전 승인 증빙 후보 0건 (동일 폴더 검색)",
+      confidence: .86,
+      ruleVersion: "rules v2026.07.2"
+    } ],
+    issuesLoaded: true,
+    manualNormal: false,
+    manualActor: "",
+    manualUpdatedAt: "",
+    sourceUrl: ""
+  }, {
+    rowNumber: 14,
+    category: "오류",
+    originalCategory: "오류",
+    urgent: false,
+    issueCount: 1,
+    issueTitles: "시트 개최일 2026-05-15 / 본문 2026년 5월 18일",
+    issueSummary: "시트 개최일 2026-05-15 / 본문 2026년 5월 18일",
+    issues: [ {
+      ruleId: "CONTENT.DATE_MISMATCH",
+      title: "시트 개최일 2026-05-15 / 본문 2026년 5월 18일",
+      severity: "MEDIUM",
+      summary: "시트 개최일 2026-05-15 / 본문 2026년 5월 18일",
+      confidence: .74,
+      ruleVersion: "rules v2026.07.2"
+    } ],
+    issuesLoaded: true,
+    manualNormal: false,
+    manualActor: "",
+    manualUpdatedAt: "",
+    sourceUrl: ""
+  }, {
+    rowNumber: 15,
+    category: "오류",
+    originalCategory: "오류",
+    urgent: false,
+    issueCount: 1,
+    issueTitles: "의사록 링크 접근 불가 (권한 또는 삭제)",
+    issueSummary: "의사록 링크 접근 불가 (권한 또는 삭제)",
+    issues: [ {
+      ruleId: "FILE.DRIVE_ACCESS_INACCESSIBLE",
+      title: "의사록 링크 접근 불가 (권한 또는 삭제)",
+      severity: "MEDIUM",
+      summary: "의사록 링크 접근 불가 (권한 또는 삭제)",
+      confidence: .74,
+      ruleVersion: "rules v2026.07.2"
+    } ],
+    issuesLoaded: true,
+    manualNormal: false,
+    manualActor: "",
+    manualUpdatedAt: "",
+    sourceUrl: ""
+  }, {
+    rowNumber: 16,
+    category: "오류",
+    originalCategory: "오류",
+    urgent: false,
+    issueCount: 1,
+    issueTitles: "다른 행과 본문 유사도 0.971",
+    issueSummary: "다른 행과 본문 유사도 0.971 · 상이 토큰 4개",
+    issues: [ {
+      ruleId: "DUPLICATE.NEAR_IDENTICAL_OCR",
+      title: "다른 행과 본문 유사도 0.971",
+      severity: "MEDIUM",
+      summary: "다른 행과 본문 유사도 0.971 · 상이 토큰 4개",
+      confidence: .74,
+      ruleVersion: "rules v2026.07.2"
+    } ],
+    issuesLoaded: true,
+    manualNormal: false,
+    manualActor: "",
+    manualUpdatedAt: "",
+    sourceUrl: ""
+  }, {
+    rowNumber: 17,
+    category: "인식 실패",
+    originalCategory: "인식 실패",
+    urgent: false,
+    issueCount: 1,
+    issueTitles: "출석 이사 인원 표기를 본문에서 판독하지 못함",
+    issueSummary: "출석 이사 인원 표기를 본문에서 판독하지 못함",
+    issues: [ {
+      ruleId: "GOVERNANCE.BOARD_QUORUM_CANDIDATE",
+      title: "출석 이사 인원 표기를 본문에서 판독하지 못함",
+      severity: "MEDIUM",
+      summary: "출석 이사 인원 표기를 본문에서 판독하지 못함",
+      confidence: .74,
+      ruleVersion: "rules v2026.07.2"
+    } ],
+    issuesLoaded: true,
+    manualNormal: false,
+    manualActor: "",
+    manualUpdatedAt: "",
+    sourceUrl: ""
+  }, {
+    rowNumber: 18,
+    category: "인식 실패",
+    originalCategory: "인식 실패",
+    urgent: false,
+    issueCount: 1,
+    issueTitles: "OCR 평균 신뢰도 0.41 (기준 0.60)",
+    issueSummary: "OCR 평균 신뢰도 0.41 (기준 0.60) · 본문 대조 보류",
+    issues: [ {
+      ruleId: "CONTENT.OCR_LOW_CONFIDENCE",
+      title: "OCR 평균 신뢰도 0.41 (기준 0.60)",
+      severity: "MEDIUM",
+      summary: "OCR 평균 신뢰도 0.41 (기준 0.60) · 본문 대조 보류",
+      confidence: .74,
+      ruleVersion: "rules v2026.07.2"
+    } ],
+    issuesLoaded: true,
+    manualNormal: false,
+    manualActor: "",
+    manualUpdatedAt: "",
+    sourceUrl: ""
+  }, {
+    rowNumber: 19,
+    category: "인식 실패",
+    originalCategory: "인식 실패",
+    urgent: false,
+    issueCount: 1,
+    issueTitles: "소집통지일 기록 없음",
+    issueSummary: "소집통지일 기록 없음 · 절차확인 시트 미기재",
+    issues: [ {
+      ruleId: "NOTICE.DATE_AFTER_MEETING",
+      title: "소집통지일 기록 없음",
+      severity: "MEDIUM",
+      summary: "소집통지일 기록 없음 · 절차확인 시트 미기재",
+      confidence: .74,
+      ruleVersion: "rules v2026.07.2"
+    } ],
+    issuesLoaded: true,
+    manualNormal: false,
+    manualActor: "",
+    manualUpdatedAt: "",
+    sourceUrl: ""
+  }, {
+    rowNumber: 20,
+    category: "정상",
+    originalCategory: "정상",
+    urgent: false,
+    issueCount: 0,
+    issueTitles: "",
+    issueSummary: "",
+    issues: [],
+    issuesLoaded: true,
+    manualNormal: false,
+    manualActor: "",
+    manualUpdatedAt: "",
+    sourceUrl: ""
+  }, {
+    rowNumber: 21,
+    category: "정상",
+    originalCategory: "정상",
+    urgent: false,
+    issueCount: 0,
+    issueTitles: "",
+    issueSummary: "",
+    issues: [],
+    issuesLoaded: true,
+    manualNormal: false,
+    manualActor: "",
+    manualUpdatedAt: "",
+    sourceUrl: ""
+  }, {
+    rowNumber: 22,
+    category: "정상",
+    originalCategory: "정상",
+    urgent: false,
+    issueCount: 0,
+    issueTitles: "",
+    issueSummary: "",
+    issues: [],
+    issuesLoaded: true,
+    manualNormal: false,
+    manualActor: "",
+    manualUpdatedAt: "",
+    sourceUrl: ""
+  }, {
+    rowNumber: 23,
+    category: "정상",
+    originalCategory: "정상",
+    urgent: false,
+    issueCount: 0,
+    issueTitles: "",
+    issueSummary: "",
+    issues: [],
+    issuesLoaded: true,
+    manualNormal: false,
+    manualActor: "",
+    manualUpdatedAt: "",
+    sourceUrl: ""
+  }, {
+    rowNumber: 24,
+    category: "정상",
+    originalCategory: "정상",
+    urgent: false,
+    issueCount: 0,
+    issueTitles: "",
+    issueSummary: "",
+    issues: [],
+    issuesLoaded: true,
+    manualNormal: false,
+    manualActor: "",
+    manualUpdatedAt: "",
+    sourceUrl: ""
+  }, {
+    rowNumber: 25,
+    category: "정상",
+    originalCategory: "정상",
+    urgent: false,
+    issueCount: 0,
+    issueTitles: "",
+    issueSummary: "",
+    issues: [],
+    issuesLoaded: true,
+    manualNormal: false,
+    manualActor: "",
+    manualUpdatedAt: "",
+    sourceUrl: ""
+  }, {
+    rowNumber: 26,
+    category: "정상",
+    originalCategory: "정상",
+    urgent: false,
+    issueCount: 0,
+    issueTitles: "",
+    issueSummary: "",
+    issues: [],
+    issuesLoaded: true,
+    manualNormal: false,
+    manualActor: "",
+    manualUpdatedAt: "",
+    sourceUrl: ""
+  }, {
+    rowNumber: 27,
+    category: "정상",
+    originalCategory: "정상",
+    urgent: false,
+    issueCount: 0,
+    issueTitles: "",
+    issueSummary: "",
+    issues: [],
+    issuesLoaded: true,
+    manualNormal: false,
+    manualActor: "",
+    manualUpdatedAt: "",
+    sourceUrl: ""
+  }, {
+    rowNumber: 28,
+    category: "정상",
+    originalCategory: "정상",
+    urgent: false,
+    issueCount: 0,
+    issueTitles: "",
+    issueSummary: "",
+    issues: [],
+    issuesLoaded: true,
+    manualNormal: false,
+    manualActor: "",
+    manualUpdatedAt: "",
+    sourceUrl: ""
+  }, {
+    rowNumber: 29,
+    category: "정상",
+    originalCategory: "정상",
+    urgent: false,
+    issueCount: 0,
+    issueTitles: "",
+    issueSummary: "",
+    issues: [],
+    issuesLoaded: true,
+    manualNormal: false,
+    manualActor: "",
+    manualUpdatedAt: "",
+    sourceUrl: ""
+  } ]
+};
+
+let allData = [];
+
+let riskByRow = {};
+
+let riskMeta = {
+  publishedAt: '',
+  error: ''
+};
+
+const CORP_PALETTE = [ [ '#e3f2fd', '#0d47a1' ], [ '#e8f5e9', '#1b5e20' ], [ '#fff3e0', '#bf360c' ], [ '#f3e5f5', '#4a148c' ], [ '#fce4ec', '#880e4f' ], [ '#e0f7fa', '#006064' ], [ '#fff8e1', '#6d4c00' ], [ '#efebe9', '#3e2723' ], [ '#eceff1', '#263238' ], [ '#f1f8e9', '#33691e' ] ];
+
+let corpColorMap = {};
+
+function corpColorKey(name) {
+  if (!name) return '';
+  if (name === 'B 법인' || name.indexOf('운수') !== -1) return '__transport__';
+  return name;
+}
+
+function buildCorpColorMap(data) {
+  corpColorMap = {};
+  const keys = [];
+  data.forEach(r => {
+    const k = corpColorKey(r.corpName);
+    if (k && keys.indexOf(k) === -1) keys.push(k);
+  });
+  keys.sort();
+  keys.forEach((k, i) => {
+    corpColorMap[k] = CORP_PALETTE[i % CORP_PALETTE.length];
+  });
+}
+
+function typeClass(t) {
+  if (t && t.indexOf('이사회') !== -1) return 'type-board';
+  if (t && t.indexOf('주주총회') !== -1) return 'type-share';
+  return 'type-other';
+}
+
+document.getElementById('corp-filter').addEventListener('change', applyFilters);
+
+document.getElementById('type-filter').addEventListener('change', applyFilters);
+
+document.getElementById('year-filter').addEventListener('change', applyFilters);
+
+document.getElementById('month-filter').addEventListener('change', applyFilters);
+
+document.getElementById('risk-filter').addEventListener('change', applyFilters);
+
+document.getElementById('urgent-only-filter').addEventListener('change', applyFilters);
+
+document.getElementById('search-input').addEventListener('input', KM.debounce(applyFilters, 120));
+
+document.getElementById('viewer-close').addEventListener('click', closeViewer);
+
+document.getElementById('minutes-table-body').addEventListener('click', onRowClick);
+
+document.getElementById('refresh-btn').addEventListener('click', function() {
+  const btn = this;
+  btn.disabled = true;
+  const tbody = document.getElementById('minutes-table-body');
+  tbody.innerHTML = '<tr><td colspan="5"><div class="km-loader"><div class="km-spinner"></div><div class="km-text">최신 데이터와 점검 결과를 불러오는 중...</div></div></td></tr>';
+  KM.callServer('getDashboardData', [ true ], {
+    onOk: function(data) {
+      btn.disabled = false;
+      if (!data || data.minutes && data.minutes.error) {
+        KM.showToast('새로고침 실패: ' + (data && data.minutes && data.minutes.error || ''), 'error');
+        applyFilters();
+        return;
+      }
+      onRiskDataLoaded(data.risks);
+      onDataLoaded(data.minutes);
+      KM.showToast('최신 데이터로 새로고침했습니다.', 'ok');
+    },
+    onFail: function(err) {
+      btn.disabled = false;
+      KM.showToast('새로고침 실패: ' + (err && err.message || ''), 'error');
+      applyFilters();
+    },
+    retryTargetEl: null
+  });
+});
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape' && document.getElementById('main-content').classList.contains('split')) {
+    if (document.getElementById('minutes-iframe').style.display === 'block') closeViewer();
+  }
+});
+
+KM.bindSearchHotkey(function() {
+  const s = document.getElementById('search-input');
+  if (s) {
+    s.focus();
+    s.select();
+  }
+});
+
+onRiskDataLoaded(INITIAL_RISK_DATA);
+
+onDataLoaded(INITIAL_DATA);
+
+showPlaceholder();
+
+function onDataLoaded(data) {
+  if (data && data.error) {
+    document.getElementById('minutes-table-body').innerHTML = '<tr><td colspan="5"><div class="km-retry"><div>데이터 로딩 실패: ' + KM.escapeHtml(data.error) + '</div></div></td></tr>';
+    KM.showToast('데이터 로딩 실패', 'error');
+    return;
+  }
+  allData = (data || []).sort((a, b) => {
+    if (a.isoDate && b.isoDate) {
+      return new Date(b.isoDate) - new Date(a.isoDate);
+    }
+    return a.isoDate ? -1 : 1;
+  });
+  buildCorpColorMap(allData);
+  populateFilters(allData);
+  const yearFilter = document.getElementById('year-filter');
+  if (yearFilter && yearFilter.options.length > 1) yearFilter.selectedIndex = 1;
+  applyFilters();
+}
+
+function onRiskDataLoaded(data) {
+  riskByRow = {};
+  riskMeta = {
+    publishedAt: '',
+    error: ''
+  };
+  if (data && data.error) riskMeta.error = data.error;
+  riskMeta.publishedAt = data && data.publishedAt || '';
+  (data && data.items || []).forEach(function(item) {
+    riskByRow[Number(item.rowNumber)] = item;
+  });
+  const note = document.getElementById('risk-published-note');
+  if (riskMeta.error) {
+    note.textContent = '점검 결과 미연결: ' + riskMeta.error;
+    note.className = 'risk-note-error';
+  } else if (riskMeta.publishedAt) {
+    note.textContent = '스캐너 반영 시각 ' + riskMeta.publishedAt;
+    note.className = '';
+  } else {
+    note.textContent = '발행된 점검 결과가 없습니다.';
+    note.className = 'risk-note-error';
+  }
+}
+
+function riskForRow(row) {
+  return riskByRow[Number(row.rowNumber)] || {
+    category: '미점검',
+    urgent: false,
+    issueCount: 0,
+    issueTitles: '',
+    issueSummary: '',
+    issues: []
+  };
+}
+
+function populateFilters(data) {
+  const corpSet = new Set;
+  const typeSet = new Set;
+  const yearSet = new Set;
+  data.forEach(row => {
+    corpSet.add(row.corpName);
+    typeSet.add(row.meetingType);
+    const yr = String(row.meetingYear == null ? '' : row.meetingYear).trim();
+    if (yr) yearSet.add(yr);
+  });
+  const corpFilter = document.getElementById('corp-filter');
+  while (corpFilter.options.length > 1) corpFilter.remove(1);
+  Array.from(corpSet).sort().forEach(item => {
+    const option = document.createElement('option');
+    option.value = item;
+    option.textContent = item;
+    corpFilter.appendChild(option);
+  });
+  const typeFilter = document.getElementById('type-filter');
+  while (typeFilter.options.length > 1) typeFilter.remove(1);
+  Array.from(typeSet).sort().forEach(item => {
+    const option = document.createElement('option');
+    option.value = item;
+    option.textContent = item;
+    typeFilter.appendChild(option);
+  });
+  const yearFilter = document.getElementById('year-filter');
+  while (yearFilter.options.length > 1) yearFilter.remove(1);
+  Array.from(yearSet).sort((a, b) => Number(b) - Number(a)).forEach(item => {
+    const option = document.createElement('option');
+    option.value = item;
+    option.textContent = item;
+    yearFilter.appendChild(option);
+  });
+}
+
+function applyFilters() {
+  const corpValue = document.getElementById('corp-filter').value;
+  const typeValue = document.getElementById('type-filter').value;
+  const yearValue = document.getElementById('year-filter').value;
+  const monthValue = document.getElementById('month-filter').value;
+  const riskValue = document.getElementById('risk-filter').value;
+  const urgentOnly = document.getElementById('urgent-only-filter').checked;
+  const searchValue = document.getElementById('search-input').value.toLowerCase();
+  const filteredData = allData.filter(row => {
+    let monthMatch = true;
+    if (monthValue !== '') {
+      const meetingDate = new Date(String(row.meetingDate || '').replace(/\./g, '-'));
+      monthMatch = !isNaN(meetingDate.getTime()) && meetingDate.getMonth() + 1 == monthValue;
+    }
+    const risk = riskForRow(row);
+    const searchMatch = searchValue === '' || String(row.agenda || '').toLowerCase().includes(searchValue) || String(row.details || '').toLowerCase().includes(searchValue) || String(risk.issueTitles || '').toLowerCase().includes(searchValue) || String(risk.issueSummary || '').toLowerCase().includes(searchValue);
+    return (corpValue === '' || row.corpName === corpValue) && (typeValue === '' || row.meetingType === typeValue) && (yearValue === '' || String(row.meetingYear).trim() === yearValue) && monthMatch && searchMatch && (riskValue === '' || risk.category === riskValue) && (!urgentOnly || !!risk.urgent);
+  });
+  updateDashboard(filteredData);
+}
+
+function updateDashboard(data) {
+  updateKPIs(data);
+  populateTable(data);
+}
+
+function updateKPIs(data) {
+  document.getElementById('kpi-total').textContent = data.length;
+  document.getElementById('kpi-board').textContent = data.filter(r => String(r.meetingType || '').includes('이사회')).length;
+  document.getElementById('kpi-shareholder').textContent = data.filter(r => String(r.meetingType || '').includes('주주총회')).length;
+}
+
+function populateTable(data) {
+  const tbody = document.getElementById('minutes-table-body');
+  tbody.innerHTML = '';
+  if (data.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="5"><div class="km-empty"><div class="km-empty__title">결과 없음</div><div>조건에 맞는 의사록이 없습니다.</div></div></td></tr>';
+    return;
+  }
+  const term = (document.getElementById('search-input').value || '').toLowerCase();
+  data.forEach(row => {
+    const tr = document.createElement('tr');
+    tr.className = 'data-row';
+    tr.tabIndex = 0;
+    tr.dataset.link = row.link || '';
+    tr.dataset.corp = row.corpName || '';
+    tr.dataset.type = row.meetingType || '';
+    tr.dataset.date = row.originalDate || '';
+    tr.dataset.rowNumber = row.rowNumber || '';
+    const cc = corpColorMap[corpColorKey(row.corpName)] || [ '#eceff1', '#37474f' ];
+    const tdCorp = document.createElement('td');
+    tdCorp.innerHTML = '<span class="pill" style="background:' + cc[0] + ';color:' + cc[1] + ';">' + KM.escapeHtml(row.corpName) + '</span>';
+    tdCorp.firstElementChild.title = row.corpName || '';
+    const tdType = document.createElement('td');
+    tdType.innerHTML = '<span class="type-pill ' + typeClass(row.meetingType) + '">' + KM.escapeHtml(row.meetingType) + '</span>';
+    tdType.firstElementChild.title = row.meetingType || '';
+    const tdDate = document.createElement('td');
+    tdDate.textContent = row.originalDate || '';
+    const tdAgenda = document.createElement('td');
+    appendMultilineHighlight(tdAgenda, row.agenda, term);
+    const tdDetails = document.createElement('td');
+    tdDetails.className = 'details-cell';
+    appendMultilineHighlight(tdDetails, row.details, term);
+    appendRiskDot(tdDetails, row, riskForRow(row));
+    tr.appendChild(tdCorp);
+    tr.appendChild(tdType);
+    tr.appendChild(tdDate);
+    tr.appendChild(tdAgenda);
+    tr.appendChild(tdDetails);
+    tbody.appendChild(tr);
+  });
+}
+
+function appendRiskDot(td, row, risk) {
+  const category = risk.category || '미점검';
+  const interactive = category === '오류' || category === '인식실패' || risk.manualNormal === true;
+  const dot = document.createElement(interactive ? 'button' : 'span');
+  if (interactive) dot.type = 'button';
+  dot.className = 'risk-dot risk-dot--' + (category === '정상' ? 'normal' : category === '오류' ? 'error' : category === '인식실패' ? 'recognition' : 'pending');
+  const reason = risk.manualNormal ? '수동 정상 처리 · 클릭하여 상세/되돌리기' : risk.issueTitles || (category === '정상' ? '정상' : category === '미점검' ? '아직 점검하지 않음' : category);
+  dot.setAttribute('data-tooltip', (risk.urgent ? '긴급 오류 · ' : '') + reason);
+  dot.setAttribute('aria-label', (risk.urgent ? '긴급 오류: ' : category + ': ') + reason);
+  td.appendChild(dot);
+  if (interactive) {
+    dot.addEventListener('click', function(event) {
+      event.stopPropagation();
+      if (event.detail) dot.blur();
+      showRiskDetails(row, risk);
+    });
+  }
+}
+
+function showRiskDetails(row, risk) {
+  document.querySelectorAll('#minutes-table-body tr.selected').forEach(function(tr) {
+    tr.classList.remove('selected');
+  });
+  const selected = document.querySelector('#minutes-table-body tr[data-row-number="' + row.rowNumber + '"]');
+  if (selected) selected.classList.add('selected');
+  document.getElementById('main-content').classList.add('split', 'risk-open');
+  document.getElementById('viewer-title').textContent = row.corpName + ' · ' + row.meetingType + ' · ' + risk.category;
+  const iframe = document.getElementById('minutes-iframe');
+  iframe.removeAttribute('src');
+  iframe.style.display = 'none';
+  document.getElementById('viewer-placeholder').style.display = 'none';
+  const detail = document.getElementById('risk-detail');
+  detail.hidden = false;
+  const requestId = String(row.rowNumber) + ':' + Date.now();
+  detail.dataset.requestId = requestId;
+  if (risk.issuesLoaded === true || Array.isArray(risk.issues)) {
+    renderRiskDetailsBody(row, risk);
+    return;
+  }
+  detail.innerHTML = '<div class="km-loader"><div class="km-spinner"></div><div class="km-text">오류 상세를 불러오는 중입니다...</div></div>';
+  if (!(window.google && google.script && google.script.run)) {
+    detail.innerHTML = '<div class="km-retry">오류 상세를 불러올 수 없습니다.</div>';
+    return;
+  }
+  google.script.run.withSuccessHandler(function(loaded) {
+    if (detail.dataset.requestId !== requestId) return;
+    Object.assign(risk, loaded || {}, {
+      issuesLoaded: true
+    });
+    renderRiskDetailsBody(row, risk);
+  }).withFailureHandler(function(error) {
+    if (detail.dataset.requestId !== requestId) return;
+    detail.innerHTML = '';
+    const retry = document.createElement('div');
+    retry.className = 'km-retry';
+    retry.textContent = '오류 상세를 불러오지 못했습니다. 잠시 후 다시 눌러주세요.';
+    detail.appendChild(retry);
+  }).getRiskDetail(row.rowNumber);
+}
+
+function renderRiskDetailsBody(row, risk) {
+  const detail = document.getElementById('risk-detail');
+  detail.innerHTML = '';
+  detail.dataset.keepInitialTop = 'true';
+  const releaseInitialTop = function() {
+    delete detail.dataset.keepInitialTop;
+  };
+  detail.addEventListener('wheel', releaseInitialTop, {
+    once: true
+  });
+  detail.addEventListener('touchstart', releaseInitialTop, {
+    once: true
+  });
+  detail.addEventListener('pointerdown', releaseInitialTop, {
+    once: true
+  });
+  appendManualStatusControl(detail, row, risk);
+  (risk.issues || []).forEach(function(issue) {
+    const card = document.createElement('article');
+    card.className = 'risk-finding-card' + (issue.severity === 'HIGH' ? ' is-urgent' : '');
+    const heading = document.createElement('div');
+    heading.className = 'risk-finding-card__heading';
+    const level = document.createElement('span');
+    level.className = 'risk-level risk-level--' + String(issue.severity || 'INFO').toLowerCase();
+    level.textContent = issue.severity === 'HIGH' ? '긴급' : issue.severity || 'INFO';
+    const title = document.createElement('strong');
+    title.textContent = issue.title || '확인 필요';
+    heading.appendChild(level);
+    heading.appendChild(title);
+    const summary = document.createElement('p');
+    summary.textContent = issue.summary || '';
+    card.appendChild(heading);
+    card.appendChild(summary);
+    detail.appendChild(card);
+  });
+  if (!(risk.issues || []).length) {
+    const empty = document.createElement('p');
+    empty.textContent = risk.issueSummary || '상세 내용이 없습니다.';
+    detail.appendChild(empty);
+  }
+  const renderedGroups = new Set;
+  let hasDuplicatePreview = false;
+  (risk.issues || []).forEach(function(issue) {
+    const related = Array.isArray(issue.relatedRows) ? issue.relatedRows : [];
+    if (related.length < 2) return;
+    const groupKey = related.map(function(item) {
+      return item.id || item.rowNumber;
+    }).sort().join('|');
+    if (renderedGroups.has(groupKey)) return;
+    renderedGroups.add(groupKey);
+    appendDuplicateGroup(detail, related);
+    hasDuplicatePreview = true;
+  });
+  const source = document.createElement('a');
+  source.className = 'km-btn km-btn--primary risk-source-link';
+  source.href = risk.sourceUrl || '#';
+  source.target = '_blank';
+  source.rel = 'noopener';
+  source.textContent = '원본 시트 ' + row.rowNumber + '행 열기';
+  source.style.display = risk.sourceUrl ? 'inline-flex' : 'none';
+  detail.appendChild(source);
+  if (!hasDuplicatePreview) appendCurrentMinutesPreview(detail, row);
+  const openLink = document.getElementById('viewer-open');
+  openLink.href = row.link || '#';
+  openLink.style.display = row.link ? 'inline' : 'none';
+  detail.scrollTop = 0;
+  requestAnimationFrame(function() {
+    detail.scrollTop = 0;
+  });
+  setTimeout(releaseInitialTop, 7e3);
+}
+
+function appendManualStatusControl(container, row, risk) {
+  const canMarkNormal = risk.category === '오류' || risk.category === '인식실패';
+  if (!canMarkNormal && !risk.manualNormal) return;
+  const card = document.createElement('section');
+  card.className = 'risk-manual-card' + (risk.manualNormal ? ' is-normal' : '');
+  const title = document.createElement('strong');
+  title.textContent = risk.manualNormal ? '수동 정상 처리됨' : '검토 결과를 직접 변경';
+  const description = document.createElement('p');
+  description.textContent = risk.manualNormal ? '원래 점검 결과는 ' + (risk.originalCategory || '오류') + '입니다. 필요하면 다시 오류 상태로 되돌릴 수 있습니다.' : '실제 자료를 확인해 문제가 아니라면 이 행을 정상으로 처리할 수 있습니다. 처리 이력은 별도로 남습니다.';
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'km-btn ' + (risk.manualNormal ? 'risk-manual-undo' : 'risk-manual-confirm');
+  button.textContent = risk.manualNormal ? '오류 상태로 되돌리기' : '정상으로 처리';
+  button.addEventListener('click', function() {
+    setRiskManualNormal(row, risk, !risk.manualNormal, button);
+  });
+  card.appendChild(title);
+  card.appendChild(description);
+  if (risk.manualNormal && (risk.manualUpdatedAt || risk.manualActor)) {
+    const meta = document.createElement('small');
+    meta.textContent = [ risk.manualUpdatedAt, risk.manualActor ].filter(Boolean).join(' · ');
+    card.appendChild(meta);
+  }
+  card.appendChild(button);
+  container.appendChild(card);
+}
+
+function setRiskManualNormal(row, risk, markNormal, button) {
+  button.disabled = true;
+  button.textContent = markNormal ? '정상 처리 중...' : '되돌리는 중...';
+  KM.callServer('setRiskManualStatus', [ row.rowNumber, markNormal ? 'NORMAL' : 'CLEAR' ], {
+    onOk: function(result) {
+      Object.assign(risk, result || {});
+      document.getElementById('viewer-title').textContent = row.corpName + ' · ' + row.meetingType + ' · ' + risk.category;
+      applyFilters();
+      renderRiskDetailsBody(row, risk);
+      KM.showToast(markNormal ? '정상으로 처리했습니다.' : '원래 오류 상태로 되돌렸습니다.', 'ok');
+    },
+    onFail: function(error) {
+      button.disabled = false;
+      button.textContent = markNormal ? '정상으로 처리' : '오류 상태로 되돌리기';
+      KM.showToast('처리 실패: ' + (error && error.message || ''), 'error');
+    }
+  });
+}
+
+function appendDuplicateGroup(container, relatedRows) {
+  const section = document.createElement('section');
+  section.className = 'duplicate-group';
+  const title = document.createElement('h3');
+  title.textContent = '중복으로 묶인 ' + relatedRows.length + '개 행';
+  const note = document.createElement('p');
+  note.className = 'duplicate-group__note';
+  note.textContent = '주황색 행은 서로 다른 값입니다. 행 번호를 누르면 원본 시트가 열립니다.';
+  section.appendChild(title);
+  section.appendChild(note);
+  const fields = [ [ '법인명', 'corporation' ], [ '회의 구분', 'meetingType' ], [ '개최일', 'meetingAt' ], [ '안건', 'agenda' ], [ '주요 내용', 'details' ] ];
+  const scroll = document.createElement('div');
+  scroll.className = 'duplicate-compare';
+  const table = document.createElement('table');
+  table.className = 'duplicate-table';
+  const thead = document.createElement('thead');
+  const headerRow = document.createElement('tr');
+  const labelHead = document.createElement('th');
+  labelHead.textContent = '비교 항목';
+  headerRow.appendChild(labelHead);
+  relatedRows.forEach(function(item) {
+    const th = document.createElement('th');
+    if (item.isCurrent) th.className = 'is-current';
+    const label = '행 ' + item.rowNumber + (item.isCurrent ? ' · 이 항목' : '');
+    if (item.sourceUrl) {
+      const link = document.createElement('a');
+      link.className = 'duplicate-row-link';
+      link.href = item.sourceUrl;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      link.textContent = label + ' ↗';
+      th.appendChild(link);
+    } else {
+      th.textContent = label;
+    }
+    headerRow.appendChild(th);
+  });
+  thead.appendChild(headerRow);
+  table.appendChild(thead);
+  const tbody = document.createElement('tbody');
+  fields.forEach(function(field) {
+    const values = relatedRows.map(function(item) {
+      return String(item[field[1]] || '').trim();
+    });
+    const tr = document.createElement('tr');
+    if (new Set(values).size > 1) tr.className = 'is-differing';
+    const th = document.createElement('th');
+    th.textContent = field[0];
+    tr.appendChild(th);
+    values.forEach(function(value) {
+      const td = document.createElement('td');
+      td.textContent = value || '—';
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+  table.appendChild(tbody);
+  scroll.appendChild(table);
+  section.appendChild(scroll);
+  const previewTitle = document.createElement('h3');
+  previewTitle.textContent = '의사록 나란히 보기';
+  previewTitle.style.marginTop = '16px';
+  section.appendChild(previewTitle);
+  const previewNote = document.createElement('p');
+  previewNote.className = 'duplicate-group__note';
+  previewNote.textContent = '각 행에 연결된 실제 Drive 의사록입니다.';
+  section.appendChild(previewNote);
+  const previews = document.createElement('div');
+  previews.className = 'duplicate-previews';
+  section.appendChild(previews);
+  container.appendChild(section);
+  renderDuplicatePreviews(previews, relatedRows);
+}
+
+function appendCurrentMinutesPreview(container, row) {
+  const section = document.createElement('section');
+  section.className = 'duplicate-group risk-minutes-preview';
+  const title = document.createElement('h3');
+  title.textContent = '의사록 미리보기';
+  const note = document.createElement('p');
+  note.className = 'duplicate-group__note';
+  note.textContent = '검증 대상 행에 연결된 실제 Drive 의사록입니다.';
+  const previews = document.createElement('div');
+  previews.className = 'duplicate-previews is-single';
+  section.appendChild(title);
+  section.appendChild(note);
+  section.appendChild(previews);
+  container.appendChild(section);
+  renderDuplicatePreviews(previews, [ {
+    rowNumber: row.rowNumber,
+    minutesUrl: row.link || '',
+    isCurrent: true
+  } ]);
+}
+
+function renderDuplicatePreviews(previews, relatedRows) {
+  previews.innerHTML = '';
+  relatedRows.forEach(function(item) {
+    const slot = document.createElement('article');
+    slot.className = 'duplicate-preview-slot';
+    const head = document.createElement('div');
+    head.className = 'duplicate-preview-slot__head';
+    const caption = document.createElement('span');
+    caption.textContent = '행 ' + item.rowNumber + (item.isCurrent ? ' · 이 항목' : '');
+    head.appendChild(caption);
+    if (item.minutesUrl) {
+      const open = document.createElement('a');
+      open.href = item.minutesUrl;
+      open.target = '_blank';
+      open.rel = 'noopener';
+      open.textContent = '새 탭 ↗';
+      head.appendChild(open);
+    }
+    slot.appendChild(head);
+    if (item.minutesUrl) {
+      const frame = document.createElement('iframe');
+      frame.className = 'duplicate-preview-frame';
+      frame.loading = 'lazy';
+      frame.tabIndex = -1;
+      frame.title = '행 ' + item.rowNumber + ' 의사록 미리보기';
+      frame.addEventListener('load', function() {
+        const detail = previews.closest('.risk-detail');
+        if (detail && detail.dataset.keepInitialTop === 'true') detail.scrollTop = 0;
+      });
+      frame.src = toEmbedUrl(item.minutesUrl);
+      slot.appendChild(frame);
+    } else {
+      const empty = document.createElement('div');
+      empty.className = 'duplicate-preview-empty';
+      empty.textContent = '등록된 의사록이 없습니다.';
+      slot.appendChild(empty);
+    }
+    previews.appendChild(slot);
+  });
+}
+
+function appendMultilineHighlight(td, text, term) {
+  const lines = String(text == null ? '' : text).split('\n');
+  lines.forEach((line, i) => {
+    if (i > 0) td.appendChild(document.createElement('br'));
+    KM.appendHighlightedText(td, line, term);
+  });
+}
+
+function onRowClick(e) {
+  const tr = e.target.closest('tr.data-row');
+  if (!tr) return;
+  const rowNumber = Number(tr.dataset.rowNumber) || 0;
+  const row = allData.find(function(item) {
+    return Number(item.rowNumber) === rowNumber;
+  });
+  if (!row) {
+    selectRow(tr);
+    return;
+  }
+  const risk = riskForRow(row);
+  if (risk.category === '오류' || risk.category === '인식실패') {
+    showRiskDetails(row, risk);
+  } else {
+    selectRow(tr);
+  }
+}
+
+let viewerWatchdog = null;
+
+function selectRow(tr) {
+  document.querySelectorAll('#minutes-table-body tr.selected').forEach(r => r.classList.remove('selected'));
+  tr.classList.add('selected');
+  document.getElementById('main-content').classList.add('split');
+  document.getElementById('main-content').classList.remove('risk-open');
+  document.getElementById('viewer-title').textContent = `${tr.dataset.corp} · ${tr.dataset.type}${tr.dataset.date ? ' (' + tr.dataset.date + ')' : ''}`;
+  const link = tr.dataset.link;
+  const iframe = document.getElementById('minutes-iframe');
+  document.getElementById('risk-detail').hidden = true;
+  const placeholder = document.getElementById('viewer-placeholder');
+  const openLink = document.getElementById('viewer-open');
+  if (viewerWatchdog) {
+    clearTimeout(viewerWatchdog);
+    viewerWatchdog = null;
+  }
+  if (link) {
+    let settled = false;
+    iframe.onload = function() {
+      settled = true;
+    };
+    iframe.src = toEmbedUrl(link);
+    iframe.style.display = 'block';
+    placeholder.style.display = 'none';
+    openLink.href = link;
+    openLink.style.display = 'inline';
+    viewerWatchdog = setTimeout(function() {
+      if (settled) return;
+      placeholder.textContent = "미리보기를 불러올 수 없습니다. 우측 상단 '↗ 새 탭'으로 열어주세요.";
+      placeholder.style.display = 'flex';
+    }, 7e3);
+  } else {
+    iframe.removeAttribute('src');
+    iframe.style.display = 'none';
+    placeholder.textContent = '등록된 의사록이 없습니다. (준비 중)';
+    placeholder.style.display = 'flex';
+    openLink.style.display = 'none';
+  }
+}
+
+function closeViewer() {
+  if (viewerWatchdog) {
+    clearTimeout(viewerWatchdog);
+    viewerWatchdog = null;
+  }
+  document.getElementById('main-content').classList.remove('split', 'risk-open');
+  const iframe = document.getElementById('minutes-iframe');
+  iframe.removeAttribute('src');
+  document.getElementById('risk-detail').hidden = true;
+  document.querySelectorAll('#minutes-table-body tr.selected').forEach(r => r.classList.remove('selected'));
+}
+
+function showPlaceholder() {
+  document.getElementById('main-content').classList.add('split');
+  document.getElementById('main-content').classList.remove('risk-open');
+  document.getElementById('viewer-title').textContent = '의사록 미리보기';
+  const iframe = document.getElementById('minutes-iframe');
+  iframe.removeAttribute('src');
+  iframe.style.display = 'none';
+  document.getElementById('risk-detail').hidden = true;
+  document.getElementById('viewer-placeholder').style.display = 'flex';
+  document.getElementById('viewer-open').style.display = 'none';
+}
+
+function toEmbedUrl(url) {
+  if (!url) return url;
+  let u = url.replace(/\/edit(\?[^#]*)?(#.*)?$/i, '/preview');
+  u = u.replace(/\/view(\?[^#]*)?(#.*)?$/i, '/preview');
+  return u;
+}
+</script>
+</body>
+</html>

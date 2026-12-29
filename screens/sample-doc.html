@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>예시 문서</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<style>
+body{margin:0; padding:24px; background:#eef1f5; color:#1f2937; font:400 15px/1.75 'IBM Plex Sans KR','Malgun Gothic',sans-serif; word-break:keep-all}
+.page{max-width:680px; min-height:820px; margin:0 auto; padding:64px 56px; box-sizing:border-box; background:#fff; border:1px solid #dfe5ee}
+h1{margin:0 0 6px; font-size:25px; line-height:1.4; text-align:center}
+.corp{margin:0 0 36px; text-align:center; color:#4b5563}
+dl{margin:0; display:grid; grid-template-columns:84px 1fr; border-top:1px solid #1f2937}
+dt,dd{margin:0; padding:12px 0; border-bottom:1px solid #dfe5ee}
+dt{font-weight:600}
+.note{margin:36px 0 0; padding:16px 18px; background:#fff8d9; font-size:15px}
+</style>
+</head>
+<body>
+<div class="page">
+  <h1 id="title"></h1>
+  <p class="corp" id="corp"></p>
+  <dl id="rows"></dl>
+  <p class="note">공개용 예시 문서입니다. 실제 대시보드에서는 이 자리에 원본 문서가 바로 열립니다.</p>
+</div>
+<script>
+var q = new URLSearchParams(location.search);
+document.getElementById('title').textContent = q.get('title') || '예시 문서';
+document.getElementById('corp').textContent = q.get('corp') || '';
+[[q.get('agenda') ? '개최일' : '개정일', 'date'], ['안건', 'agenda'], ['내용', 'details']].forEach(function (r) {
+  var v = q.get(r[1]); if (!v) return;
+  var t = document.createElement('dt'), d = document.createElement('dd');
+  t.textContent = r[0]; d.textContent = v;
+  document.getElementById('rows').append(t, d);
+});
+</script>
+</body>
+</html>

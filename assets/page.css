@@ -1,0 +1,103 @@
+/* 대시보드를 둘러싼 안내 부분. 대시보드 자체의 모양은 hub.css */
+:root{--f:'IBM Plex Sans KR','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif; --sub:#4b5563; --line:#dfe5ee; --mark:#fff0a3}
+html{scroll-behavior:smooth}
+body{background:#fff; word-break:keep-all; overflow-wrap:break-word}
+.w{width:min(1240px,calc(100% - 80px)); margin-inline:auto}
+.w a{color:inherit}
+
+.top{padding:52px 0 40px}
+.top .w{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:20px 64px; align-items:end}
+.top h1{margin:0; font:700 40px/1.3 var(--f); letter-spacing:-.035em}
+.top p{margin:14px 0 0; text-wrap:balance; font:400 18px/1.7 var(--f); color:var(--sub)}
+.top dl{margin:0; display:grid; grid-template-columns:auto auto; gap:6px 18px; font:400 16px/1.6 var(--f)}
+.top dt{color:var(--sub)}
+.top dd{margin:0; font-weight:600}
+
+/* 실제 대시보드 */
+.stage{background:var(--bg-page); border-block:1px solid var(--line)}
+.stage .hubwrap{min-height:0; padding:28px 8px 40px}
+.stage-note{margin-block:0; padding-top:24px; font:400 16px/1.6 var(--f); color:var(--sub)}
+.btn-label .owner{display:block; margin-top:3px; font-size:12.5px; font-weight:700; color:#64748b; letter-spacing:-.2px}
+.other-owner{opacity:1}
+/* 'KPI · 시재' 에만 만든 사람이 한 줄 더 있어도 아이콘 높이가 같게 */
+.work-category-panel .menu-row>.menu-card-btn{height:124px; justify-content:flex-start; padding:18px 6px 10px; white-space:nowrap}
+/* 업무 카드가 오른쪽을 비우지 않고 폭을 채우게 */
+@media (min-width:1101px){
+  .work-category-panel .menu-section-card{max-width:none}
+  .work-category-panel .menu-section-card .menu-row,
+  .work-category-panel .menu-section-card.is-governance .menu-row{grid-template-columns:repeat(var(--menu-columns),minmax(0,1fr))}
+}
+
+section.s{padding:88px 0 0}
+section.s h2{margin:0; font:700 32px/1.35 var(--f); letter-spacing:-.03em}
+section.s .lead{margin:10px 0 0; font:400 17px/1.7 var(--f); color:var(--sub)}
+mark{background:linear-gradient(transparent 56%,var(--mark) 56%); color:inherit; font-weight:600}
+
+/* 화면 8개 */
+.shots{margin-top:36px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:56px 40px}
+.shot{display:block; text-decoration:none}
+.shot img{display:block; width:100%; height:auto; aspect-ratio:16/10; object-fit:cover; object-position:top left; border:1px solid var(--line); background:#fff}
+.shot:hover img{border-color:#191919}
+.shot h3{margin:18px 0 0; font:700 22px/1.4 var(--f); letter-spacing:-.02em}
+.shot:hover h3{text-decoration:underline; text-underline-offset:5px; text-decoration-thickness:2px}
+.shot p{margin:6px 0 0; font:400 17px/1.65 var(--f); color:var(--sub)}
+.shot mark{color:var(--text-strong)}
+.shot:focus-visible{outline:2px solid #191919; outline-offset:6px}
+
+/* 만든 사람 */
+.who{margin-top:30px; width:100%; font:400 17px/1.65 var(--f)}
+.who th,.who td{padding:20px 24px 20px 0; border-top:1px solid var(--line); text-align:left; vertical-align:top}
+.who tr:last-child>*{border-bottom:1px solid var(--line)}
+.who th{width:300px; font-weight:700}
+.who td:nth-child(2){width:170px; font-weight:600}
+.who td:last-child{padding-right:0; color:var(--sub)}
+.who mark{color:var(--text-strong)}
+
+/* 운영 기능 */
+.ops{margin-top:34px; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:32px}
+.ops h3{margin:0; font:700 19px/1.4 var(--f)}
+.ops p{margin:6px 0 14px; min-height:3.3em; font:400 16px/1.65 var(--f); color:var(--sub)}
+.ops ul{margin:0; padding:0; list-style:none; border-top:1px solid var(--line)}
+.ops button{width:100%; padding:12px 0; border:0; border-bottom:1px solid var(--line); background:none; text-align:left; font:600 16px/1.5 var(--f); color:var(--text-strong); cursor:pointer}
+.ops button:hover{background:linear-gradient(transparent 56%,var(--mark) 56%)}
+
+.end{margin-top:96px; padding:30px 0 44px; border-top:1px solid var(--line); font:400 15px/1.7 var(--f); color:var(--sub)}
+.end .w{display:flex; justify-content:space-between; gap:32px}
+.end p{margin:0}
+
+/* 화면 열기 */
+.viewer{position:fixed; inset:0; z-index:20000; display:none; grid-template-rows:auto minmax(0,1fr); background:#fff}
+.viewer.on{display:grid}
+.viewer-bar{display:flex; align-items:center; gap:16px; padding:8px 16px; border-bottom:1px solid #ecd46d; background:#fff8d9; font:400 15px/1.5 var(--f); color:#3b2f00}
+.viewer-bar button{min-height:36px; padding:0 14px; border:1px solid #dcc861; border-radius:7px; background:#fff; font:600 15px var(--f); color:#3b2f00; cursor:pointer; white-space:nowrap}
+.viewer-bar button:hover{background:var(--km-yellow); border-color:var(--km-yellow)}
+.viewer-bar b{font-weight:700; white-space:nowrap}
+.viewer-bar #vDesc{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.viewer-bar .ex{margin-left:auto; white-space:nowrap}
+.viewer-body{position:relative; min-height:0}
+.viewer-body iframe{display:block; width:100%; height:100%; border:0; background:#fff}
+.viewer-wait{position:absolute; inset:0; display:grid; place-content:center; justify-items:center; gap:14px; background:#fff; font:600 15px var(--f); color:var(--sub)}
+.viewer-wait[hidden]{display:none}
+.spinner{width:44px; height:44px; border:4px solid #f0e6a8; border-top-color:#FEE500; border-radius:50%; animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.note-lead{margin:0 0 12px; font-size:16px; line-height:1.75; color:#1f2937}
+
+@media (max-width:1000px){
+  .top .w{grid-template-columns:minmax(0,1fr)}
+  .ops{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:700px){
+  .w{width:calc(100% - 40px)}
+  .top{padding:36px 0 28px}
+  .top h1{font-size:29px}
+  section.s{padding-top:64px}
+  .shots,.ops{grid-template-columns:minmax(0,1fr)}
+  .ops p{min-height:0}
+  .who,.who tbody,.who tr,.who th,.who td{display:block; width:auto !important}
+  .who th,.who td{border:0 !important; padding:0}
+  .who tr{padding:18px 0; border-top:1px solid var(--line)}
+  .end .w{flex-direction:column; gap:12px}
+  .viewer-bar #vDesc,.viewer-bar .ex{display:none}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto} .spinner{animation-duration:2.4s}}
