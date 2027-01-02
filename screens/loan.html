@@ -969,7 +969,7 @@ mark,.km-mark{ background:var(--km-yellow); color:var(--km-ink); border-radius:3
     <div id="dashboard" class="app-shell is-loading">
         <header class="topbar">
             <div>
-                <p class="eyebrow">Treasury Dashboard</p>
+
                 <h1 class="main-title">통합 자금 대여 현황</h1>
                 <p id="data-status" class="data-status"></p>
             </div>
@@ -1007,7 +1007,7 @@ mark,.km-mark{ background:var(--km-yellow); color:var(--km-ink); border-radius:3
                 <div class="panel-header">
                     <div>
                         <h2 class="panel-title">향후 3개월 내 만기 예정</h2>
-                        <p class="panel-subtitle">오늘부터 3개월 이내 만기가 도래하는 공동체·운수사 대여 건입니다.</p>
+
                     </div>
                     <span id="expiring-count" class="expiring-panel-pill skeleton-block">&nbsp;</span>
                 </div>
@@ -1035,7 +1035,7 @@ mark,.km-mark{ background:var(--km-yellow); color:var(--km-ink); border-radius:3
                 <div class="panel-header">
                     <div>
                         <h2 class="panel-title">공동체 대여 현황</h2>
-                        <p class="panel-subtitle">공동체별 대여금과 대여 건수를 확인합니다.</p>
+
                     </div>
                     <div class="s1-search-wrap">
                         <input id="s1-search" class="km-focus" type="text" placeholder="차주 검색  ( / )" aria-label="공동체 차주 검색" aria-controls="s1-table-body">
@@ -1069,7 +1069,7 @@ mark,.km-mark{ background:var(--km-yellow); color:var(--km-ink); border-radius:3
                 <div class="panel-header">
                     <div>
                         <h2 class="panel-title">B 법인 - 운수사 및 운수사 간 대여 현황</h2>
-                        <p class="panel-subtitle">대주와 차주 관계를 백만원 단위 매트릭스로 표시합니다.</p>
+
                     </div>
                     <button id="s2-timeline-btn" class="detail-button" disabled>상세 보기</button>
                 </div>
@@ -1138,7 +1138,7 @@ mark,.km-mark{ background:var(--km-yellow); color:var(--km-ink); border-radius:3
                 <button id="slack-modal-close" class="modal-close" aria-label="닫기">&times;</button>
             </div>
             <div class="modal-body">
-                <p class="panel-subtitle" style="margin-top:0;">향후 3개월 이내 만기를 점검하고, 3개월·1개월 구간에 새로 진입할 때 Slack으로 알립니다.</p>
+
                 <div class="slack-card">
                     <div class="slack-toggle-row">
                         <input type="checkbox" id="slack-enabled">
@@ -1156,7 +1156,7 @@ mark,.km-mark{ background:var(--km-yellow); color:var(--km-ink); border-radius:3
                     </thead>
                     <tbody id="slack-rows"></tbody>
                 </table>
-                <p class="slack-hint">수신 대상은 <b>행성 조직도 → 관리자 메뉴 → 알림 대상</b>에서만 수정합니다. (충돌 방지를 위해 여기서는 편집할 수 없습니다)</p>
+                <p class="slack-hint">수신 대상은 <b>행성 조직도 → 관리자 메뉴 → 알림 대상</b>에서만 수정합니다.</p>
                 <div class="slack-btn-row">
                     <button class="refresh-button" id="slack-save-btn" type="button">저장</button>
                     <button class="slack-settings-button" id="slack-test-btn" type="button">테스트 발송</button>
@@ -1500,7 +1500,7 @@ window.__DUMMY__ = {
     var a = e.target.closest('a[href^="#dummy-"]');
     if (!a) return;
     e.preventDefault();
-    alert('예시 화면입니다.\n실제로는 이 버튼이 연결된 원본 문서를 새 탭으로 엽니다.\n공개용이라 원본 링크는 뺐습니다.');
+    alert('공개용이라 원본 문서는 열리지 않습니다.');
   }, true);
 })();
 </script>
@@ -2249,7 +2249,7 @@ window.__DUMMY__ = {
   function renderTransportPanel(section) {
     var data = getArray((section || {}).fullDetails);
     var button = $('s2-timeline-btn');
-    setText('s2-total-count', section && section.totalCount || data.length + ' 건');
+    setText('s2-total-count', (section && section.totalCount || data.length) + '건');
     state.transportData = data;
     renderTransportMatrix(data);
     if (button) {

@@ -19,6 +19,8 @@ body{background:#fff; word-break:keep-all; overflow-wrap:break-word}
 .stage-note{margin-block:0; padding-top:24px; font:400 16px/1.6 var(--f); color:var(--sub)}
 .btn-label .owner{display:block; margin-top:3px; font-size:12.5px; font-weight:700; color:#64748b; letter-spacing:-.2px}
 .other-owner{opacity:1}
+/* 오른쪽 아래 서명이 관리자 메뉴와 겹치지 않게 */
+.stage .container{padding-bottom:44px}
 /* 'KPI · 시재' 에만 만든 사람이 한 줄 더 있어도 아이콘 높이가 같게 */
 .work-category-panel .menu-row>.menu-card-btn{height:124px; justify-content:flex-start; padding:18px 6px 10px; white-space:nowrap}
 /* 업무 카드가 오른쪽을 비우지 않고 폭을 채우게 */
@@ -54,11 +56,12 @@ mark{background:linear-gradient(transparent 56%,var(--mark) 56%); color:inherit;
 .who mark{color:var(--text-strong)}
 
 /* 운영 기능 */
-.ops{margin-top:34px; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:32px}
+.ops{margin-top:34px; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:40px}
 .ops h3{margin:0; font:700 19px/1.4 var(--f)}
-.ops p{margin:6px 0 14px; min-height:3.3em; font:400 16px/1.65 var(--f); color:var(--sub)}
+.ops p{margin:6px 0 14px; font:400 16px/1.65 var(--f); color:var(--sub)}
 .ops ul{margin:0; padding:0; list-style:none; border-top:1px solid var(--line)}
 .ops button{width:100%; padding:12px 0; border:0; border-bottom:1px solid var(--line); background:none; text-align:left; font:600 16px/1.5 var(--f); color:var(--text-strong); cursor:pointer}
+.ops button::after{content:'›'; float:right; color:#64748b}
 .ops button:hover{background:linear-gradient(transparent 56%,var(--mark) 56%)}
 
 .end{margin-top:96px; padding:30px 0 44px; border-top:1px solid var(--line); font:400 15px/1.7 var(--f); color:var(--sub)}
@@ -72,7 +75,6 @@ mark{background:linear-gradient(transparent 56%,var(--mark) 56%); color:inherit;
 .viewer-bar button{min-height:36px; padding:0 14px; border:1px solid #dcc861; border-radius:7px; background:#fff; font:600 15px var(--f); color:#3b2f00; cursor:pointer; white-space:nowrap}
 .viewer-bar button:hover{background:var(--km-yellow); border-color:var(--km-yellow)}
 .viewer-bar b{font-weight:700; white-space:nowrap}
-.viewer-bar #vDesc{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .viewer-bar .ex{margin-left:auto; white-space:nowrap}
 .viewer-body{position:relative; min-height:0}
 .viewer-body iframe{display:block; width:100%; height:100%; border:0; background:#fff}
@@ -81,11 +83,11 @@ mark{background:linear-gradient(transparent 56%,var(--mark) 56%); color:inherit;
 .spinner{width:44px; height:44px; border:4px solid #f0e6a8; border-top-color:#FEE500; border-radius:50%; animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 
+.modal-footer[hidden]{display:none}
 .note-lead{margin:0 0 12px; font-size:16px; line-height:1.75; color:#1f2937}
 
 @media (max-width:1000px){
   .top .w{grid-template-columns:minmax(0,1fr)}
-  .ops{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:700px){
   .w{width:calc(100% - 40px)}
@@ -93,11 +95,9 @@ mark{background:linear-gradient(transparent 56%,var(--mark) 56%); color:inherit;
   .top h1{font-size:29px}
   section.s{padding-top:64px}
   .shots,.ops{grid-template-columns:minmax(0,1fr)}
-  .ops p{min-height:0}
   .who,.who tbody,.who tr,.who th,.who td{display:block; width:auto !important}
   .who th,.who td{border:0 !important; padding:0}
   .who tr{padding:18px 0; border-top:1px solid var(--line)}
   .end .w{flex-direction:column; gap:12px}
-  .viewer-bar #vDesc,.viewer-bar .ex{display:none}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto} .spinner{animation-duration:2.4s}}

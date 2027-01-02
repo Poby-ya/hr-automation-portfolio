@@ -99,7 +99,7 @@ mark,.km-mark{ background:var(--km-yellow); color:var(--km-ink); border-radius:3
       <header class="mb-6 flex-none dashboard-page-head">
         <div>
           <h1 class="text-2xl font-bold text-slate-800 flex items-center gap-2">📂 계약/공문 현황 대시보드</h1>
-          <p class="text-xs text-slate-500 mt-1">실시간 계약/공문 데이터를 모니터링합니다.</p>
+
         </div>
         <a class="dashboard-source-link" href="#dummy-sheet" target="_blank" rel="noopener noreferrer">원본 시트 ↗</a>
       </header>
@@ -115,7 +115,7 @@ mark,.km-mark{ background:var(--km-yellow); color:var(--km-ink); border-radius:3
                             <span id="header-imminent" class="text-[10px] font-bold bg-red-50 text-red-600 px-1.5 py-0.5 rounded border border-red-100">임박 00건</span>
                             <span id="header-total" class="text-[10px] font-bold bg-slate-50 text-slate-600 px-1.5 py-0.5 rounded border border-slate-200">총 00건</span>
                         </div>
-                        <span class="text-slate-400 font-normal text-xs ml-auto self-end pb-0.5">클릭해보세요!</span>
+
                     </h3>
                 </div>
                 <div id="category-cards-container" class="flex flex-col gap-2 flex-grow overflow-y-auto p-3"></div>
@@ -128,7 +128,7 @@ mark,.km-mark{ background:var(--km-yellow); color:var(--km-ink); border-radius:3
                         <div class="flex gap-1 ml-1">
                             <span id="header-official-total" class="text-[10px] font-bold bg-slate-50 text-slate-600 px-1.5 py-0.5 rounded border border-slate-200">총 00건</span>
                         </div>
-                        <span class="text-slate-400 font-normal text-xs ml-auto self-end pb-0.5">클릭해보세요!</span>
+
                     </h3>
                 </div>
                  <div id="official-doc-container" class="p-3 flex flex-col gap-2"></div>
@@ -153,7 +153,6 @@ mark,.km-mark{ background:var(--km-yellow); color:var(--km-ink); border-radius:3
                         </button>
                         <div class="w-px h-4 bg-slate-300 mx-1"></div>
 
-                        <span class="text-xs font-bold text-slate-400 uppercase mr-2">Filter:</span>
                         <button type="button" id="filter-total" onclick="toggleFilter(null)" class="filter-btn bg-slate-100 text-slate-600 px-3 py-1.5 rounded-md text-xs font-bold flex items-center gap-1.5 hover:bg-slate-200 km-focus" aria-pressed="false">
                             <span>전체</span> <span id="count-total" class="bg-white px-1.5 rounded text-[10px] border border-slate-200">-</span>
                         </button>
@@ -294,7 +293,7 @@ window.__DUMMY__ = {
     var a = e.target.closest('a[href^="#dummy-"]');
     if (!a) return;
     e.preventDefault();
-    alert('예시 화면입니다.\n실제로는 이 버튼이 연결된 원본 문서를 새 탭으로 엽니다.\n공개용이라 원본 링크는 뺐습니다.');
+    alert('공개용이라 원본 문서는 열리지 않습니다.');
   }, true);
 })();
 </script>

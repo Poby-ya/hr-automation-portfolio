@@ -342,7 +342,7 @@ mark,.km-mark{ background:var(--km-yellow); color:var(--km-ink); border-radius:3
             <div class="chart-head">
               <div>
                 <h2 class="chart-title">법인별 인원 추이</h2>
-                <p class="trend-card-description">법인별 인원을 누적 막대로 확인합니다.</p>
+
               </div>
               <div class="chart-control-box">
                 <label class="check"><input id="c-toggle" type="checkbox" />C 법인 현장 포함</label>
@@ -358,7 +358,7 @@ mark,.km-mark{ background:var(--km-yellow); color:var(--km-ink); border-radius:3
             <div class="chart-head">
               <div>
                 <h2 class="chart-title">법인별 비용 추이</h2>
-                <p class="trend-card-description">총 인건비와 외주 용역비를 각각 별도 그래프로 비교합니다.</p>
+
               </div>
             </div>
             <div class="pill-label">법인 · <span id="cost-selection-count" class="km-count" aria-live="polite"></span></div>
@@ -389,7 +389,7 @@ mark,.km-mark{ background:var(--km-yellow); color:var(--km-ink); border-radius:3
           <section class="panel summary-panel main-summary">
             <div class="basis-choice">
               <p class="basis-choice-title">인원 기준 선택</p>
-              <p class="basis-choice-help">아래 세 기준 중 하나를 선택하면 차트와 표가 함께 변경됩니다.</p>
+
               <div id="main-basis-switch" class="basis-switch" role="group" aria-label="Main 기준 선택"></div>
             </div>
             <div id="main-validation" class="validation" role="status" aria-live="polite"><span class="validation-dot"></span><span>정합성을 확인하고 있습니다.</span></div>
@@ -399,7 +399,7 @@ mark,.km-mark{ background:var(--km-yellow); color:var(--km-ink); border-radius:3
             <div class="section-head">
               <div>
                 <h2 id="main-chart-title" class="section-title">법인별 Cap 대비 인원 추이</h2>
-                <p class="subtitle" style="margin-top:5px">법인별 월 인원, 행성 Cap, 인력계획을 같은 축에서 비교합니다.</p>
+
               </div>
               <div class="legend">
                 <span class="legend-item"><span class="legend-swatch actual"></span>확정 실적(진한 막대)</span>
@@ -415,7 +415,7 @@ mark,.km-mark{ background:var(--km-yellow); color:var(--km-ink); border-radius:3
             <div class="section-head">
               <div>
                 <h2 id="main-table-title" class="section-title">법인별 급여 기준 인원</h2>
-                <p id="main-boundary-label" class="subtitle"></p>
+                <p id="main-boundary-label" style="display:none"></p>
               </div>
               <div class="source-row" style="margin-top:0"><a id="main-source-link" href="#" target="_blank" rel="noopener">원본 스프레드시트 열기</a></div>
             </div>
@@ -1919,7 +1919,7 @@ window.__DUMMY__ = {
     var a = e.target.closest('a[href^="#dummy-"]');
     if (!a) return;
     e.preventDefault();
-    alert('예시 화면입니다.\n실제로는 이 버튼이 연결된 원본 문서를 새 탭으로 엽니다.\n공개용이라 원본 링크는 뺐습니다.');
+    alert('공개용이라 원본 문서는 열리지 않습니다.');
   }, true);
 })();
 </script>
